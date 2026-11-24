@@ -26,6 +26,9 @@ open class Perk(val descriptionId: String, val type: Type) : PropertyModifier<Gu
 
     fun getId(): ResourceLocation = Mod.loc(descriptionId)
 
+    /** Normalized RGB channels of the ammo effect. Treat the returned array as read-only. */
+    open val ammoRgb: FloatArray? get() = null
+
     // 默认不进行修改
     override fun modifyProperty(modifier: PMC<GunData, DefaultGunData>) {}
 
