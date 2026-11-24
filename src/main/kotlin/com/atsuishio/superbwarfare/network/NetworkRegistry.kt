@@ -121,7 +121,7 @@ fun registerClientReceivers() {
     clientReceiver<OpenResonanceReforgingScreenMessage>()
     clientReceiver<OpenTacticalMapScreenMessage>()
     clientReceiver<RealisticShootModeSyncMessage>()
-    clientReceiver<UnrestrictedModificationSyncMessage>()
+    clientReceiver<UnrestrictedAttachmentModeSyncMessage>()
 }
 
 fun registerPayloads() {
