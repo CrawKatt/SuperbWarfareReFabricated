@@ -91,6 +91,7 @@ fun registerClientReceivers() {
     clientReceiver<ClientSetMotionMessage>()
     clientReceiver<DataSyncMessage>()
     clientReceiver<ClientMotionSyncMessage>()
+    clientReceiver<SwordWaveSpawnMessage>()
     clientReceiver<ContainerDataMessage>()
     clientReceiver<DrawClientMessage>()
     clientReceiver<FinishAssemblingVehicleMessage>()
