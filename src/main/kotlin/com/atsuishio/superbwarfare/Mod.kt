@@ -23,6 +23,7 @@ import com.atsuishio.superbwarfare.event.HitboxHelperEventHandler
 import com.atsuishio.superbwarfare.event.ModVersionEventHandler
 import com.atsuishio.superbwarfare.event.PlayerEventHandler
 import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
+import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.container.ContainerBlockItem
 import com.atsuishio.superbwarfare.item.misc.TowBarItem
@@ -136,6 +137,7 @@ class Mod : ModInitializer {
         ModVillagers.init()
         ModSerializers.init()
         ModDamageTypes.init()
+        RemoteControl.register()
         ModEventHandlers.init()
         if (TACZGunEventHandler.compatCondition()) {
             TACZGunEventHandler.register()

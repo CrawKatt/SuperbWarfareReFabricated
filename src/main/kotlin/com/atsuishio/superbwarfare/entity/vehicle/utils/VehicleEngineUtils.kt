@@ -4,7 +4,6 @@ import com.atsuishio.superbwarfare.client.particle.CustomCloudOption
 import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineInfo
 import com.atsuishio.superbwarfare.entity.vehicle.Ac130hEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
-import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEngineUtils.aircraftLoiter
 import com.atsuishio.superbwarfare.init.ModDamageTypes
 import com.atsuishio.superbwarfare.init.ModSounds
 import com.atsuishio.superbwarfare.init.ModTags
@@ -109,7 +108,7 @@ object VehicleEngineUtils {
             }
         }
 
-        val passenger0 = getFirstPassenger()
+        val passenger0 = getActiveDriver()
 
         if (energy <= energyCost || (maxEnergy > 0 && energy <= 0)) {
             forwardInputDown = false
@@ -322,7 +321,7 @@ object VehicleEngineUtils {
             }
         }
 
-        val passenger0 = getFirstPassenger()
+        val passenger0 = getActiveDriver()
 
         if (energy <= energyCost || (maxEnergy > 0 && energy <= 0)) {
             forwardInputDown = false
@@ -499,7 +498,7 @@ object VehicleEngineUtils {
 
         }
 
-        val passenger0 = getFirstPassenger()
+        val passenger0 = getActiveDriver()
 
         if (energy <= energyCost || (maxEnergy > 0 && energy <= 0)) {
             forwardInputDown = false
@@ -630,13 +629,13 @@ object VehicleEngineUtils {
                 ModDamageTypes.causeVehicleStrikeDamage(
                     level().registryAccess(),
                     vehicle,
-                    if (getFirstPassenger() == null) vehicle else getFirstPassenger()
+                    if (getActiveDriver() == null) vehicle else getActiveDriver()
                 ), 6 + (20 * ((lastTickSpeed - 0.4) * (lastTickSpeed - 0.4))).toFloat()
             )
             crash = true
         }
 
-        val pilot = getFirstPassenger()
+        val pilot = getActiveDriver()
         val hasPassenger = getPassengers().isNotEmpty()
 
         val diffX: Float
@@ -855,7 +854,7 @@ object VehicleEngineUtils {
                     ModDamageTypes.causeVehicleStrikeDamage(
                         level().registryAccess(),
                         this,
-                        if (getFirstPassenger() == null) this else getFirstPassenger()
+                        if (getActiveDriver() == null) this else getActiveDriver()
                     ), (20 * ((lastTickSpeed - 0.4) * (lastTickSpeed - 0.4))).toFloat()
                 )
             }
@@ -1166,13 +1165,13 @@ object VehicleEngineUtils {
                     ModDamageTypes.causeVehicleStrikeDamage(
                         level().registryAccess(),
                         this,
-                        if (getFirstPassenger() == null) this else getFirstPassenger()
+                        if (getActiveDriver() == null) this else getActiveDriver()
                     ), (20 * ((lastTickSpeed - 0.4) * (lastTickSpeed - 0.4))).toFloat()
                 )
             }
         }
 
-        val passenger = getFirstPassenger()
+        val passenger = getActiveDriver()
 
         if (energy <= energyCost || (maxEnergy > 0 && energy <= 0)) {
             forwardInputDown = false
@@ -1326,7 +1325,7 @@ object VehicleEngineUtils {
         }
         isSprinting = deltaMovement.horizontalDistance() > 0.15
 
-        val passenger0 = getFirstPassenger()
+        val passenger0 = getActiveDriver()
         var diffY = 0f
 
         if (passenger0 == null) {
@@ -1482,7 +1481,7 @@ object VehicleEngineUtils {
             }
         }
 
-        val passenger0 = getFirstPassenger()
+        val passenger0 = getActiveDriver()
 
         if (energy <= energyCost || (maxEnergy > 0 && energy <= 0)) {
             forwardInputDown = false

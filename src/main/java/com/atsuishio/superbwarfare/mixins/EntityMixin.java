@@ -4,11 +4,14 @@ import com.atsuishio.superbwarfare.capability.PersistentDataAccessor;
 import com.atsuishio.superbwarfare.entity.mixin.OBBHitter;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.DeployedWeaponHandler;
+import com.atsuishio.superbwarfare.event.custom.EntityMountCallback;
+import com.atsuishio.superbwarfare.event.custom.EntityTravelCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingDropsCallback;
 import com.atsuishio.superbwarfare.item.gun.GunItem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
 import com.atsuishio.superbwarfare.item.gun.launcher.SuperStarShooterItem;
 import com.atsuishio.superbwarfare.tools.OBB;
 import net.minecraft.core.BlockPos;
@@ -65,6 +68,22 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
             this.superbwarfare$persistentData = new CompoundTag();
         }
         return this.superbwarfare$persistentData;
+    }
+
+    @Inject(method = "changeDimension", at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$onTravel(DimensionTransition transition, CallbackInfoReturnable<Entity> cir) {
+        if (!EntityTravelCallback.EVENT.invoker().allow((Entity) (Object) this, transition)) cir.setReturnValue(null);
+    }
+
+    @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$onMount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> cir) {
+        if (!EntityMountCallback.EVENT.invoker().allow((Entity) (Object) this, vehicle, true)) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "removeVehicle", at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$onDismount(CallbackInfo ci) {
+        Entity vehicle = getVehicle();
+        if (vehicle != null && !EntityMountCallback.EVENT.invoker().allow((Entity) (Object) this, vehicle, false)) ci.cancel();
     }
 
     @Inject(method = "saveWithoutId", at = @At("HEAD"))

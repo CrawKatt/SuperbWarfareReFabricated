@@ -14,6 +14,7 @@ import com.atsuishio.superbwarfare.entity.mixin.ICustomKnockback
 import com.atsuishio.superbwarfare.entity.projectile.PerkAwareProjectile
 import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.custom.LivingIncomingDamageCallback
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.ammo.ammoBoxData
@@ -630,6 +631,7 @@ object LivingEventHandler {
 
     @JvmStatic
     fun onPickup(pickUp: ItemEntity, entity: Player): Boolean {
+        if (!RemoteControl.onPickup(entity)) return false
         if (!VehicleConfig.VEHICLE_ITEM_PICKUP.get()) return true
         val vehicle = entity.vehicle as? VehicleEntity ?: return true
         if (!vehicle.level().isClientSide) {

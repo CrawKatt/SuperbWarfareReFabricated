@@ -14,6 +14,7 @@ import com.atsuishio.superbwarfare.entity.projectile.*
 import com.atsuishio.superbwarfare.entity.vehicle.*
 import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.entity.vehicle.remote.RCOperatorBodyEntity
 import net.fabricmc.fabric.api.`object`.builder.v1.entity.FabricDefaultAttributeRegistry
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
@@ -390,6 +391,13 @@ object ModEntities {
     val AH_6 = register("ah_6", vehicle().sized(2.25f, 2.175f))
 
     @JvmField
+    val DRONE = register("drone", vehicle(::DroneEntity).sized(0.63f, 0.25f))
+
+    @JvmField
+    val RC_OPERATOR_BODY = register("rc_operator_body", misc(::RCOperatorBodyEntity)
+        .sized(0.6f, 1.8f).clientTrackingRange(32).noSave().noSummon())
+
+    @JvmField
     val MI_28 = register("mi_28", vehicle().sized(3.375f, 3.375f))
 
     @JvmField
@@ -538,6 +546,7 @@ object ModEntities {
     fun registerAttributes() {
         FabricDefaultAttributeRegistry.register(TARGET, TargetEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(DPS_GENERATOR, DPSGeneratorEntity.createAttributes().build())
+        FabricDefaultAttributeRegistry.register(RC_OPERATOR_BODY, LivingEntity.createLivingAttributes().build())
         FabricDefaultAttributeRegistry.register(SENPAI, SenpaiEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(CREEPING_SENPAI, CreepingSenpaiEntity.createAttributes().build())
         FabricDefaultAttributeRegistry.register(STEEL_COIL, SteelCoilEntity.createAttributes().build())

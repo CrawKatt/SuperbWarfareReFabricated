@@ -99,6 +99,7 @@ fun registerClientReceivers() {
     clientReceiver<ModVersionSyncMessage>()
     clientReceiver<RadarMenuCloseMessage>()
     clientReceiver<RadarMenuOpenMessage>()
+    clientReceiver<RemoteBindingSyncMessage>()
     clientReceiver<ResetCameraTypeMessage>()
     clientReceiver<BeyondVisualEntitySyncMessage>()
     clientReceiver<ExplosionParticleMessage>()
