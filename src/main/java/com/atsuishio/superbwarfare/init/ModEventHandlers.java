@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.mobeffect.BurnMobEffect;
 import com.atsuishio.superbwarfare.mobeffect.PhosphorusFireMobEffect;
 import com.atsuishio.superbwarfare.mobeffect.ShockMobEffect;
 import com.atsuishio.superbwarfare.event.custom.PlayerXpChangeCallback;
+import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl;
 import com.atsuishio.superbwarfare.event.custom.LivingDeathCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingDropsCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingExperienceDropCallback;
@@ -82,6 +83,7 @@ public class ModEventHandlers {
         ResourceLocation lowestDeathPhase = ResourceLocation.fromNamespaceAndPath("superbwarfare", "lowest_death");
         LivingDeathCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, lowestDeathPhase);
         LivingDeathCallback.EVENT.register(lowestDeathPhase, PowerfulAttraction.INSTANCE::onLivingDeath);
+        LivingDeathCallback.EVENT.register(lowestDeathPhase, RemoteControl.INSTANCE::onDeath);
         LivingDropsCallback.EVENT.register(event -> LivingEventHandler.onLivingDrops(event.getEntity(), event.getSource(), event.getDrops()));
         LivingDropsCallback.EVENT.register(PowerfulAttraction.INSTANCE::onLivingDrops);
         LivingExperienceDropCallback.EVENT.register(event -> {
