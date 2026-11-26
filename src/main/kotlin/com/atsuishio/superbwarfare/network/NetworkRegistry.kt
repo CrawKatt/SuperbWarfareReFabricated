@@ -97,6 +97,7 @@ fun registerClientReceivers() {
     clientReceiver<FinishAssemblingVehicleMessage>()
     clientReceiver<LivingGunKillMessage>()
     clientReceiver<ModVersionSyncMessage>()
+    clientReceiver<MountedGunSoundMessage>()
     clientReceiver<RadarMenuCloseMessage>()
     clientReceiver<RadarMenuOpenMessage>()
     clientReceiver<RemoteBindingSyncMessage>()
