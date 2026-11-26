@@ -8,7 +8,8 @@ import net.minecraft.world.level.Level
 open class DroneEntity(type: EntityType<out DroneEntity>, level: Level) : RCEntity(type, level) {
     private var hasSavedEnergy = false
 
-    open fun onAddedToLevel() {
+    override fun onAddedToLevel() {
+        super.onAddedToLevel()
         if (!level().isClientSide && !hasSavedEnergy && hasEnergyStorage()) {
             energy = maxEnergy
             hasSavedEnergy = true

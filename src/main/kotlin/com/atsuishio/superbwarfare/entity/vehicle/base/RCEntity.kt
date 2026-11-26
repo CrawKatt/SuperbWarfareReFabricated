@@ -30,6 +30,11 @@ open class RCEntity(type: EntityType<*>, level: Level) : VehicleEntity(type, lev
         isAvailableForRemoteControl() && maxPassengers > 0 && passengers.isEmpty() &&
                 RemoteBindingData.get(player.server).getVehicle(player.uuid) == uuid
 
+    open fun onAddedToLevel() {
+        val level = level() as? ServerLevel ?: return
+        RemoteBindingData.get(level.server).recordVehicleLocation(this)
+    }
+
     override fun interact(player: Player, hand: InteractionHand): InteractionResult {
         val stack = player.getItemInHand(hand)
         val monitor = stack.item as? MonitorItem

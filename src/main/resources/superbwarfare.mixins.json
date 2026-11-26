@@ -28,6 +28,7 @@
     "MilkBucketItemMixin",
     "MobAccessor",
     "MobMixin",
+    "PersistentEntitySectionCallbackMixin",
     "PersistentEntitySectionManagerMixin",
     "PlayerMixin",
     "ProjectileUtilMixin",
