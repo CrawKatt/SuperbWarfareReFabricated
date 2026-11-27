@@ -21,6 +21,9 @@ object ModParticleRenderTypes {
     private var softParticleShader: ShaderInstance? = null
 
     @JvmStatic
+    fun softShader(): ShaderInstance? = softParticleShader
+
+    @JvmStatic
     fun init() {
         CoreShaderRegistrationCallback.EVENT.register { context ->
             context.register(loc("rendertype_particle_soft"), DefaultVertexFormat.PARTICLE) { shader ->
