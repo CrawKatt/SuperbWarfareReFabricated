@@ -189,8 +189,11 @@ class Mod : ModInitializer {
         @JvmStatic
         fun loc(path: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(MODID, path)
 
-        private val SERVER_QUEUE: MutableCollection<Task> = ConcurrentLinkedQueue()
-        private val CLIENT_QUEUE: MutableCollection<Task> = ConcurrentLinkedQueue()
+        @JvmStatic
+        fun rl(namespace: String, path: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(namespace, path)
+
+        private val SERVER_QUEUE = ConcurrentLinkedQueue<Task>()
+        private val CLIENT_QUEUE = ConcurrentLinkedQueue<Task>()
 
         @JvmStatic
         fun queueServerWork(tick: Int, action: Runnable) {
