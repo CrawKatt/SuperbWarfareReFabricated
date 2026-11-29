@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.mixins;
 
+import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import org.spongepowered.asm.mixin.injection.Slice;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.atsuishio.superbwarfare.event.custom.LivingDamagePostCallback;
@@ -55,6 +56,11 @@ public abstract class PlayerMixin extends Entity {
         if (this.getRootVehicle() instanceof VehicleEntity) {
             cir.setReturnValue(false);
         }
+    }
+
+    @Inject(method = "touch(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$skipRemoteEntityContact(Entity entity, CallbackInfo ci) {
+        if (getVehicle() instanceof RCEntity) ci.cancel();
     }
 
     @Inject(method = "updatePlayerPose()V", at = @At("TAIL"))

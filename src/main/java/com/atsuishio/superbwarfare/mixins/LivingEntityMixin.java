@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.entity.mixin.DamageAccess;
 import com.atsuishio.superbwarfare.entity.mixin.DamageContainer;
 import com.atsuishio.superbwarfare.entity.mixin.ForceMobEffectAccess;
 import com.atsuishio.superbwarfare.entity.mixin.ICustomKnockback;
+import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.LivingEventHandler;
@@ -116,6 +117,16 @@ public abstract class LivingEntityMixin implements ICustomKnockback, DamageAcces
                 ci.cancel();
             }
         }
+    }
+
+    @Inject(method = {"isPickable()Z", "isPushable()Z"}, at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$excludeRemoteOperatorFromCollisions(CallbackInfoReturnable<Boolean> cir) {
+        if (((LivingEntity) (Object) this).getVehicle() instanceof RCEntity) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "pushEntities()V", at = @At("HEAD"), cancellable = true)
+    private void superbwarfare$skipRemoteOperatorPush(CallbackInfo ci) {
+        if (((LivingEntity) (Object) this).getVehicle() instanceof RCEntity) ci.cancel();
     }
 
     @Override
