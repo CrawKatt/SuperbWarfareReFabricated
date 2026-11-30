@@ -658,7 +658,7 @@ object ClientEventHandler {
     private var usingVehiclePerspective = false
 
     @JvmField
-    var hasRemoteBinding = false
+    var linkedMonitorIds: Set<UUID> = emptySet()
 
     @JvmField
     var cameraPitch: Float = 0f
@@ -948,7 +948,7 @@ object ClientEventHandler {
 
     fun clearGravityLensing() {
         if (usingVehiclePerspective) updateCameraPerspective(false)
-        hasRemoteBinding = false
+        linkedMonitorIds = emptySet()
         movementVehicle = null
         FlashbangOverlay.clear()
         MuzzleFlashRenderer.clear()
