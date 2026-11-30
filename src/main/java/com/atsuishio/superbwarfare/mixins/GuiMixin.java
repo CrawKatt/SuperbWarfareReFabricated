@@ -15,6 +15,7 @@ public class GuiMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void superbwarfare$renderOverlays(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        ClientEventHandler.renderVehicleCameraShader(deltaTracker);
         ClientRenderHandler.renderOverlays(guiGraphics, deltaTracker);
     }
 

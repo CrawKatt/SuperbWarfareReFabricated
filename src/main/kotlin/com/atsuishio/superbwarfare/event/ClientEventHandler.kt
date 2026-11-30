@@ -23,7 +23,9 @@ import com.atsuishio.superbwarfare.client.renderer.gun.MuzzleFlashRenderer
 import com.atsuishio.superbwarfare.client.renderer.projectile.ReforgingGravityBallRenderer
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeLensPostProcessor
 import com.atsuishio.superbwarfare.client.renderer.special.NuclearExplosionRenderer
+import com.atsuishio.superbwarfare.client.shader.FpvFeedLostEffect
 import com.atsuishio.superbwarfare.client.shader.RadiationShaderHandler
+import com.atsuishio.superbwarfare.client.shader.VehicleCameraShaderHandler
 import com.atsuishio.superbwarfare.config.client.ControlConfig
 import com.atsuishio.superbwarfare.config.client.DisplayConfig
 import com.atsuishio.superbwarfare.config.server.MiscConfig
@@ -73,6 +75,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
+import net.fabricmc.fabric.api.event.Event
 import net.minecraft.client.Camera
 import org.joml.Matrix4f
 import org.joml.Quaternionf
@@ -103,10 +106,15 @@ object ClientEventHandler {
     @JvmStatic
     fun register() {
         RadiationShaderHandler.onRegisterReloadListeners()
+        VehicleCameraShaderHandler.onRegisterReloadListeners()
         HudRenderCallback.EVENT.register(::renderRadiationShader)
+        val feedLostPhase = Mod.loc("fpv_feed_lost_gui_post")
+        HudRenderCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, feedLostPhase)
+        HudRenderCallback.EVENT.register(feedLostPhase) { gui, _ -> FpvFeedLostEffect.onRenderGui(gui) }
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> clearGravityLensing() }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> FpvFeedLostEffect.onLogout() }
         ClientPlayerCloneCallback.EVENT.register { _, oldPlayer, newPlayer, _ -> resetClientStateOnRespawn(oldPlayer, newPlayer) }
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             onPlayerLoggedIn()
@@ -923,6 +931,11 @@ object ClientEventHandler {
     }
 
     @JvmStatic
+    fun renderVehicleCameraShader(deltaTracker: DeltaTracker) {
+        VehicleCameraShaderHandler.renderGui(deltaTracker.getGameTimeDeltaPartialTick(true))
+    }
+
+    @JvmStatic
     fun renderRadiationShaderOnHiddenGui(event: WorldRenderContext) {
         RadiationShaderHandler.renderLevel(event)
     }
@@ -930,6 +943,7 @@ object ClientEventHandler {
     fun renderWorldPostEffects(event: RenderLevelStageEvent) {
         if (event.stage === RenderLevelStageEvent.Stage.AFTER_LEVEL) GunMuzzleLightRenderer.render()
         ReforgingGravityBallRenderer.renderLensing(event)
+        VehicleCameraShaderHandler.renderHiddenGui(event)
     }
 
     fun clearGravityLensing() {
