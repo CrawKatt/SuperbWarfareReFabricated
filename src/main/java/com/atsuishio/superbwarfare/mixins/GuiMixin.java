@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.client.ClientRenderHandler;
+import com.atsuishio.superbwarfare.client.shader.VehicleCameraShaderHandler;
 import com.atsuishio.superbwarfare.event.custom.RenderGuiOverlayCallback;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.Gui;
@@ -12,6 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class GuiMixin {
+
+    @Inject(method = "render", at = @At("HEAD"))
+    private void superbwarfare$renderVehicleCameraShader(GuiGraphics guiGraphics, float partialTick, CallbackInfo ci) {
+        VehicleCameraShaderHandler.INSTANCE.renderGui(partialTick);
+    }
 
     @Inject(
             method = "render",

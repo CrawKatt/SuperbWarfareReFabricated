@@ -24,7 +24,9 @@ import com.atsuishio.superbwarfare.client.renderer.gun.MuzzleFlashRenderer
 import com.atsuishio.superbwarfare.client.renderer.projectile.ReforgingGravityBallRenderer
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeLensPostProcessor
 import com.atsuishio.superbwarfare.client.renderer.special.NuclearExplosionRenderer
+import com.atsuishio.superbwarfare.client.shader.FpvFeedLostEffect
 import com.atsuishio.superbwarfare.client.shader.RadiationShaderHandler
+import com.atsuishio.superbwarfare.client.shader.VehicleCameraShaderHandler
 import com.atsuishio.superbwarfare.client.sound.ClientSonicBoomHandler
 import com.atsuishio.superbwarfare.config.client.ControlConfig
 import com.atsuishio.superbwarfare.config.client.DisplayConfig
@@ -111,6 +113,8 @@ object ClientEventHandler {
     @JvmStatic
     fun register() {
         RadiationShaderHandler.onRegisterReloadListeners()
+        VehicleCameraShaderHandler.onRegisterReloadListeners()
+        FpvFeedLostEffect.register()
         HudRenderCallback.EVENT.register { _, partialTick -> renderRadiationShader(partialTick) }
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
 
@@ -973,10 +977,12 @@ object ClientEventHandler {
     fun renderWorldPostEffects(event: RenderLevelStageEvent) {
         if (event.stage === RenderLevelStageEvent.Stage.AFTER_LEVEL) GunMuzzleLightRenderer.render()
         ReforgingGravityBallRenderer.renderLensing(event)
+        VehicleCameraShaderHandler.renderHiddenGui(event)
     }
 
     fun clearGravityLensing() {
         if (usingVehiclePerspective) updateCameraPerspective(false)
+        FpvFeedLostEffect.onLogout()
         hasRemoteBinding = false
         movementVehicle = null
         FlashbangOverlay.clear()

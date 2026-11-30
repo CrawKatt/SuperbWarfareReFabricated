@@ -124,6 +124,7 @@ open class RCEntity(type: EntityType<*>, level: Level) : VehicleEntity(type, lev
 
     override fun beforeVehicleDestruction() {
         if (!level().isClientSide) {
+            RemoteControl.notifyFeedLost(this)
             RemoteControl.endSession(this)
             clearRemoteBinding()
             dropDestroyedInventory()
