@@ -49,7 +49,7 @@ object LandVehicleHud {
         screenWidth: Int,
         screenHeight: Int
     ) {
-        if (vehicle.getSeatIndex(player) != vehicle.computed().turretControllerIndex) return
+        if (vehicle.getSeatIndex(player) != vehicle.turretControllerIndex) return
 
         val poseStack = guiGraphics.pose()
         val color = vehicle.hudColor
