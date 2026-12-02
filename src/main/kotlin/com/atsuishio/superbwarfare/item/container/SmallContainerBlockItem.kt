@@ -77,7 +77,8 @@ class SmallContainerBlockItem : BlockItem(ModBlocks.SMALL_CONTAINER, Properties(
         val SMALL_CONTAINERS: MutableList<() -> ItemStack> = mutableListOf(
             { createInstance(loc("containers/blueprints")) },
             { createInstance(loc("containers/common")) },
-            { createInstance(loc("containers/charms")) }
+            { createInstance(loc("containers/charms")) },
+            { createInstance(loc("containers/perks")) },
         )
 
         @JvmOverloads
