@@ -3,7 +3,6 @@ package com.atsuishio.superbwarfare.init
 import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.perk.AmmoPerk
-import com.atsuishio.superbwarfare.perk.EmptyPerk
 import com.atsuishio.superbwarfare.perk.Perk
 import com.atsuishio.superbwarfare.perk.ammo.*
 import com.atsuishio.superbwarfare.perk.damage.*
@@ -97,24 +96,12 @@ object ModPerks {
     @JvmField val BLADE_BULLET = autoRegistryObjects["blade_bullet"] ?: registerAmmoPerk("blade_bullet") { BladeBullet }
     @JvmField val PHOSPHORUS_FLAME_BULLET = autoRegistryObjects["phosphorus_flame_bullet"]
         ?: registerAmmoPerk("phosphorus_flame_bullet") { PhosphorusFlameBullet }
-    @JvmField val AQUA_BULLET = autoRegistryObjects["aqua_bullet"] ?: registerAmmoPerk("aqua_bullet") {
-        EmptyPerk("aqua_bullet", Perk.Type.AMMO)
-    }
-    @JvmField val CLUSTER_BOMB = autoRegistryObjects["cluster_bomb"] ?: registerAmmoPerk("cluster_bomb") {
-        EmptyPerk("cluster_bomb", Perk.Type.AMMO)
-    }
-    @JvmField val SUPER_HEAVY_BULLET = autoRegistryObjects["super_heavy_bullet"] ?: registerAmmoPerk("super_heavy_bullet") {
-        EmptyPerk("super_heavy_bullet", Perk.Type.AMMO)
-    }
-    @JvmField val SHATTER_CAPS = autoRegistryObjects["shatter_caps"] ?: registerAmmoPerk("shatter_caps") {
-        EmptyPerk("shatter_caps", Perk.Type.AMMO)
-    }
-    @JvmField val ACID_BULLET = autoRegistryObjects["acid_bullet"] ?: registerAmmoPerk("acid_bullet") {
-        EmptyPerk("acid_bullet", Perk.Type.AMMO)
-    }
-    @JvmField val IRRADIATION_BULLET = autoRegistryObjects["irradiation_bullet"] ?: registerAmmoPerk("irradiation_bullet") {
-        EmptyPerk("irradiation_bullet", Perk.Type.AMMO)
-    }
+    @JvmField val AQUA_BULLET = autoRegistryObjects.getValue("aqua_bullet")
+    @JvmField val CLUSTER_BOMB = autoRegistryObjects.getValue("cluster_bomb")
+    @JvmField val SUPER_HEAVY_BULLET = autoRegistryObjects.getValue("super_heavy_bullet")
+    @JvmField val SHATTER_CAPS = autoRegistryObjects.getValue("shatter_caps")
+    @JvmField val ACID_BULLET = autoRegistryObjects.getValue("acid_bullet")
+    @JvmField val IRRADIATION_BULLET = autoRegistryObjects.getValue("irradiation_bullet")
     @JvmField val RUSTED_BLADE = autoRegistryObjects.getValue("rusted_blade")
     // @formatter:on
 
@@ -138,24 +125,13 @@ object ModPerks {
         ?: registerFuncPerk("backpack_linked_magazine") { BackpackLinkedMagazine }
     @JvmField val POWERFUL_COOLER = autoRegistryObjects["powerful_cooler"] ?: registerFuncPerk("powerful_cooler") { PowerfulCooler }
     @JvmField val CAST_NO_SHADOWS = autoRegistryObjects["cast_no_shadows"] ?: registerFuncPerk("cast_no_shadows") { CastNoShadows }
-    @JvmField val EAGER_EDGE = autoRegistryObjects["eager_edge"] ?: registerFuncPerk("eager_edge") {
-        EmptyPerk("eager_edge", Perk.Type.FUNCTIONAL)
-    }
+    @JvmField val EAGER_EDGE = autoRegistryObjects.getValue("eager_edge")
     @JvmField val SHADOWS_OF_SWORD = autoRegistryObjects.getValue("shadows_of_sword")
-    @JvmField val ADRENALINE_RUSH = autoRegistryObjects["adrenaline_rush"] ?: registerFuncPerk("adrenaline_rush") {
-        EmptyPerk("adrenaline_rush", Perk.Type.FUNCTIONAL)
-    }
-    @JvmField val QUICKDRAW = autoRegistryObjects["quickdraw"] ?: registerFuncPerk("quickdraw") {
-        EmptyPerk("quickdraw", Perk.Type.FUNCTIONAL)
-    }
-    @JvmField val SNAPSHOT_SIGHTS = autoRegistryObjects["snapshot_sights"] ?: registerFuncPerk("snapshot_sights") {
-        EmptyPerk("snapshot_sights", Perk.Type.FUNCTIONAL)
-    }
-    @JvmField val TRIPLE_TAP = autoRegistryObjects["triple_tap"] ?: registerFuncPerk("triple_tap") {
-        EmptyPerk("triple_tap", Perk.Type.FUNCTIONAL)
-    }
-    @JvmField val STRIVING_FOR_PERFECTION = autoRegistryObjects["striving_for_perfection"]
-        ?: registerFuncPerk("striving_for_perfection") { StrivingForPerfection }
+    @JvmField val ADRENALINE_RUSH = autoRegistryObjects.getValue("adrenaline_rush")
+    @JvmField val QUICKDRAW = autoRegistryObjects.getValue("quickdraw")
+    @JvmField val SNAPSHOT_SIGHTS = autoRegistryObjects.getValue("snapshot_sights")
+    @JvmField val TRIPLE_TAP = autoRegistryObjects.getValue("triple_tap")
+    @JvmField val STRIVING_FOR_PERFECTION = autoRegistryObjects.getValue("striving_for_perfection")
     @JvmField val PRACTICE_MAKES_PERFECT = autoRegistryObjects.getValue("practice_makes_perfect")
     // @formatter:on
 
@@ -183,20 +159,11 @@ object ModPerks {
     @JvmField val ONE_TWO_PUNCH = autoRegistryObjects["one_two_punch"] ?: registerDamagePerk("one_two_punch") { OneTwoPunch }
     @JvmField val BRAIN_STORM = autoRegistryObjects["brain_storm"] ?: registerDamagePerk("brain_storm") { BrainStorm }
     @JvmField val BATTLE_OF_WITS = autoRegistryObjects["battle_of_wits"] ?: registerDamagePerk("battle_of_wits") { BattleOfWits }
-    @JvmField val TARGET_LOCK = autoRegistryObjects["target_lock"] ?: registerDamagePerk("target_lock") {
-        EmptyPerk("target_lock", Perk.Type.DAMAGE)
-    }
-    @JvmField val SOUL_REAVER = autoRegistryObjects["soul_reaver"] ?: registerDamagePerk("soul_reaver") {
-        EmptyPerk("soul_reaver", Perk.Type.DAMAGE)
-    }
-    @JvmField val STEADY_RESOLVE = autoRegistryObjects["steady_resolve"] ?: registerDamagePerk("steady_resolve") {
-        EmptyPerk("steady_resolve", Perk.Type.DAMAGE)
-    }
-    @JvmField val STOP_GAP = autoRegistryObjects["stop_gap"] ?: registerDamagePerk("stop_gap") {
-        EmptyPerk("stop_gap", Perk.Type.DAMAGE)
-    }
-    @JvmField val INVISIBLE_BLADE_SHAPENESS = autoRegistryObjects["invisible_blade_shapeness"]
-        ?: registerDamagePerk("invisible_blade_shapeness") { InvisibleBladeShapeness }
+    @JvmField val TARGET_LOCK = autoRegistryObjects.getValue("target_lock")
+    @JvmField val SOUL_REAVER = autoRegistryObjects.getValue("soul_reaver")
+    @JvmField val STEADY_RESOLVE = autoRegistryObjects.getValue("steady_resolve")
+    @JvmField val STOP_GAP = autoRegistryObjects.getValue("stop_gap")
+    @JvmField val INVISIBLE_BLADE_SHARPNESS = autoRegistryObjects.getValue("invisible_blade_sharpness")
     @JvmField val CRUSHING_FORCE = autoRegistryObjects.getValue("crushing_force")
     // @formatter:on
 

@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.config.server.MiscConfig
 import com.atsuishio.superbwarfare.data.gun.GunData
 import com.atsuishio.superbwarfare.data.gun.GunProp
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.event.custom.PlayerXpChangeCallback
 import com.atsuishio.superbwarfare.init.ModItems
 import com.atsuishio.superbwarfare.init.ModParticleTypes
 import com.atsuishio.superbwarfare.init.ModSounds
@@ -12,6 +13,7 @@ import com.atsuishio.superbwarfare.init.ModTags
 import com.atsuishio.superbwarfare.item.gun.GunItem
 import com.atsuishio.superbwarfare.network.message.send.UseActionMessage
 import com.atsuishio.superbwarfare.perk.MeleeAttackContext
+import com.atsuishio.superbwarfare.perk.Perk
 import com.atsuishio.superbwarfare.tools.InventoryTool
 import com.atsuishio.superbwarfare.tools.NBTTool
 import com.atsuishio.superbwarfare.tools.ParticleTool
@@ -203,5 +205,29 @@ object PlayerEventHandler {
                 }
             }
         }
+    }
+
+    fun onXpChange(event: PlayerXpChangeCallback.Event) {
+        val player = event.entity
+        if (player.level().isClientSide || event.amount <= 0) return
+
+        val inventory = player.inventory
+        val stacks = sequenceOf(player.mainHandItem, player.offhandItem) +
+                inventory.items.asSequence().filterIndexed { slot, _ -> slot != inventory.selected }
+        var remaining = event.amount
+        for (stack in stacks) {
+            if (stack.item !is GunItem) continue
+            val data = GunData.from(stack)
+            for (type in Perk.Type.entries) {
+                for (instance in data.perk.getInstances(type)) {
+                    remaining = instance.perk.onPlayerXpGain(remaining, data, instance).coerceIn(0, remaining)
+                    if (remaining == 0) {
+                        event.amount = 0
+                        return
+                    }
+                }
+            }
+        }
+        event.amount = remaining
     }
 }

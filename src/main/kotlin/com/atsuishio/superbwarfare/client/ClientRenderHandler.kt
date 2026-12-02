@@ -121,7 +121,6 @@ object ClientRenderHandler {
         BayonetChargeOverlay,
         HeatBarOverlay,
         PerkOverlay,
-        InvisibleBladeChargeOverlay,
         CrossHairOverlay,
         GunShieldOverlay,
         AmmoCountOverlay,
