@@ -41,6 +41,7 @@
     "SteelPipeFallMixin",
     "TntBlockMixin",
     "VillagerMixin",
+    "WanderingTraderMixin",
     "tacz.EntityUtilMixin"
   ],
   "client": [

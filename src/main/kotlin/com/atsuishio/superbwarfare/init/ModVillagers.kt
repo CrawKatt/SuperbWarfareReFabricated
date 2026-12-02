@@ -1,8 +1,6 @@
 package com.atsuishio.superbwarfare.init
 
 import com.atsuishio.superbwarfare.Mod
-import com.atsuishio.superbwarfare.Mod.Companion.loc
-import com.atsuishio.superbwarfare.item.container.SmallContainerBlockItem
 import com.google.common.collect.ImmutableSet
 import net.fabricmc.fabric.api.`object`.builder.v1.trade.TradeOfferHelper
 import net.minecraft.core.Registry
@@ -564,20 +562,6 @@ object ModVillagers {
                 )
             )
         registerTrade(5, list5)
-        TradeOfferHelper.registerWanderingTraderOffers(2) { rareTrades ->
-            rareTrades.add(
-                BasicItemListing(
-                    ItemStack(Items.EMERALD, 16),
-                    SmallContainerBlockItem.createInstance(loc("containers/blueprints")), 10, 0, 0.05f
-                )
-            )
-            rareTrades.add(
-                BasicItemListing(
-                    ItemStack(Items.EMERALD, 10),
-                    SmallContainerBlockItem.createInstance(loc("containers/common")), 10, 0, 0.05f
-                )
-            )
-        }
     }
 
     private fun registerTrade(level: Int, listings: List<VillagerTrades.ItemListing>) {
