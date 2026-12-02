@@ -11,7 +11,6 @@ import com.atsuishio.superbwarfare.event.custom.LivingDeathCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingDropsCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingExperienceDropCallback;
 import com.atsuishio.superbwarfare.perk.functional.PowerfulAttraction;
-import com.atsuishio.superbwarfare.perk.functional.StrivingForPerfection;
 import com.atsuishio.superbwarfare.event.HitboxHelperEventHandler;
 import com.atsuishio.superbwarfare.event.GunEventHandler;
 import com.atsuishio.superbwarfare.event.LivingEventHandler;
@@ -45,7 +44,7 @@ public class ModEventHandlers {
         UseBlockCallback.EVENT.register(ShelfBlock::onRightClick);
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 LivingEventHandler.onRightClickBlock(player, level, hit));
-        PlayerXpChangeCallback.EVENT.register(StrivingForPerfection.INSTANCE::onXpChange);
+        PlayerXpChangeCallback.EVENT.register(PlayerEventHandler::onXpChange);
         ResourceLocation meleeRespawnPhase = ResourceLocation.fromNamespaceAndPath("superbwarfare", "melee_respawn");
         LivingIncomingDamageCallback.EVENT.addPhaseOrdering(meleeRespawnPhase, Event.DEFAULT_PHASE);
         LivingIncomingDamageCallback.EVENT.register(meleeRespawnPhase, PlayerEventHandler::blockRespawnMeleeDamage);
