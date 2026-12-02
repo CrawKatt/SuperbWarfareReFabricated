@@ -1,8 +1,6 @@
 package com.atsuishio.superbwarfare.init
 
 import com.atsuishio.superbwarfare.Mod
-import com.atsuishio.superbwarfare.Mod.Companion.loc
-import com.atsuishio.superbwarfare.item.container.SmallContainerBlockItem
 import com.google.common.collect.ImmutableSet
 import net.fabricmc.fabric.api.`object`.builder.v1.trade.TradeOfferHelper
 import net.fabricmc.fabric.api.`object`.builder.v1.world.poi.PointOfInterestHelper
@@ -13,7 +11,6 @@ import net.minecraft.world.entity.npc.VillagerTrades
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.trading.MerchantOffer
-import net.minecraft.world.level.ItemLike
 import java.util.function.Supplier
 
 @Suppress("unused")
@@ -182,23 +179,6 @@ object ModVillagers {
             trade(ItemStack(Items.EMERALD, 40), ItemStack(ModItems.PERK_ITEMS[ModPerks.HIGH_IMPACT_RESERVES]!!, 1), 4, 25, 0.05f),
             trade(ItemStack(Items.EMERALD, 48), ItemStack(ModItems.PERK_ITEMS[ModPerks.ONE_TWO_PUNCH]!!, 1), 4, 25, 0.05f)
         )
-
-        TradeOfferHelper.registerWanderingTraderOffers(2) { factories ->
-            factories.add { _, _ ->
-                MerchantOffer(
-                    ItemStack(Items.EMERALD, 16),
-                    SmallContainerBlockItem.createInstance(loc("containers/blueprints")),
-                    10, 0, 0.05f
-                )
-            }
-            factories.add { _, _ ->
-                MerchantOffer(
-                    ItemStack(Items.EMERALD, 10),
-                    SmallContainerBlockItem.createInstance(loc("containers/common")),
-                    10, 0, 0.05f
-                )
-            }
-        }
     }
 
     private fun registerTrade(level: Int, vararg listings: VillagerTrades.ItemListing) {
