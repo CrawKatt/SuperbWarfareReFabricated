@@ -36,6 +36,7 @@
     "LivingEntitySwingMixin",
     "MilkBucketItemMixin",
     "MobMixin",
+    "NearestAttackableTargetGoalMixin",
     "PersistentEntitySectionCallbackMixin",
     "PersistentEntitySectionManagerMixin",
     "PlayerMixin",

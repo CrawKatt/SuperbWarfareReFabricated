@@ -104,17 +104,19 @@ object LivingEventHandler {
     }
 
     @JvmStatic
-    fun onLivingChangeTargetEvent(entity: Mob, target: LivingEntity?) {
+    fun onLivingChangeTargetEvent(entity: Mob, target: LivingEntity?): LivingEntity? {
+        val newTarget = if (RemoteControl.isExcludedMobTarget(entity, target)) null else target
         val vehicle = entity.vehicle
         if (vehicle is VehicleEntity) {
             if (entity == vehicle.getNthEntity(vehicle.turretControllerSeatFor(0))) {
-                if (target != null) {
-                    vehicle.aiTurretTargetUUID = target.stringUUID
+                if (newTarget != null) {
+                    vehicle.aiTurretTargetUUID = newTarget.stringUUID
                 } else {
                     vehicle.aiTurretTargetUUID = "undefined"
                 }
             }
         }
+        return newTarget
     }
 
     @JvmStatic

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
@@ -21,9 +21,11 @@ public class MobMixin {
     @Nullable
     private LivingEntity target;
 
-    @Inject(method = "setTarget", at = @At("TAIL"))
-    private void superbwarfare$onTargetChanged(@Nullable LivingEntity newTarget, CallbackInfo ci) {
-        LivingEventHandler.onLivingChangeTargetEvent((Mob) (Object) this, this.target);
+    @ModifyVariable(method = "setTarget(Lnet/minecraft/world/entity/LivingEntity;)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @Nullable
+    private LivingEntity superbwarfare$onTargetChanged(@Nullable LivingEntity newTarget) {
+        return LivingEventHandler.onLivingChangeTargetEvent((Mob) (Object) this, newTarget);
     }
 
     @Inject(method = "getTarget", at = @At("RETURN"), cancellable = true)
