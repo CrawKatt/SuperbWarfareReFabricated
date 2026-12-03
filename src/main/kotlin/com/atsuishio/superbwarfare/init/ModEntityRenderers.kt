@@ -10,6 +10,9 @@ object ModEntityRenderers {
         TestLoader.registeredVehicles.forEach { type ->
             EntityRendererRegistry.register(type, ::BasicVehicleRenderer)
         }
+        TestLoader.registeredProjectiles.forEach { type ->
+            EntityRendererRegistry.register(type, ::BasicProjectileRenderer)
+        }
 
         EntityRendererRegistry.register(ModEntities.REFORGING_LASER, ::ReforgingLaserRenderer)
         EntityRendererRegistry.register(ModEntities.HIGH_ENERGY_LASER, ::HighEnergyLaserRenderer)

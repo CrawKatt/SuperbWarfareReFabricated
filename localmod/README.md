@@ -66,7 +66,7 @@ Durante el arranque deberían aparecer:
 ```text
 [sbw-loader] loaded entrypoint com.sbwloadertest.LoaderTargetClass (mod=sbwloadertest)
 [sbw-loader] loaded entrypoint com.sbwloadertest.LoaderTargetKClass (mod=sbwloadertest)
-[sbw-loader] discovered plugin sbwloadertest: 1 item(s), 1 gun(s), 1 attachment(s), 1 vehicle(s), 2 entrypoint class(es)
+[sbw-loader] discovered plugin sbwloadertest: 1 item(s), 1 gun(s), 1 attachment(s), 1 vehicle(s), 0 projectile(s), 2 entrypoint class(es)
 [sbw-loader] registered sbwloadertest:test (declared by mod sbwloadertest)
 [sbw-loader] registered vehicle sbwloadertest:tom_7 (declared by mod sbwloadertest)
 ```
@@ -115,6 +115,9 @@ Campos admitidos por esta versión:
 | `Vehicles.<id>.Width` | sí | ninguno |
 | `Vehicles.<id>.Height` | sí | ninguno |
 | `Vehicles.<id>.CreativeContainer` | no | `false` |
+| `Projectiles` | no | `{}` |
+| `Projectiles.<id>.Width` | no | `0.25` |
+| `Projectiles.<id>.Height` | no | `0.25` |
 
 Los tres grupos de ítems son opcionales y crean `Item`, `GeoGunItem` y `BasicAttachmentItem`,
 respectivamente. Las rarezas admitidas son `common`, `uncommon`, `rare`, `epic`,
@@ -145,6 +148,36 @@ datos y recursos del vehículo.
 y `assets/sbwloadertest/sbw/vehicles/tom_7.json` para el modelo, la textura y el
 script. Puedes generarlo con `/summon sbwloadertest:tom_7`. Los cambios al registro
 requieren reiniciar el cliente o el servidor.
+
+## Proyectiles de otros mods
+
+Para registrar un proyectil, añade `Projectiles` a `META-INF/sbw/registry.json`.
+Este ejemplo declara `sbwloadertest:test_projectile` si se añade al addon local.
+
+```json
+{
+  "FormatVersion": 1,
+  "Projectiles": {
+    "test_projectile": { "Width": 0.25, "Height": 0.25 }
+  }
+}
+```
+
+`Width` y `Height` determinan las dimensiones de la caja de colisión y deben ser
+números finitos mayores que cero. Los proyectiles y vehículos comparten el
+registro de entidades, por lo que una ruta solo puede declararse una vez.
+
+Cada entrada crea un `BasicProjectileEntity`, con el movimiento, las colisiones
+y la sincronización de `FastThrowableProjectile`. El cliente asocia
+`BasicProjectileRenderer` y busca los recursos por el id de la entidad.
+
+- `assets/sbwloadertest/models/bedrock/projectile/test_projectile.geo.json`
+- `assets/sbwloadertest/textures/bedrock/projectile/test_projectile.png`
+
+Una vez añadidos los recursos y reiniciado el juego, usa
+`/summon sbwloadertest:test_projectile ~ ~2 ~ {Motion:[0.0d,0.4d,0.0d]}` para
+ver el proyectil. El campo `Projectile` de las armas y vehículos acepta
+`sbwloadertest:test_projectile` y usa los parámetros de disparo del arma.
 
 ## Accesorios de otros mods
 
