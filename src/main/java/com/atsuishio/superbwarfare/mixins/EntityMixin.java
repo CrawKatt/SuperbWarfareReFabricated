@@ -69,6 +69,8 @@ public abstract class EntityMixin implements OBBHitter {
 
     @Unique
     public OBB.Part sbw$currentHitPart;
+    @Unique
+    public String sbw$currentHitTurretId;
 
     @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
     private void sbw$checkRemoteMount(Entity vehicle, boolean force, CallbackInfoReturnable<Boolean> cir) {
@@ -112,6 +114,16 @@ public abstract class EntityMixin implements OBBHitter {
     @Override
     public void sbw$setCurrentHitPart(OBB.Part part) {
         this.sbw$currentHitPart = part;
+    }
+
+    @Override
+    public String sbw$getCurrentHitTurretId() {
+        return this.sbw$currentHitTurretId;
+    }
+
+    @Override
+    public void sbw$setCurrentHitTurretId(String turretId) {
+        this.sbw$currentHitTurretId = turretId;
     }
 
     @Inject(method = "turn(DD)V", at = @At("HEAD"), cancellable = true)
