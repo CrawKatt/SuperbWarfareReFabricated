@@ -3,6 +3,7 @@ package com.atsuishio.superbwarfare.init
 import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent
 import com.atsuishio.superbwarfare.api.event.SuperbWarfareEvents
+import com.atsuishio.superbwarfare.entity.projectile.BasicProjectileEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.init.TestLoader.parseManifest
 import com.atsuishio.superbwarfare.item.attachment.BasicAttachmentItem
@@ -40,6 +41,16 @@ data class LoaderInfo(
     val attachments: Map<String, ItemRegisterInfo> = emptyMap(),
     @SerialName("Vehicles")
     val vehicles: Map<String, VehicleRegisterInfo> = emptyMap(),
+    @SerialName("Projectiles")
+    val projectiles: Map<String, ProjectileRegisterInfo> = emptyMap(),
+)
+
+@Serializable
+data class ProjectileRegisterInfo(
+    @SerialName("Width")
+    val width: Float = 0.25f,
+    @SerialName("Height")
+    val height: Float = 0.25f,
 )
 
 @Serializable
@@ -73,7 +84,7 @@ data class ItemRegisterInfo(
  *  1. 遍历所有 mod 文件，读取 `META-INF/sbw/registry.json`；
  *  2. 扫描 mod 内的 class 文件，找出被 [TestLoaderTarget] 标注的类并加载它们
  *     —— 只读 class annotation data，不预先加载整个 jar；
- *  3. 以「描述文件所属 mod id」为命名空间注册物品和载具。
+ *  3. 以「描述文件所属 mod id」为命名空间注册物品、载具和投射物。
  *
  * 协议与设计约定见 `localmod/README.md`。跑通后再决定是否迁到独立的 plugin 包。
  *
@@ -124,6 +135,10 @@ object TestLoader {
 
     private val creativeContainers = mutableListOf<EntityType<VehicleEntity>>()
 
+    private val projectiles = mutableListOf<EntityType<BasicProjectileEntity>>()
+    internal val registeredProjectiles: List<EntityType<BasicProjectileEntity>>
+        get() = projectiles
+
     /** 被 [TestLoaderTarget] 标注、且成功实例化的入口类，便于后续扩展时取用。 */
     @JvmField
     val loadedEntrypoints: MutableMap<String, MutableList<Any>> = linkedMapOf()
@@ -147,6 +162,7 @@ object TestLoader {
                 BasicAttachmentItem(id.toString(), properties)
             }
             registerVehicles(namespace, info.vehicles)
+            registerProjectiles(namespace, info.projectiles)
         }
     }
 
@@ -163,6 +179,23 @@ object TestLoader {
             vehicles += type
             if (info.creativeContainer) creativeContainers += type
             Mod.LOGGER.info("[sbw-loader] registered vehicle {} (declared by mod {})", location, namespace)
+        }
+    }
+
+    private fun registerProjectiles(namespace: String, entries: Map<String, ProjectileRegisterInfo>) {
+        for ((id, info) in entries) {
+            val location = ResourceLocation.fromNamespaceAndPath(namespace, id)
+            if (BuiltInRegistries.ENTITY_TYPE.containsKey(location)) {
+                Mod.LOGGER.error("[sbw-loader] entity {} already exists, skipping {}", location, MANIFEST_PATH)
+                continue
+            }
+
+            val type = ModEntities.fastProjectile(::BasicProjectileEntity)
+                .sized(info.width, info.height)
+                .build(location.toString())
+            Registry.register(BuiltInRegistries.ENTITY_TYPE, location, type)
+            projectiles += type
+            Mod.LOGGER.info("[sbw-loader] registered projectile {} (declared by mod {})", location, namespace)
         }
     }
 
@@ -218,8 +251,9 @@ object TestLoader {
             manifests[namespace] = info
 
             Mod.LOGGER.info(
-                "[sbw-loader] discovered plugin {}: {} item(s), {} gun(s), {} attachment(s), {} vehicle(s), {} entrypoint class(es)",
-                namespace, info.items.size, info.guns.size, info.attachments.size, info.vehicles.size, entrypoints.size
+                "[sbw-loader] discovered plugin {}: {} item(s), {} gun(s), {} attachment(s), {} vehicle(s), {} projectile(s), {} entrypoint class(es)",
+                namespace, info.items.size, info.guns.size, info.attachments.size, info.vehicles.size,
+                info.projectiles.size, entrypoints.size
             )
         }
     }
@@ -382,16 +416,26 @@ object TestLoader {
             }
         }
 
-        for ((id, vehicle) in info.vehicles) {
-            val entry = "Vehicles['$id']"
+        fun validateEntity(section: String, id: String, width: Float, height: Float) {
+            val entry = "$section['$id']"
             if (id.isEmpty() || !ResourceLocation.isValidPath(id)) {
                 fail("$entry must be a valid path without a namespace")
             }
-            if (!vehicle.width.isFinite() || vehicle.width <= 0f) {
+            if (!width.isFinite() || width <= 0f) {
                 fail("$entry.Width must be finite and greater than 0")
             }
-            if (!vehicle.height.isFinite() || vehicle.height <= 0f) {
+            if (!height.isFinite() || height <= 0f) {
                 fail("$entry.Height must be finite and greater than 0")
+            }
+        }
+
+        for ((id, vehicle) in info.vehicles) {
+            validateEntity("Vehicles", id, vehicle.width, vehicle.height)
+        }
+        for ((id, projectile) in info.projectiles) {
+            validateEntity("Projectiles", id, projectile.width, projectile.height)
+            if (id in info.vehicles) {
+                fail("Projectiles['$id'] duplicates an entity path declared in Vehicles")
             }
         }
 
