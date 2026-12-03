@@ -79,7 +79,8 @@ object LivingEventHandler {
     }
 
     @JvmStatic
-    fun onLivingChangeTargetEvent(entity: Mob, target: LivingEntity?) {
+    fun onLivingChangeTargetEvent(entity: Mob, newTarget: LivingEntity?): LivingEntity? {
+        val target = if (RemoteControl.isExcludedMobTarget(entity, newTarget)) null else newTarget
         val vehicle = entity.vehicle
         if (vehicle is VehicleEntity) {
             if (entity === vehicle.getNthEntity(vehicle.turretControllerSeatFor(0))) {
@@ -90,6 +91,7 @@ object LivingEventHandler {
                 }
             }
         }
+        return target
     }
 
     @JvmStatic
