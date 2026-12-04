@@ -28,6 +28,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -102,14 +103,9 @@ public class MinecraftMixin {
     }
 
     /// Event for Fabric
-    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-    private void superbwarfare$onSetScreen(Screen newScreen, CallbackInfo ci) {
-        Screen replacement = ScreenOpeningCallback.EVENT.invoker().onScreenOpening(this.screen, newScreen);
-
-        if (replacement != newScreen) {
-            ci.cancel();
-            ((Minecraft) (Object) this).setScreen(replacement);
-        }
+    @ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private Screen superbwarfare$onSetScreen(Screen newScreen) {
+        return ScreenOpeningCallback.EVENT.invoker().onScreenOpening(this.screen, newScreen);
     }
 
     @Inject(method = "setLevel", at = @At("HEAD"))
@@ -166,10 +162,15 @@ public class MinecraftMixin {
         return gameMode.continueDestroyBlock(pos, face) && event.shouldSwingHand();
     }
 
-    @Inject(method = "startUseItem", at = @At("HEAD"))
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void superbwarfare$onStartUseItem(CallbackInfo ci) {
         InteractionKeyMappingTriggeredCallback.Event event = new InteractionKeyMappingTriggeredCallback.Event(InteractionHand.MAIN_HAND);
         InteractionKeyMappingTriggeredCallback.EVENT.invoker().interact(event);
+        if (event.isCanceled()) {
+            if (player != null && event.shouldSwingHand()) player.swing(event.getHand());
+            ci.cancel();
+            return;
+        }
         superbwarfare$cancelSwing = !event.shouldSwingHand();
     }
 

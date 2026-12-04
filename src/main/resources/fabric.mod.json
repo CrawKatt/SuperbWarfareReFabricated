@@ -25,6 +25,9 @@
     ],
     "modmenu": [
       "com.atsuishio.superbwarfare.compat.modmenu.ModMenuCompat"
+    ],
+    "controlify": [
+      "com.atsuishio.superbwarfare.compat.controlify.ControlifyCompat"
     ]
   },
   "custom": {
@@ -59,6 +62,7 @@
     "jei": "*"
   },
   "suggests": {
+    "controlify": ">=2.0.4 <2.1",
     "cloth-config": "*",
     "tacz": "=0.7.0-forge1.1.8-hotfix",
     "touhou_little_maid": "*"

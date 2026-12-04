@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.init
 
+import com.atsuishio.superbwarfare.tools.notInGame
 import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 import net.minecraft.client.KeyMapping
@@ -8,6 +9,13 @@ import org.lwjgl.glfw.GLFW
 object ModKeyMappings {
     const val CATEGORY = "key.categories.superbwarfare"
     private val KEYS = mutableListOf<KeyMapping>()
+    private val controllerKeys = mutableSetOf<KeyMapping>()
+
+    val keyMappings: List<KeyMapping> get() = KEYS
+
+    fun updateControllerKey(key: KeyMapping, down: Boolean): Boolean {
+        return if (down) controllerKeys.add(key) else controllerKeys.remove(key)
+    }
 
     @JvmField
     val MOVE_FORWARD = registerKey("move_forward", GLFW.GLFW_KEY_W)
@@ -55,12 +63,7 @@ object ModKeyMappings {
     val CHANGE_SEAT = registerKey("change_seat", GLFW.GLFW_KEY_LEFT_SHIFT)
 
     @JvmField
-    val CONFIG = KeyBindingHelper.registerKeyBinding(KeyMapping(
-        "key.superbwarfare.config",
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_O,
-        CATEGORY
-    ))
+    val CONFIG = registerKey("config", GLFW.GLFW_KEY_O)
 
     @JvmField
     val EDIT_MODE = registerKey("edit_mode", GLFW.GLFW_KEY_H)
@@ -137,12 +140,16 @@ object ModKeyMappings {
         code: Int,
         type: InputConstants.Type = InputConstants.Type.KEYSYM
     ): KeyMapping {
-        val key = KeyMapping(
+        val key = object : KeyMapping(
             "key.superbwarfare.$name",
             type,
             code,
             CATEGORY
-        )
+        ) {
+            override fun isDown(): Boolean {
+                return super.isDown() || (this in controllerKeys && !notInGame)
+            }
+        }
         KEYS.add(key)
         return key
     }

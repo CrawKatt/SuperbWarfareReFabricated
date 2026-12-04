@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec2
 import kotlin.math.abs
 
 object ClientMouseHandler {
+    var controllerMovement: Vec2 = Vec2.ZERO
+
     @JvmField
     var posO: Vec2 = Vec2(0f, 0f)
 
@@ -80,12 +82,14 @@ object ClientMouseHandler {
     @JvmStatic
     fun handleClientTick(minecraft: Minecraft) {
         val player = localPlayer ?: return
+        val controllerMove = controllerMovement
+        controllerMovement = Vec2.ZERO
 
         posO = posN
         posN = MouseMovementHandler.getMousePos()
         val speed = 256f
-        val moveSpeedX = Mth.clamp(posN.x - posO.x, -speed, speed)
-        val moveSpeedY = Mth.clamp(posN.y - posO.y, -speed, speed)
+        val moveSpeedX = Mth.clamp(posN.x - posO.x + controllerMove.x, -speed, speed)
+        val moveSpeedY = Mth.clamp(posN.y - posO.y + controllerMove.y, -speed, speed)
 
         if (!notInGame) {
             val directVehicle = player.vehicle as? VehicleEntity

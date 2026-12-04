@@ -119,6 +119,16 @@ tasks.named<Test>("test") {
 
 repositories {
     mavenCentral()
+    maven("https://maven.isxander.dev/releases") {
+        content {
+            includeGroup("dev.isxander")
+        }
+    }
+    maven("https://maven.quiltmc.org/repository/release/") {
+        content {
+            includeGroup("org.quiltmc.parsers")
+        }
+    }
     mavenLocal()
     mavenCentral()
     maven {
@@ -289,6 +299,21 @@ dependencies {
 
     // GeckoLib
     modImplementation("software.bernie.geckolib:geckolib-fabric-1.20.1:4.4.6")
+
+    modCompileOnly("dev.isxander:controlify:2.0.4+1.20.1-fabric") { isTransitive = false }
+    modCompileOnly("dev.isxander:yet-another-config-lib:3.6.6+1.20.1-fabric") { isTransitive = false }
+    if (!project.gradle.startParameter.taskNames.any { it.contains("runServer") }) {
+        modLocalRuntime("dev.isxander:controlify:2.0.4+1.20.1-fabric") { isTransitive = false }
+        modLocalRuntime("dev.isxander:yet-another-config-lib:3.6.6+1.20.1-fabric") { isTransitive = false }
+
+        // Loom drops nested JARs from mod metadata when remapping development dependencies.
+        localRuntime("org.hid4java:hid4java:0.8.0") { isTransitive = false }
+        localRuntime("dev.isxander:libsdl4j:3.1.9.075c033-66")
+        localRuntime("dev.isxander:steamdeck4j:1.1.7") { isTransitive = false }
+        localRuntime("org.quiltmc.parsers:json:0.3.0")
+        localRuntime("org.quiltmc.parsers:gson:0.2.1")
+        localRuntime("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
+    }
 
     // 加速渲染
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.3")

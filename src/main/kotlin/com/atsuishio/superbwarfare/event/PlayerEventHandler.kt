@@ -69,6 +69,13 @@ object PlayerEventHandler {
         UseActionMessage.clearChargeCooldown(player)
     }
 
+    // Hands are unusable in this seat, so a swap would only shuffle items (e.g. controller X while locking on)
+    @JvmStatic
+    fun shouldCancelSwapHands(player: Player): Boolean {
+        val vehicle = player.vehicle
+        return vehicle is VehicleEntity && vehicle.banHand(player)
+    }
+
     @JvmStatic
     fun onPlayerRespawned(player: ServerPlayer, conquered: Boolean) {
         if (!conquered) {
