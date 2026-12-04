@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.datagen
 
+import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.init.ModDamageTypes
 import com.atsuishio.superbwarfare.init.ModTags
 import net.minecraft.core.HolderLookup
@@ -7,7 +8,6 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.data.PackOutput
 import net.minecraft.data.tags.DamageTypeTagsProvider
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.DamageTypeTags
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageType
@@ -27,21 +27,21 @@ class ModDamageTypeTagProvider(
             .addOptional(mod(ModDamageTypes.SUPER_STAR_HIT))
             .addOptional(mod(ModDamageTypes.SUPER_STAR_SLASH))
             .add(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.THROWN)
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_void"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("virtuarealcraft", "rain_crystal"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("virtuarealcraft", "rain_shower_butterfly"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("virtuarealcraft", "sparkle_butterfly"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("dreamaticvoyage", "blood_crystal"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("dreamaticvoyage", "leviy_beam"))
+            .addOptional(Mod.rl("tacz", "bullet"))
+            .addOptional(Mod.rl("tacz", "bullet_void"))
+            .addOptional(Mod.rl("virtuarealcraft", "rain_crystal"))
+            .addOptional(Mod.rl("virtuarealcraft", "rain_shower_butterfly"))
+            .addOptional(Mod.rl("virtuarealcraft", "sparkle_butterfly"))
+            .addOptional(Mod.rl("dreamaticvoyage", "blood_crystal"))
+            .addOptional(Mod.rl("dreamaticvoyage", "leviy_beam"))
         this.tag(ModTags.DamageTypes.PROJECTILE_ABSOLUTE)
             .addOptional(mod(ModDamageTypes.GUN_FIRE_ABSOLUTE))
             .addOptional(mod(ModDamageTypes.GUN_FIRE_HEADSHOT_ABSOLUTE))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_ignore_armor"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_void_ignore_armor"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("dreamaticvoyage", "leviy_beam_absolute"))
+            .addOptional(Mod.rl("tacz", "bullet_ignore_armor"))
+            .addOptional(Mod.rl("tacz", "bullet_void_ignore_armor"))
+            .addOptional(Mod.rl("dreamaticvoyage", "leviy_beam_absolute"))
         this.tag(ModTags.DamageTypes.VEHICLE_IGNORE)
-            .addOptional(ResourceLocation.fromNamespaceAndPath("sona", "injury"))
+            .addOptional(Mod.rl("sona", "injury"))
         this.tag(ModTags.DamageTypes.VEHICLE_NOT_ABSORB)
             .add(DamageTypes.EXPLOSION, DamageTypes.PLAYER_EXPLOSION)
             .addOptional(mod(ModDamageTypes.CUSTOM_EXPLOSION))
@@ -50,7 +50,7 @@ class ModDamageTypeTagProvider(
             .addOptional(mod(ModDamageTypes.AMMO_CONSUMPTION))
         this.tag(ModTags.DamageTypes.VEHICLE_IMMUNE)
             .add(DamageTypes.CACTUS, DamageTypes.SWEET_BERRY_BUSH, DamageTypes.IN_WALL)
-            .addOptional(ResourceLocation.fromNamespaceAndPath("iceandfire", "gorgon"))
+            .addOptional(Mod.rl("iceandfire", "gorgon"))
         this.tag(ModTags.DamageTypes.GUN_DAMAGE)
             .addOptional(mod(ModDamageTypes.GUN_FIRE))
             .addOptional(mod(ModDamageTypes.GUN_FIRE_HEADSHOT))
@@ -70,10 +70,10 @@ class ModDamageTypeTagProvider(
             .addOptional(mod(ModDamageTypes.PHOSPHORUS_FIRE))
             .addOptional(mod(ModDamageTypes.CUSTOM_EXPLOSION))
             .addOptional(mod(ModDamageTypes.RADIATION))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_void"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_ignore_armor"))
-            .addOptional(ResourceLocation.fromNamespaceAndPath("tacz", "bullet_void_ignore_armor"))
+            .addOptional(Mod.rl("tacz", "bullet"))
+            .addOptional(Mod.rl("tacz", "bullet_void"))
+            .addOptional(Mod.rl("tacz", "bullet_ignore_armor"))
+            .addOptional(Mod.rl("tacz", "bullet_void_ignore_armor"))
         // 近战伤害：枪械近战 + 原版玩家近战。数据包/其它模组可以往里加自己的近战类型
         this.tag(ModTags.DamageTypes.MELEE).add(
             ModDamageTypes.GUN_MELEE,
@@ -191,7 +191,7 @@ class ModDamageTypeTagProvider(
 
     companion object {
         fun otherModTag(modId: String, name: String): TagKey<DamageType> {
-            return TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(modId, name))
+            return TagKey.create(Registries.DAMAGE_TYPE, Mod.rl(modId, name))
         }
     }
 }

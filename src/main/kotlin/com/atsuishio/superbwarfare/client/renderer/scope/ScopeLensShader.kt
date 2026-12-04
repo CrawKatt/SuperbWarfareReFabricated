@@ -11,7 +11,6 @@ import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.ShaderInstance
-import net.minecraft.resources.ResourceLocation
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL12
 import org.lwjgl.opengl.GL13
@@ -34,7 +33,7 @@ object ScopeLensShader {
     fun init() {
         CoreShaderRegistrationCallback.EVENT.register { context ->
             context.register(
-                ResourceLocation.fromNamespaceAndPath(Mod.MODID, "rendertype_scope_lens"),
+                Mod.loc("rendertype_scope_lens"),
                 DefaultVertexFormat.NEW_ENTITY
             ) { shader = it }
         }
