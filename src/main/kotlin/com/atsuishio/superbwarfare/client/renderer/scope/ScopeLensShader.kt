@@ -8,7 +8,6 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.ShaderInstance
-import net.minecraft.resources.ResourceLocation
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback
@@ -32,7 +31,7 @@ object ScopeLensShader {
 
     fun onRegisterShaders(event: CoreShaderRegistrationCallback.RegistrationContext) {
         event.register(
-            ResourceLocation(Mod.MODID, "rendertype_scope_lens"),
+            Mod.loc("rendertype_scope_lens"),
             DefaultVertexFormat.NEW_ENTITY
         ) { shader = it }
     }

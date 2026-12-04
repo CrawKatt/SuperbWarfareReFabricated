@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallbac
 import net.minecraft.Util
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.ShaderInstance
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -65,7 +64,7 @@ object GunMuzzleLightRenderer {
 
     @JvmStatic
     fun onRegisterShaders(event: CoreShaderRegistrationCallback.RegistrationContext) {
-        event.register(ResourceLocation(Mod.MODID, "gun_muzzle_light"), DefaultVertexFormat.POSITION) {
+        event.register(Mod.loc("gun_muzzle_light"), DefaultVertexFormat.POSITION) {
             shader = it
             failed = false
             close()

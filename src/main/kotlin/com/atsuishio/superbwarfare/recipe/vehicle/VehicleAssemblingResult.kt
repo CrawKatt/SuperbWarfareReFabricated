@@ -8,7 +8,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -49,7 +48,7 @@ data class VehicleAssemblingResult(
                 this.result = createInstance(type).copyWithCount(count)
             }
         } else if (!itemString.isEmpty()) {
-            val item = BuiltInRegistries.ITEM.get(ResourceLocation(itemString))
+            val item = BuiltInRegistries.ITEM.get(Mod.rl(itemString))
             if (item == Items.AIR) {
                 Mod.LOGGER.warn("invalid item: {}", itemString)
                 this.result = ItemStack.EMPTY

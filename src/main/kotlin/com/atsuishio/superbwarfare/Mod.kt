@@ -352,12 +352,17 @@ class Mod : ModInitializer {
         val LOGGER: Logger = LogManager.getLogger(Mod::class.java)
 
         @JvmStatic
-        fun loc(path: String): ResourceLocation {
-            return ResourceLocation(MODID, path)
-        }
+        fun loc(path: String): ResourceLocation = rl(MODID, path)
 
         @JvmStatic
-        fun rl(namespace: String, path: String): ResourceLocation = ResourceLocation(namespace, path)
+        fun mcloc(path: String): ResourceLocation = rl(ResourceLocation.DEFAULT_NAMESPACE, path)
+
+        @JvmStatic
+        fun rl(namespace: String, path: String): ResourceLocation =
+            ResourceLocation(namespace, path)
+
+        @JvmStatic
+        fun rl(location: String): ResourceLocation = ResourceLocation(location)
 
         private var serverInstance: MinecraftServer? = null
         private val SERVER_QUEUE = ConcurrentLinkedQueue<Task>()

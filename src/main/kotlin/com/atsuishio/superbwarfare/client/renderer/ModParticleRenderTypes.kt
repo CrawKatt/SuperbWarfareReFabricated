@@ -33,7 +33,7 @@ object ModParticleRenderTypes {
     fun register() {
         CoreShaderRegistrationCallback.EVENT.register { context ->
             context.register(
-                ResourceLocation(Mod.MODID, "rendertype_particle_soft"),
+                Mod.loc("rendertype_particle_soft"),
                 DefaultVertexFormat.PARTICLE
             ) { shader -> softParticleShader = shader }
         }

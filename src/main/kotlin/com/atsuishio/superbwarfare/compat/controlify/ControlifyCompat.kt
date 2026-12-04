@@ -16,11 +16,14 @@ import com.atsuishio.superbwarfare.item.gun.GunItem
 import com.atsuishio.superbwarfare.network.message.send.ChangeVehicleSeatMessage
 import com.atsuishio.superbwarfare.network.message.send.VehicleDisconnectTowingMessage
 import com.atsuishio.superbwarfare.network.message.send.VehicleUnloadPassengersMessage
-import com.atsuishio.superbwarfare.tools.*
+import com.atsuishio.superbwarfare.tools.localPlayer
+import com.atsuishio.superbwarfare.tools.mc
+import com.atsuishio.superbwarfare.tools.notInGame
+import com.atsuishio.superbwarfare.tools.sendPacketToServer
 import dev.isxander.controlify.api.ControlifyApi
-import dev.isxander.controlify.api.bind.RadialIcon
 import dev.isxander.controlify.api.bind.ControlifyBindApi
 import dev.isxander.controlify.api.bind.InputBindingSupplier
+import dev.isxander.controlify.api.bind.RadialIcon
 import dev.isxander.controlify.api.entrypoint.ControlifyEntrypoint
 import dev.isxander.controlify.api.event.ControlifyEvents
 import dev.isxander.controlify.api.ingameinput.LookInputModifier
@@ -35,7 +38,6 @@ import net.minecraft.client.CameraType
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -59,11 +61,11 @@ class ControlifyCompat : ControlifyEntrypoint {
 
     override fun onControlifyPreInit(controlify: ControlifyApi) {
         val api = ControlifyBindApi.get()
-        val vehicleContext = BindContext(ResourceLocation(Mod.MODID, "vehicle")) {
+        val vehicleContext = BindContext(Mod.loc("vehicle")) {
             !notInGame && localPlayer?.vehicle is VehicleEntity
         }
 
-        val gunContext = BindContext(ResourceLocation(Mod.MODID, "gun")) {
+        val gunContext = BindContext(Mod.loc("gun")) {
             !notInGame && localPlayer?.vehicle !is VehicleEntity &&
                     localPlayer?.let { GunItem.isHeldWeapon(it.mainHandItem) } == true
         }

@@ -28,7 +28,7 @@ import java.util.function.Function;
 public class NetworkRegistry {
 
     private static final String PROTOCOL_VERSION = "2";
-    private static final ResourceLocation PROTOCOL_CHANNEL = new ResourceLocation(Mod.MODID, Mod.MODID);
+    private static final ResourceLocation PROTOCOL_CHANNEL = Mod.loc(Mod.MODID);
     private static final Map<Class<?>, MessageEntry<?>> MESSAGES = new HashMap<>();
 
     private record MessageEntry<T>(ResourceLocation id, BiConsumer<T, FriendlyByteBuf> encoder) {

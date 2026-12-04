@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.client.shader
 
+import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
@@ -103,7 +104,7 @@ object VehicleCameraShaderHandler : SimpleSynchronousResourceReloadListener {
     }
 
     private fun chainFor(minecraft: Minecraft, shader: ResourceLocation): PostChain? {
-        val postId = ResourceLocation(shader.namespace, "shaders/post/${shader.path}.json")
+        val postId = Mod.rl(shader.namespace, "shaders/post/${shader.path}.json")
         chains[postId]?.let { return it }
         if (postId in unavailable) return null
 

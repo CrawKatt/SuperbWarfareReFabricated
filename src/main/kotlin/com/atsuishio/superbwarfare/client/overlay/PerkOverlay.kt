@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.client.overlay
 
+import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.client.overlay.ammo.AmmoHudText
 import com.atsuishio.superbwarfare.config.client.DisplayConfig
 import com.atsuishio.superbwarfare.config.server.MiscConfig
@@ -59,8 +60,7 @@ object PerkOverlay : CommonOverlay("perks") {
         val height: Int get() = if (detail.progress == null) ROW_HEIGHT else PROGRESS_ROW_HEIGHT
 
         val icon: ResourceLocation
-            get() = ResourceLocation(
-                "superbwarfare",
+            get() = Mod.loc(
                 "textures/overlay/perk/${type.typeName.lowercase(Locale.ROOT)}_perk_${effect.name.lowercase(Locale.ROOT)}.png"
             )
     }
@@ -370,7 +370,7 @@ object PerkOverlay : CommonOverlay("perks") {
                     it.setInlineStyleProperty("opacity", if (available) "1" else "0")
                 }
             }
-            val perkId = ResourceLocation(entry.id)
+            val perkId = Mod.rl(entry.id)
             val name = I18n.get("item.${perkId.namespace}.${perkId.path}")
             val detail = entry.detail
             label("name-$index", if (detail.text.isEmpty()) name else "$name  ${detail.text}")

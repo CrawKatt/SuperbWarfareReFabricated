@@ -88,7 +88,7 @@ class ResearchingRecipe(
         fun getResult(): ItemStack {
             if (this.resultStack != null) return this.resultStack!!
             if (!item.isEmpty()) {
-                val item = BuiltInRegistries.ITEM.getOptional(ResourceLocation(item)).orElse(null)
+                val item = BuiltInRegistries.ITEM.getOptional(Mod.rl(item)).orElse(null)
                 if (item == null) {
                     Mod.LOGGER.warn("invalid item: $item")
                     this.resultStack = ItemStack.EMPTY
@@ -122,7 +122,7 @@ class ResearchingRecipe(
             if (this.list != null && !this.list!!.isEmpty()) return this.list!!
             if (this.tag.isEmpty()) return mutableListOf()
 
-            val tagKey = TagKey.create(Registries.ITEM, ResourceLocation(this.tag))
+            val tagKey = TagKey.create(Registries.ITEM, Mod.rl(this.tag))
             val itemTag = BuiltInRegistries.ITEM.getTag(tagKey)
                 .map { items -> items.map { it.value() } }.getOrNull() ?: return mutableListOf()
 

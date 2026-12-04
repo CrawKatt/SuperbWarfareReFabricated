@@ -65,14 +65,14 @@ class ModBlockStateProvider(private val output: PackOutput) : DataProvider {
         simpleBlock(
             ModBlocks.RESONANCE_BASE,
             addModel(blockModel("resonance_base"), JsonObject().apply {
-                add("textures", JsonObject().apply { addProperty("particle", "minecraft:block/gray_glazed_terracotta") })
+                add("textures", JsonObject().apply { addProperty("particle", Mod.mcloc("block/gray_glazed_terracotta").toString()) })
             })
         )
         simpleBlock(
             ModBlocks.SHELF,
             addModel(blockModel("shelf"), model(ResourceLocation("minecraft", "block/cube_all"), linkedMapOf(
                 "all" to loc("bedrock/block/shelf_top"),
-                "particle" to ResourceLocation("minecraft", "block/white_concrete")
+                "particle" to Mod.mcloc("block/white_concrete")
             )))
         )
         horizontalBlock(ModBlocks.CONTAINER, blockModel("container"))

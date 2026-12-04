@@ -63,7 +63,7 @@ object GunEmissiveTextures : SimplePreparableReloadListener<Unit>(), Identifiabl
         val path = texture.path
         if (!path.endsWith(EXTENSION)) return null
 
-        val emissive = ResourceLocation(
+        val emissive = Mod.rl(
             texture.namespace,
             path.substring(0, path.length - EXTENSION.length) + SUFFIX + EXTENSION
         )

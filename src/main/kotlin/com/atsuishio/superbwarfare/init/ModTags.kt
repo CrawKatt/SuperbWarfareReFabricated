@@ -6,7 +6,6 @@ import com.atsuishio.superbwarfare.data.gun.value.AttachmentType
 import com.atsuishio.superbwarfare.init.ModTags.DamageTypes.GUN_DAMAGE
 import com.atsuishio.superbwarfare.perk.Perk
 import net.minecraft.core.registries.Registries
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.world.damagesource.DamageType
 import net.minecraft.world.entity.EntityType
@@ -18,12 +17,12 @@ import net.minecraft.world.level.block.Block
 object ModTags {
     @JvmStatic
     fun commonItemTag(name: String): TagKey<Item> {
-        return TagKey.create(Registries.ITEM, ResourceLocation("c", name))
+        return TagKey.create(Registries.ITEM, Mod.rl("c", name))
     }
 
     @JvmStatic
     fun commonBlockTag(name: String): TagKey<Block> {
-        return TagKey.create(Registries.BLOCK, ResourceLocation("c", name))
+        return TagKey.create(Registries.BLOCK, Mod.rl("c", name))
     }
 
     @JvmStatic

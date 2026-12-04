@@ -110,7 +110,7 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         simpleItem(ModItems.VEHICLE_GUN)
         addModel(
             loc("item/" + itemPath(ModItems.EMPTY_GUN)),
-            model(ResourceLocation("item/generated"), mapOf("layer0" to loc("item/vehicle_gun")))
+            model(Mod.mcloc("item/generated"), mapOf("layer0" to loc("item/vehicle_gun")))
         )
         simpleItem(ModItems.MORTAR_SHELL)
         simpleItem(ModItems.LARGE_SHELL_AP)
@@ -544,7 +544,7 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         val path = itemPath(item)
         addModel(
             loc("item/$path"),
-            model(ResourceLocation("minecraft", "item/generated"), mapOf("layer0" to loc("item/$location$path")))
+            model(Mod.mcloc("item/generated"), mapOf("layer0" to loc("item/$location$path")))
         )
     }
 
@@ -557,7 +557,7 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         addModel(
             loc("item/$path"),
             model(
-                ResourceLocation("minecraft", "item/generated"),
+                Mod.mcloc("item/generated"),
                 mapOf("layer0" to loc("item/$location$path")),
                 renderType = renderType
             )
@@ -572,14 +572,14 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
     private fun gunBlueprintItem(item: Item) {
         addModel(
             loc("item/${itemPath(item)}"),
-            model(ResourceLocation("minecraft", "item/generated"), mapOf("layer0" to loc("item/gun_blueprint")))
+            model(Mod.mcloc("item/generated"), mapOf("layer0" to loc("item/gun_blueprint")))
         )
     }
 
     private fun cannonBlueprintItem(item: Item) {
         addModel(
             loc("item/${itemPath(item)}"),
-            model(ResourceLocation("minecraft", "item/generated"), mapOf("layer0" to loc("item/cannon_blueprint")))
+            model(Mod.mcloc("item/generated"), mapOf("layer0" to loc("item/cannon_blueprint")))
         )
     }
 
@@ -587,14 +587,14 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         val path = itemPath(item)
         addModel(
             loc("item/$path"),
-            model(ResourceLocation("minecraft", "item/handheld"), mapOf("layer0" to loc("item/$path")))
+            model(Mod.mcloc("item/handheld"), mapOf("layer0" to loc("item/$path")))
         )
     }
 
     private fun gunIcon(item: Item, name: String) {
         addModel(
             loc("item/${itemPath(item)}_icon"),
-            model(ResourceLocation("minecraft", "item/generated"), mapOf("layer0" to loc("item/${name}_icon")))
+            model(Mod.mcloc("item/generated"), mapOf("layer0" to loc("item/${name}_icon")))
         )
     }
 
