@@ -181,7 +181,7 @@ object AircraftHud {
             }
         }
 
-        if (ClientEventHandler.isNacelleCam(player)) {
+        if (ClientEventHandler.isNacelleControl(player)) {
             return
         }
 
