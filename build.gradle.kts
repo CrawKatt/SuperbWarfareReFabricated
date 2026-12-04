@@ -237,6 +237,9 @@ repositories {
 }
 
 dependencies {
+    // Match Minecraft 1.20.1's math library for standalone direct-aim regression checks.
+    testImplementation("org.joml:joml:1.10.5")
+
     ksp(project(":ksp"))
     compileOnly(project(":ksp"))
 
@@ -444,6 +447,15 @@ idea {
         isDownloadJavadoc = true
     }
 }
+
+// Pure math regression checks, without bootstrapping Minecraft or a test framework.
+val checkDirectAim by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.turret.DirectAimMathTestKt")
+}
+tasks.check { dependsOn(checkDirectAim) }
+
 // Ensure the addon source set is built before a development run.
 tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
     .configureEach {
