@@ -128,11 +128,11 @@ object ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.J_16, ::BasicVehicleRenderer)
         EntityRendererRegistry.register(ModEntities.FIM_92_MISSILE, ::BasicProjectileRenderer)
         EntityRendererRegistry.register(ModEntities.FOOD_RAIN_ATOM_BOMB) {
-            BasicProjectileRenderer(it, modelScale = 2f)
+            BasicProjectileRenderer(it, modelScale = 4f)
         }
         EntityRendererRegistry.register(ModEntities.FOOD_RAIN_ITEM, ::FoodRainItemRenderer)
         EntityRendererRegistry.register(ModEntities.SMELLY_BOY) {
-            BasicProjectileRenderer(it, modelScale = 2f)
+            BasicProjectileRenderer(it, modelScale = 4f)
         }
     }
 }
