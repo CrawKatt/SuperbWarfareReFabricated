@@ -168,6 +168,21 @@ open class VehicleEntity(pEntityType: EntityType<*>, pLevel: Level) : Entity(pEn
 
     override fun getModelEntries() = modelEntriesValue
 
+    /** Logical-side independent skeleton for authoritative attachment points. */
+    val boneRuntime = com.atsuishio.superbwarfare.entity.vehicle.model.VehicleBoneRuntime(this)
+
+    @JvmOverloads
+    fun getBoneTransform(name: String, partialTick: Float = 1f): Matrix4d? = boneRuntime.transform(name, partialTick)
+
+    @JvmOverloads
+    fun getBonePosition(name: String, partialTick: Float = 1f): Vec3? =
+        getBoneTransform(name, partialTick)?.transformPosition(Vector3d())?.let { Vec3(it.x, it.y, it.z) }
+
+    @JvmOverloads
+    fun getBoneDirection(name: String, partialTick: Float = 1f): Vec3? =
+        getBoneTransform(name, partialTick)?.transformDirection(Vector3d(0.0, 0.0, -1.0))
+            ?.takeIf { it.isFinite && it.lengthSquared() > 1e-12 }?.let { Vec3(it.x, it.y, it.z).normalize() }
+
     // ----- Server-side per-tick caches -----
 
     /** Cached environment cooldown rate, recomputed every [ENV_RATE_RECOMPUTE_INTERVAL] ticks. */
@@ -1348,8 +1363,11 @@ open fun saveExtraTurretStates(): CompoundTag {
     open var mouseMoveSpeedX by MOUSE_SPEED_X
     open var mouseMoveSpeedY by MOUSE_SPEED_Y
 
+    /** Packet-scoped, validated render-frame sample. Delayed shots capture this immutable value. */
+    data class ClientShotPose(val shooter: UUID, val weaponName: String, val position: Vec3, val direction: Vec3)
+
     @JvmField
-    var clientShotDirection: Vec3? = null
+    var clientShotPose: ClientShotPose? = null
 
     open var locked by LOCKED
 
@@ -2274,27 +2292,37 @@ open fun saveExtraTurretStates(): CompoundTag {
     }
 
 
-    private fun resolveShootDirection(gunData: GunData?, fallback: Vec3): Vec3 {
-        if (gunData == null) return fallback
-        return clientShotDirection ?: fallback
+    private fun onWeaponBoneFire(living: LivingEntity?, name: String, index: Int, data: GunData) {
+        boneRuntime.fire(name, index)
+        // Bone-based client prediction must use the index of the actual delayed shot, not the next barrel.
+        if (living != null && data.get(GunProp.SHOOT_POS).bones.isNotEmpty()) {
+            sendPacketToAll(VehicleShootClientMessage(living.uuid, uuid, index, name))
+        }
     }
+
+    private fun clientShotFor(living: LivingEntity?, weaponName: String?): ClientShotPose? =
+        clientShotPose?.takeIf { it.shooter == living?.uuid && it.weaponName == weaponName }
 
     open fun vehicleShoot(living: LivingEntity?, weaponName: String, targetPos: Vec3?) {
         if (isWreck) return
 
         val gunData = getGunData(weaponName)
-        val shotDir = resolveShootDirection(gunData, getShootVec(weaponName, 1f))
+        val clientShot = clientShotFor(living, weaponName)
+        val shotDir = clientShot?.direction ?: getShootVec(weaponName, 1f)
 
         queueServerWork(gunData!!.get(GunProp.SHOOT_DELAY_TIME)) {
             modifyGunData(weaponName) { data ->
                 if (!data.canShoot(this.ammoSupplier)) return@modifyGunData
+                val boneIndex = data.get(GunProp.SHOOT_POS).positionIndex(data.fireIndex.get(), data.ammo.get())
+                // Keep the render-frame origin and direction together, including queued/delayed fire.
+                val actualShotDir = clientShot?.direction ?: boneRuntime.shotDirection(data, 1f) ?: shotDir
                 data.shoot(
                     ShootParameters(
                         this.ammoSupplier,
                         living,
                         this.level() as ServerLevel,
-                        getShootPos(weaponName, 1f),
-                        shotDir,
+                        clientShot?.position ?: getShootPos(weaponName, 1f),
+                        actualShotDir,
                         data,
                         data.get(GunProp.SPREAD),
                         true,
@@ -2302,16 +2330,16 @@ open fun saveExtraTurretStates(): CompoundTag {
                         targetPos
                     )
                 )
+                onWeaponBoneFire(living, weaponName, boneIndex, data)
             }
         }
 
         afterShoot(gunData, shotDir)
         playShootSound3p(living, weaponName)
 
-        if (living != null) {
+        if (living != null && gunData.get(GunProp.SHOOT_POS).bones.isEmpty()) {
             val shootPos = gunData.get(GunProp.SHOOT_POS)
-            val list = shootPos.positions
-            val size = list.size
+            val size = shootPos.positionCount().coerceAtLeast(1)
 
             val index: Int = if (shootPos.boundUpWithAmmoAmount) {
                 Mth.clamp(gunData.ammo.get() - 1, 0, size)
@@ -2334,29 +2362,33 @@ open fun saveExtraTurretStates(): CompoundTag {
     open fun vehicleShoot(living: LivingEntity?, weaponName: String, uuid: UUID?, targetPos: Vec3?) {
         if (isWreck) return
         val gunData = getGunData(weaponName)
-        val shotDir = resolveShootDirection(gunData, getShootVec(weaponName, 1f))
+        val clientShot = clientShotFor(living, weaponName)
+        val shotDir = clientShot?.direction ?: getShootVec(weaponName, 1f)
 
         queueServerWork(gunData!!.get(GunProp.SHOOT_DELAY_TIME)) {
             modifyGunData(weaponName) { data ->
                 if (!data.canShoot(this.ammoSupplier)) return@modifyGunData
+                val boneIndex = data.get(GunProp.SHOOT_POS).positionIndex(data.fireIndex.get(), data.ammo.get())
+                // Keep the render-frame origin and direction together, including queued/delayed fire.
+                val actualShotDir = clientShot?.direction ?: boneRuntime.shotDirection(data, 1f) ?: shotDir
                 data.shoot(
                     ShootParameters(
                         this.ammoSupplier, living, this.level() as ServerLevel,
-                        getShootPos(weaponName, 1f), shotDir,
+                        clientShot?.position ?: getShootPos(weaponName, 1f), actualShotDir,
                         data, data.get(GunProp.SPREAD), true,
                         uuid, targetPos
                     )
                 )
+                onWeaponBoneFire(living, weaponName, boneIndex, data)
             }
         }
 
         afterShoot(gunData, shotDir)
         playShootSound3p(living, weaponName)
 
-        if (living != null) {
+        if (living != null && gunData.get(GunProp.SHOOT_POS).bones.isEmpty()) {
             val shootPos = gunData.get(GunProp.SHOOT_POS)
-            val list = shootPos.positions
-            val size = list.size
+            val size = shootPos.positionCount().coerceAtLeast(1)
             val index: Int = if (shootPos.boundUpWithAmmoAmount) {
                 Mth.clamp(gunData.ammo.get() - 1, 0, size)
             } else {
@@ -2371,18 +2403,22 @@ open fun saveExtraTurretStates(): CompoundTag {
         val seatIndex = getSeatIndex(living)
 
         val gunData = getGunData(seatIndex)
-        val shotDir = resolveShootDirection(gunData, getShootVec(living, 1f))
+        val clientShot = clientShotFor(living, getGunName(seatIndex))
+        val shotDir = clientShot?.direction ?: getShootVec(living, 1f)
 
         queueServerWork(gunData!!.get(GunProp.SHOOT_DELAY_TIME)) {
             modifyGunData(seatIndex) { data ->
                 if (!data.canShoot(this.ammoSupplier)) return@modifyGunData
+                val boneIndex = data.get(GunProp.SHOOT_POS).positionIndex(data.fireIndex.get(), data.ammo.get())
+                // Keep the render-frame origin and direction together, including queued/delayed fire.
+                val actualShotDir = clientShot?.direction ?: boneRuntime.shotDirection(data, 1f) ?: shotDir
                 data.shoot(
                     ShootParameters(
                         this.ammoSupplier,
                         living,
                         this.level() as ServerLevel,
-                        getShootPos(living, 1f),
-                        shotDir,
+                        clientShot?.position ?: getShootPos(living, 1f),
+                        actualShotDir,
                         data,
                         data.get(GunProp.SPREAD),
                         true,
@@ -2390,16 +2426,16 @@ open fun saveExtraTurretStates(): CompoundTag {
                         targetPos
                     )
                 )
+                getGunName(seatIndex)?.let { onWeaponBoneFire(living, it, boneIndex, data) }
             }
         }
 
         afterShoot(gunData, shotDir)
         playShootSound3p(living, seatIndex)
 
-        if (living != null) {
+        if (living != null && gunData.get(GunProp.SHOOT_POS).bones.isEmpty()) {
             val shootPos = gunData.get(GunProp.SHOOT_POS)
-            val list = shootPos.positions
-            val size = list.size
+            val size = shootPos.positionCount().coerceAtLeast(1)
 
             val index: Int = if (shootPos.boundUpWithAmmoAmount) {
                 Mth.clamp(gunData.ammo.get() - 1, 0, size)
@@ -3415,6 +3451,7 @@ open fun saveExtraTurretStates(): CompoundTag {
     }
 
     override fun baseTick() {
+        if (!level().isClientSide) boneRuntime.tick()
         if (!level().isClientSide && !entityData.get(MOUNT_STATE).isEmpty) mounts.tickGuns()
         // Cache computed vehicle data for this tick.
         // All downstream reads must use this local variable — never call computed() directly
@@ -4674,6 +4711,7 @@ open fun saveExtraTurretStates(): CompoundTag {
     open fun getShootPos(entity: Entity?, ticks: Float): Vec3 {
         val data = getGunData(getSeatIndex(entity))
         if (data != null) {
+            boneRuntime.shotPosition(data, ticks)?.let { return it }
             val vec3 = data.firePosition()
 
             val worldPosition = transformPosition(
@@ -4689,6 +4727,7 @@ open fun saveExtraTurretStates(): CompoundTag {
     open fun getShootPos(weaponName: String, ticks: Float): Vec3 {
         val data = getGunData(weaponName)
         if (data != null) {
+            boneRuntime.shotPosition(data, ticks)?.let { return it }
             val vec3 = data.firePosition()
 
             val worldPosition = transformPosition(
@@ -4708,6 +4747,9 @@ open fun saveExtraTurretStates(): CompoundTag {
     open fun getShootPosForHud(entity: Entity?, ticks: Float): Vec3 {
         val data = getGunData(getSeatIndex(entity))
         if (data != null) {
+            if (data.get(GunProp.SHOOT_POS).shootPositionForHud == null) {
+                boneRuntime.shotPosition(data, ticks)?.let { return it }
+            }
             val vec3 = data.firePositionForHud()
 
             val worldPosition = transformPosition(
@@ -4727,6 +4769,9 @@ open fun saveExtraTurretStates(): CompoundTag {
     open fun getShootDirectionForHud(entity: Entity, partialTicks: Float): Vec3 {
         val data = getGunData(getSeatIndex(entity)) ?: return getViewVector(partialTicks)
 
+        if (data.get(GunProp.SHOOT_POS).shootDirectionForHud == null) {
+            boneRuntime.shotDirection(data, partialTicks)?.let { return it }
+        }
         val stringOrVec3 = data.fireDirectionForHud()
 
         if (stringOrVec3 == null) {

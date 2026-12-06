@@ -85,6 +85,7 @@ import com.atsuishio.superbwarfare.perk.functional.PowerfulAttraction
 import com.atsuishio.superbwarfare.procedures.WelcomeProcedure
 import com.atsuishio.superbwarfare.recipe.ModPotionRecipes
 import com.atsuishio.superbwarfare.resource.BedrockModelLoader
+import com.atsuishio.superbwarfare.resource.model.ServerVehicleModelResourceEvents
 import com.atsuishio.superbwarfare.world.saveddata.ChunkPosSavedData
 import com.atsuishio.superbwarfare.world.saveddata.TDMSavedData
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry
@@ -146,6 +147,7 @@ class Mod : ModInitializer {
         ServerConfigSync.register()
         ModSyncedCapabilities.register()
         DataLoader.register()
+        ServerVehicleModelResourceEvents.register()
         WreckageLootDataManager.register()
         ModLootModifier.register()
         FastThrowableProjectile.init()

@@ -2,6 +2,7 @@ package com.atsuishio.superbwarfare.resource
 
 import com.atsuishio.superbwarfare.client.animation.gun.GunAnimationControllers
 import com.atsuishio.superbwarfare.client.animation.gun.GunSprintAnimationLoader
+import com.atsuishio.superbwarfare.client.model.entity.ClientVehicleSkeletonResources
 import com.atsuishio.superbwarfare.client.renderer.gun.GunEmissiveTextures
 import com.atsuishio.superbwarfare.client.renderer.gun.StaticGunRenderer
 import com.atsuishio.superbwarfare.resource.model.*
@@ -22,6 +23,7 @@ object BedrockModelLoader {
         val helper = ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
         helper.registerReloadListener(VehicleModelReloadListener)
         helper.registerReloadListener(VehicleLODModelReloadListener)
+        helper.registerReloadListener(ClientVehicleSkeletonResources)
         helper.registerReloadListener(ProjectileModelReloadListener)
         helper.registerReloadListener(EntityModelReloadListener)
         helper.registerReloadListener(ArmorModelReloadListener)
