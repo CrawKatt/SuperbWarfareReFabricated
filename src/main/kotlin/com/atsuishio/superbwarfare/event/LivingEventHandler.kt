@@ -83,11 +83,11 @@ object LivingEventHandler {
         val target = if (RemoteControl.isExcludedMobTarget(entity, newTarget)) null else newTarget
         val vehicle = entity.vehicle
         if (vehicle is VehicleEntity) {
-            if (entity === vehicle.getNthEntity(vehicle.turretControllerSeatFor(0))) {
-                if (target != null) {
-                    vehicle.aiTurretTargetUUID = target.stringUUID
-                } else {
-                    vehicle.aiTurretTargetUUID = "undefined"
+            val uuid = target?.stringUUID
+            for (seatIndex in vehicle.computed().seats().indices) {
+                if (vehicle.getNthEntity(seatIndex) !== entity) continue
+                for (turretId in vehicle.controlledTurretIds(seatIndex)) {
+                    vehicle.setAiTurretTarget(turretId, uuid)
                 }
             }
         }
