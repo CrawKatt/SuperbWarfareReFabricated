@@ -34,6 +34,7 @@ import com.atsuishio.superbwarfare.network.registerPayloads
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.recipe.ModPotionRecipes
 import com.atsuishio.superbwarfare.resource.BedrockModelLoader
+import com.atsuishio.superbwarfare.resource.model.ServerVehicleModelResourceEvents
 import com.atsuishio.superbwarfare.tiers.ModArmorMaterials
 import com.atsuishio.superbwarfare.tools.FoodRainHandler
 import com.atsuishio.superbwarfare.tools.ResourceOnceLogger
@@ -74,6 +75,7 @@ class Mod : ModInitializer {
         BoobyTrapBlock.register()
         HighEnergyExplosivesBlock.register()
         DataLoader.register()
+        ServerVehicleModelResourceEvents.register()
         AvailableAttachments.TagsUpdatedListener.register()
         WreckageLootDataManager.register()
         ModLootModifier.init()
