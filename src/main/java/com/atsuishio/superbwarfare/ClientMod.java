@@ -22,6 +22,7 @@ import com.atsuishio.superbwarfare.client.renderer.curio.ParachuteRenderer;
 import com.atsuishio.superbwarfare.client.renderer.special.TowingChainRenderer;
 import com.atsuishio.superbwarfare.client.screens.FuMO25ScreenHelper;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
+import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.config.ClientConfig;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
 import com.atsuishio.superbwarfare.compat.ponder.SBWPonderPlugin;
@@ -132,6 +133,7 @@ public class ClientMod implements ClientModInitializer {
             KillMessageHandler.onClientTick();
             FuMO25ScreenHelper.onClientTick();
         });
+        ClientTickEvents.END_CLIENT_TICK.register(VehicleBoneSyncClient::onClientTick);
     }
 
     private static void registerBuiltinResourcePacks() {
