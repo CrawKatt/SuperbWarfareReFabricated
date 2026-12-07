@@ -38,6 +38,10 @@
       "required": false
     },
     {
+      "id": "superbwarfare:vehicle_crush",
+      "required": false
+    },
+    {
       "id": "superbwarfare:vehicle_explosion",
       "required": false
     },

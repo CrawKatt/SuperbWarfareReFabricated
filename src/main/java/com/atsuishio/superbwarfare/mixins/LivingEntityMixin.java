@@ -8,6 +8,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl;
 import com.atsuishio.superbwarfare.event.custom.MobEffectAddedCallback;
 import com.atsuishio.superbwarfare.init.ModTags;
+import com.atsuishio.superbwarfare.tools.DamageHandler;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -21,6 +22,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -85,6 +87,14 @@ public abstract class LivingEntityMixin implements ICustomKnockback, DamageAcces
     @Inject(method = "pushEntities()V", at = @At("HEAD"), cancellable = true)
     private void superbwarfare$skipRemoteOperatorPush(CallbackInfo ci) {
         if (((LivingEntity) (Object) this).getVehicle() instanceof RCEntity) ci.cancel();
+    }
+
+    /**
+     * 撞击实体从头顶 90° 圆锥内撞下来时，把 vehicle_strike 换成 vehicle_crush。
+     */
+    @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true, index = 1)
+    private DamageSource superbwarfare$convertStrikeToCrush(DamageSource source) {
+        return DamageHandler.convertVehicleStrikeToCrush((LivingEntity) (Object) this, source);
     }
 
     @Inject(method = "canAttack(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
