@@ -33,9 +33,6 @@
       "required": false
     },
     {
-      "required": false
-    },
-    {
       "id": "superbwarfare:laser",
       "required": false
     },
