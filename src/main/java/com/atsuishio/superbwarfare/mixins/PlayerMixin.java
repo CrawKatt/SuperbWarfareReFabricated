@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.atsuishio.superbwarfare.event.custom.LivingDamagePostCallback;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
 import com.atsuishio.superbwarfare.item.trinket.ParachuteItem;
 import com.atsuishio.superbwarfare.item.weapon.BeastItem;
 import com.atsuishio.superbwarfare.event.custom.PlayerXpChangeCallback;
@@ -118,5 +119,19 @@ public abstract class PlayerMixin extends Entity {
                                           @Local(ordinal = 1) float damageBeforeAbsorption) {
         LivingDamagePostCallback.EVENT.invoker().onDamage((Player) (Object) this, source,
                 newDamage, damageBeforeAbsorption - newDamage);
+    }
+
+    /**
+     * 让原版「站不下就蹲下/匍匐」的姿势回退也能看到 OBB 模式载具：
+     * OBB 载具不是原版可碰撞实体，Player#canPlayerFitWithinBlocksAndEntitiesWhen 原本只检查方块和 AABB 实体。
+     */
+    @Inject(method = "canPlayerFitWithinBlocksAndEntitiesWhen", at = @At("HEAD"), cancellable = true)
+    private void sbw$considerVehicleObbForPose(Pose pose, CallbackInfoReturnable<Boolean> cir) {
+        Player player = (Player) (Object) this;
+        if (player.isPassenger() || player.isSpectator()) return;
+        var poseBox = player.getDimensions(pose).makeBoundingBox(player.position()).deflate(1.0E-7D);
+        if (VehicleEntityCollisionUtils.blocksPlayerPose(player, poseBox)) {
+            cir.setReturnValue(false);
+        }
     }
 }
