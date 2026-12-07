@@ -17,6 +17,7 @@ import com.atsuishio.superbwarfare.client.renderer.ModParticleRenderTypes;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeLensShader;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
+import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.compat.ponder.SBWPonderPlugin;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
 import com.atsuishio.superbwarfare.data.DataLoader;
@@ -100,6 +101,7 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
             ClientEventHandler.handleClientTick();
             ClientMouseHandler.handleClientTick(client);
             ClickEventHandler.onClientTick();
+            VehicleBoneSyncClient.onClientTick();
             KillMessageHandler.onClientTick();
             FuMO25ScreenHelper.onClientTick();
         });
