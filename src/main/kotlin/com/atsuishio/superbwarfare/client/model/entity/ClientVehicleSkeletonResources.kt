@@ -13,7 +13,7 @@ import net.minecraft.server.packs.resources.ResourceManager
 object ClientVehicleSkeletonResources : SimpleSynchronousResourceReloadListener {
     var generation = 0L
         private set
-    private data class Key(val model: ResourceLocation, val animation: ResourceLocation?, val scale: Float)
+    private data class Key(val model: ResourceLocation, val animation: ResourceLocation?)
     private val cache = hashMapOf<Key, LoadedModel?>()
 
     override fun getFabricId(): ResourceLocation = Mod.loc("client_vehicle_skeleton_resources")
@@ -25,7 +25,7 @@ object ClientVehicleSkeletonResources : SimpleSynchronousResourceReloadListener 
 
     fun get(resource: DefaultVehicleResource): LoadedModel? {
         val model = resource.getModels().firstOrNull { !it.isLOD() }?.model ?: return null
-        val key = Key(model, resource.animation, resource.renderScale)
+        val key = Key(model, resource.animation)
         if (cache.containsKey(key)) return cache[key]
         val result = try {
             fun read(path: ResourceLocation) = mc.resourceManager.getResource(path).orElseThrow()
@@ -37,7 +37,7 @@ object ClientVehicleSkeletonResources : SimpleSynchronousResourceReloadListener 
                     null
                 }
             }
-            LoadedModel(geometry, animation, resource.renderScale)
+            LoadedModel(geometry, animation)
         } catch (e: Exception) {
             Mod.LOGGER.warn("Failed to load client gameplay skeleton {}", model, e)
             null
