@@ -475,6 +475,14 @@ val checkVehicleShotPose by tasks.registering(JavaExec::class) {
 }
 tasks.check { dependsOn(checkVehicleShotPose) }
 
+val checkVehicleSeatBone by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath + sourceSets.main.get().compileClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.model.VehicleSeatBoneTestKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+tasks.check { dependsOn(checkVehicleSeatBone) }
+
 // Ensure the addon source set is built before a development run.
 tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
     .configureEach {
