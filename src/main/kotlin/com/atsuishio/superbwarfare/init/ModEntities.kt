@@ -492,10 +492,6 @@ object ModEntities {
         register("a_10a", vehicle(::A10Entity).dimensions(EntityDimensions.scalable(3.375f, 2.625f)))
 
     @JvmField
-    val J_16: EntityType<VehicleEntity> =
-        register("j_16", vehicle().dimensions(EntityDimensions.scalable(3.375f, 2.625f)))
-
-    @JvmField
     val AC_130H: EntityType<Ac130hEntity> =
         register("ac_130h", vehicle(::Ac130hEntity).dimensions(EntityDimensions.scalable(12.5f, 6.8125f)))
 

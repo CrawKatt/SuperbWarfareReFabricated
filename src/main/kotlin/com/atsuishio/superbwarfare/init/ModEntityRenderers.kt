@@ -125,7 +125,6 @@ object ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.ZTZ_99A, ::Ztz99aRenderer)
         EntityRendererRegistry.register(ModEntities.EDD, ::EDDRenderer)
         EntityRendererRegistry.register(ModEntities.AC_130H, ::BasicVehicleRenderer)
-        EntityRendererRegistry.register(ModEntities.J_16, ::BasicVehicleRenderer)
         EntityRendererRegistry.register(ModEntities.FIM_92_MISSILE, ::BasicProjectileRenderer)
         EntityRendererRegistry.register(ModEntities.FOOD_RAIN_ATOM_BOMB) {
             BasicProjectileRenderer(it, modelScale = 4f)

@@ -146,7 +146,6 @@ class ModEntityTypeTagProvider(
             ModEntities.KV_16,
             ModEntities.JU_87,
             ModEntities.A_10A,
-            ModEntities.J_16,
             ModEntities.AC_130H,
             ModEntities.AIR_SHEEP,
             ModEntities.HAPPIEST_GHAST,
