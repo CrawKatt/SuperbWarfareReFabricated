@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.mixin.OBBHitter;
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrushUtils;
 import com.atsuishio.superbwarfare.event.DeployedWeaponHandler;
 import com.atsuishio.superbwarfare.event.custom.EntityMountCallback;
 import com.atsuishio.superbwarfare.event.custom.EntityTravelCallback;
@@ -21,6 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -60,8 +62,6 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
     public OBB.Part sbw$currentHitPart;
     @Unique
     public String sbw$currentHitTurretId;
-    @Unique
-    private int sbw$pinnedUntilTick = Integer.MIN_VALUE;
 
     @Shadow
     public abstract EntityDimensions getDimensions(Pose pose);
@@ -129,16 +129,11 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
 
     @Override
     public boolean sbw$isPinned() {
-        return ((Entity) (Object) this).tickCount <= this.sbw$pinnedUntilTick;
-    }
-
-    @Override
-    public void sbw$pinForTicks(int ticks) {
-        this.sbw$pinnedUntilTick = ((Entity) (Object) this).tickCount + (ticks > 0 ? ticks : 1);
+        return (Object) this instanceof LivingEntity living && VehicleCrushUtils.response(living).getPinned();
     }
 
     /**
-     * 被载具压住时冻结实体移动，避免 OBB 推挤把实体挤出去导致碾压中断（"压住无法动弹"）。
+     * Only severe weighted compression fully freezes movement; no stale pin timer after release.
      */
     @Inject(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
             at = @At("HEAD"), cancellable = true)
@@ -146,6 +141,15 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
         if (sbw$isPinned()) {
             ((Entity) (Object) this).setDeltaMovement(Vec3.ZERO);
             ci.cancel();
+        }
+    }
+
+    /** Include crawl clearance in vanilla's requested-vs-allowed movement comparison. */
+    @Inject(method = "collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
+            at = @At("RETURN"), cancellable = true)
+    private void sbw$clipUnsafeCrawlEntry(Vec3 requested, CallbackInfoReturnable<Vec3> cir) {
+        if ((Object) this instanceof Player player) {
+            cir.setReturnValue(VehicleEntityCollisionUtils.clipPlayerCrawlMovement(player, cir.getReturnValue()));
         }
     }
 

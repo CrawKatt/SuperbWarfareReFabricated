@@ -36,6 +36,7 @@
     "RecipeManagerMixin",
     "RedStoneWireBlockMixin",
     "ResultSlotMixin",
+    "ServerGamePacketListenerMixin",
     "ServerPlayerMenuMixin",
     "ServerPlayerMixin",
     "ServerLevelMixin",
