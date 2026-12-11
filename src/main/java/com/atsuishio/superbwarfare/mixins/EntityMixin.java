@@ -35,15 +35,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Entity.class)
 public abstract class EntityMixin implements OBBHitter {
 
-    /**
-     * From Automobility
-     */
-    @Unique
-    private boolean sbw$cacheOnGround;
-
-    @Shadow
-    private boolean onGround;
-
     @Shadow
     public abstract Level level();
 
@@ -92,22 +83,6 @@ public abstract class EntityMixin implements OBBHitter {
     @Inject(method = "changeDimension", at = @At("HEAD"), cancellable = true)
     private void sbw$checkRemoteTravel(ServerLevel destination, CallbackInfoReturnable<Entity> cir) {
         if (!RemoteControl.canTravel((Entity) (Object) this)) cir.setReturnValue(null);
-    }
-
-    @Inject(method = "collide", at = @At("HEAD"))
-    private void sbw$spoofGroundStart(Vec3 movement, CallbackInfoReturnable<Vec3> cir) {
-        if (VehicleEntity.ignoreEntityGroundCheckStepping) {
-            this.sbw$cacheOnGround = this.onGround;
-            this.onGround = true;
-        }
-    }
-
-    @Inject(method = "collide", at = @At("TAIL"))
-    private void sbw$spoofGroundEnd(Vec3 movement, CallbackInfoReturnable<Vec3> cir) {
-        if (VehicleEntity.ignoreEntityGroundCheckStepping) {
-            this.onGround = this.sbw$cacheOnGround;
-            VehicleEntity.ignoreEntityGroundCheckStepping = false;
-        }
     }
 
     @Override
