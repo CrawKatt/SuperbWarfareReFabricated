@@ -2559,7 +2559,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .require(Items.DISPENSER)
                 .require(ModItems.MORTAR_BARREL)
                 .require(ModItems.ARTILLERY_INDICATOR)
-                .require(ModItems.MORTAR_BIPOD)
+                .require(ModItems.TRIPOD)
                 .unlockedBy(getHasName(ModItems.LARGE_MOTOR), has(ModItems.LARGE_MOTOR))
                 .save(writer, loc(getEntityTypeName(ModEntities.SODAYO_PICK_UP_TOW)))
             VehicleAssemblingRecipeBuilder.entity(ModEntities.MI_28, VehicleAssemblingRecipe.Category.AIRCRAFT)
