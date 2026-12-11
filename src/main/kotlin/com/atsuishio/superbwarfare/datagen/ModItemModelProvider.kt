@@ -271,6 +271,7 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         handheldItem(ModItems.TOWLINE)
         handheldItem(ModItems.TOW_BAR)
         simpleItem(ModItems.CATAPULT_SHUTTLE)
+        handheldItem(ModItems.TURRET_CONFIGURATOR)
 
         // cemented carbide tools
         handheldItem(ModItems.CEMENTED_CARBIDE_SWORD)

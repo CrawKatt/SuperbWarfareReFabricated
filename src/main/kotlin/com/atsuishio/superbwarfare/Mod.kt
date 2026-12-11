@@ -22,6 +22,9 @@ import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile
 import com.atsuishio.superbwarfare.entity.living.DPSGeneratorEntity
 import com.atsuishio.superbwarfare.entity.living.TargetEntity
+import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
+import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
+import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.TurretTargetConditionRegistry
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.CustomEventHandler
 import com.atsuishio.superbwarfare.event.GunEventHandler
@@ -79,6 +82,7 @@ import com.atsuishio.superbwarfare.mobeffect.PhosphorusFireMobEffect
 import com.atsuishio.superbwarfare.mobeffect.ShockMobEffect
 import com.atsuishio.superbwarfare.mobeffect.TraumaMobEffect
 import com.atsuishio.superbwarfare.network.NetworkRegistry
+import com.atsuishio.superbwarfare.network.turret.TurretTargetingService
 import com.atsuishio.superbwarfare.sound.SoundLimit
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.perk.functional.PowerfulAttraction
@@ -98,6 +102,7 @@ import net.fabricmc.fabric.api.event.Event
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
@@ -172,6 +177,7 @@ class Mod : ModInitializer {
         registerDataTickets()
         registerServerLifecycle()
         registerTicks()
+        TurretTargetConditionRegistry.bootstrap()
     }
 
     private fun registerClientBedrockModels() {
@@ -284,6 +290,12 @@ class Mod : ModInitializer {
     private fun registerServerLifecycle() {
         ServerLifecycleEvents.SERVER_STARTING.register { serverInstance = it }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
+        ServerEntityEvents.ENTITY_LOAD.register { entity, world -> SmokeDecoyTracker.track(world, entity) }
+        ServerEntityEvents.ENTITY_UNLOAD.register { entity, world -> SmokeDecoyTracker.untrack(world, entity) }
+        ServerWorldEvents.UNLOAD.register { _, world ->
+            SmokeDecoyTracker.clear(world)
+            EntitySnapshotCache.clear(world)
+        }
     }
 
     private fun registerLivingEvents() {
@@ -331,6 +343,7 @@ class Mod : ModInitializer {
 
     private fun registerTicks() {
         ServerTickEvents.START_SERVER_TICK.register { _ -> GunEventHandler.onServerTick() }
+        ServerTickEvents.END_SERVER_TICK.register(TurretTargetingService::onServerTick)
         ServerTickEvents.END_SERVER_TICK.register { server ->
             tickServer()
 
