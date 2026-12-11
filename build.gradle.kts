@@ -507,6 +507,22 @@ val checkVehicleShootPosBone by tasks.registering(JavaExec::class) {
 }
 tasks.check { dependsOn(checkVehicleShootPosBone) }
 
+val checkVehicleCrawlSpace by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrawlSpaceTestKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+tasks.check { dependsOn(checkVehicleCrawlSpace) }
+
+val checkVehicleCrushResponse by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrushResponseTestKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+tasks.check { dependsOn(checkVehicleCrushResponse) }
+
 // Ensure the addon source set is built before a development run.
 tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
     .configureEach {
