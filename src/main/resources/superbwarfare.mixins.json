@@ -15,7 +15,6 @@
     "EnchantedCountIncreaseFunctionMixin",
     "EntityAccessor",
     "EntityMixin",
-    "EntityOnGroundAccessor",
     "EntityTypeMixin",
     "ExplosionMixin",
     "FireBlockMixin",
