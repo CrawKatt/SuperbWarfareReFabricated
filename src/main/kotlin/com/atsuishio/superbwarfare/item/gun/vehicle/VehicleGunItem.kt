@@ -80,10 +80,6 @@ open class VehicleGunItem : GunItem(Properties()) {
         super.onRayHitEntity(shooter, level, data, result, shootPosition, shootDirection)
 
         val prismTank = shooter?.vehicle as? PrismTankEntity ?: return
-
-        val root = prismTank.getShootPos(shooter, 1f)
-        prismTank.laserLength = root.distanceTo(result.hitVec).toFloat()
-        prismTank.laserScale = data.get(GunProp.SHOOT_ANIMATION_TIME).toFloat()
         prismTank.hitEntity(result.hitVec, data, shooter)
     }
 
@@ -99,11 +95,7 @@ open class VehicleGunItem : GunItem(Properties()) {
         super.onRayHitBlock(shooter, level, target, data, shootDirection, result, pos)
 
         val prismTank = shooter?.vehicle as? PrismTankEntity ?: return
-
-        val root = prismTank.getShootPos(shooter, 1f)
-        prismTank.laserLength = root.distanceTo(result.location).toFloat()
-        prismTank.laserScale = data.get(GunProp.SHOOT_ANIMATION_TIME).toFloat()
-        prismTank.hitBlock(result.location, data, shooter)
+        prismTank.hitBlock(result.getLocation(), data, shooter)
     }
 
     override fun playFireSounds(data: GunData, shooter: Entity?, zoom: Boolean) {
