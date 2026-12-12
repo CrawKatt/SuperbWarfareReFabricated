@@ -19,6 +19,7 @@ import com.atsuishio.superbwarfare.client.overlay.FlashbangOverlay
 import com.atsuishio.superbwarfare.client.overlay.OverlayTraceHandler
 import com.atsuishio.superbwarfare.client.overlay.VehicleMainWeaponHudOverlay
 import com.atsuishio.superbwarfare.client.overlay.ammo.AmmoBarHud
+import com.atsuishio.superbwarfare.client.renderer.entity.VehicleMuzzleFlash
 import com.atsuishio.superbwarfare.client.renderer.gun.GeoGunRenderer
 import com.atsuishio.superbwarfare.client.renderer.gun.MuzzleFlashRenderer
 import com.atsuishio.superbwarfare.client.renderer.projectile.ReforgingGravityBallRenderer
@@ -984,6 +985,7 @@ object ClientEventHandler {
         movementVehicle = null
         FlashbangOverlay.clear()
         MuzzleFlashRenderer.clear()
+        VehicleMuzzleFlash.clear()
         resetLocalShotState()
         resetMeleeOnDeath()
         meleePlayer = null
@@ -3951,11 +3953,12 @@ object ClientEventHandler {
 
         VehicleLightingHandler.onVehicleFire(event)
 
-        val ani = vehicle.getAnimationInstance() ?: return
         val name = event.weaponName
             ?: vehicle.getGunName(vehicle.getSeatIndex(shooter))
             ?: return
-        ani.fire(name.camelToSnake(), index)
+        // 枪口火光与开火动画彼此独立：动画实例缺失时也应该有火光。
+        VehicleMuzzleFlash.recordShot(vehicle, name, index)
+        vehicle.getAnimationInstance()?.fire(name.camelToSnake(), index, event.animationName)
     }
 
     @JvmStatic
