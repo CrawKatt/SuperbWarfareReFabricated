@@ -11,6 +11,7 @@ import com.atsuishio.superbwarfare.client.map.TacticalMapChunkListener;
 import com.atsuishio.superbwarfare.client.model.DragonTeethObjModelLoader;
 import com.atsuishio.superbwarfare.client.PoseTool;
 import com.atsuishio.superbwarfare.client.overlay.OverlayTraceHandler;
+import com.atsuishio.superbwarfare.client.renderer.entity.VehicleLaserEffect;
 import com.atsuishio.superbwarfare.client.renderer.special.ContainerBlockPreview;
 import com.atsuishio.superbwarfare.client.renderer.special.LightningArcRenderer;
 import com.atsuishio.superbwarfare.client.renderer.SyncedEntityWorldRenderer;
@@ -113,6 +114,7 @@ public class ClientMod implements ClientModInitializer {
         SyncedEntityWorldRenderer.register();
         StaticGunRenderer.register();
         LightningArcRenderer.register();
+        VehicleLaserEffect.register();
         TowingChainRenderer.register();
         OverlayTraceHandler.register();
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
