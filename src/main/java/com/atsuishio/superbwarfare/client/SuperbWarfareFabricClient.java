@@ -10,6 +10,7 @@ import com.atsuishio.superbwarfare.client.renderer.curio.ParachuteRenderer;
 import com.atsuishio.superbwarfare.client.renderer.gun.StaticGunRenderer;
 import com.atsuishio.superbwarfare.client.screens.FuMO25ScreenHelper;
 import com.atsuishio.superbwarfare.client.renderer.special.ContainerBlockPreview;
+import com.atsuishio.superbwarfare.client.renderer.entity.VehicleLaserEffect;
 import com.atsuishio.superbwarfare.client.renderer.special.LightningArcRenderer;
 import com.atsuishio.superbwarfare.client.renderer.special.TowingChainRenderer;
 import com.atsuishio.superbwarfare.client.renderer.SyncedEntityWorldRenderer;
@@ -67,6 +68,7 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         ModParticleRenderTypes.init();
         ScopeLensShader.init();
         LightningArcRenderer.INSTANCE.register();
+        VehicleLaserEffect.INSTANCE.register();
         StaticGunRenderer.INSTANCE.register();
         CoreShaderRegistrationCallback.EVENT.register(ScopeThermalRenderer.INSTANCE::onRegisterShaders);
         CoreShaderRegistrationCallback.EVENT.register(ClientRenderHandler::registerGravityLensingShader);

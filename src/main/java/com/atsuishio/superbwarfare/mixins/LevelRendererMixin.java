@@ -59,6 +59,17 @@ public class LevelRendererMixin {
         ));
     }
 
+    @Inject(method = "renderLevel", at = @At(value = "CONSTANT", args = "stringValue=blockentities"))
+    private void superbwarfare$afterEntities(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera,
+                                               GameRenderer gameRenderer, LightTexture lightTexture,
+                                               Matrix4f modelViewMatrix, Matrix4f projectionMatrix, CallbackInfo ci,
+                                               @Local PoseStack poseStack, @Local Frustum frustum) {
+        RenderLevelStageCallback.EVENT.invoker().onRenderLevelStage(new RenderLevelStageCallback.Context(
+                RenderLevelStageCallback.Context.Stage.AFTER_ENTITIES, (LevelRenderer) (Object) this, poseStack,
+                modelViewMatrix, projectionMatrix, ticks, Minecraft.getInstance().getTimer(), camera, frustum
+        ));
+    }
+
     @Inject(method = "renderLevel", at = @At(value = "CONSTANT", args = "stringValue=destroyProgress"))
     private void superbwarfare$afterBlockEntities(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera,
                                                GameRenderer gameRenderer, LightTexture lightTexture,

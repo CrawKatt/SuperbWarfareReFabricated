@@ -96,6 +96,7 @@ public interface RenderLevelStageCallback {
         public enum Stage {
             AFTER_SKY,
             AFTER_CUTOUT_BLOCKS,
+            AFTER_ENTITIES,
             AFTER_BLOCK_ENTITIES,
             AFTER_PARTICLES,
             AFTER_LEVEL

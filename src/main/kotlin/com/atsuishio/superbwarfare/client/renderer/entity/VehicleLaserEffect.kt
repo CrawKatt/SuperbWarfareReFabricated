@@ -1,6 +1,5 @@
 package com.atsuishio.superbwarfare.client.renderer.entity
 
-import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.client.renderer.ModRenderTypes
 import com.atsuishio.superbwarfare.client.renderer.laser.VehicleLaserGeometry
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat
@@ -12,13 +11,14 @@ import net.minecraft.client.ParticleStatus
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.api.distmarker.Dist
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent
-import net.minecraftforge.client.event.RenderLevelStageEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
+import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback
+import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback.Context as RenderLevelStageEvent
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 
 /** A beam can cross the frustum even when its source model was culled. */
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = Mod.MODID, value = [Dist.CLIENT])
+@Environment(EnvType.CLIENT)
 object VehicleLaserEffect {
     private data class Anchor(val position: Vec3, val up: Vec3, val end: Vec3)
     private class Beam(val source: VehicleEntity, var shot: VehicleLaserMessage, val born: Double) {
@@ -53,8 +53,10 @@ object VehicleLaserEffect {
         }
     }
 
-    @SubscribeEvent
-    fun logout(event: ClientPlayerNetworkEvent.LoggingOut) = switchWorld(null)
+    fun register() {
+        RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::render)
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> switchWorld(null) }
+    }
 
     fun record(shot: VehicleLaserMessage) {
         val level = clientLevel ?: return
@@ -81,13 +83,13 @@ object VehicleLaserEffect {
         beams.addLast(Beam(source, shot, now))
     }
 
-    @SubscribeEvent
     fun render(event: RenderLevelStageEvent) {
-        if (event.stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ShaderCompat.isRenderingShadowPass()) return
+        if (event.stage != ShaderCompat.worldGlowStage) return
         val level = clientLevel ?: return
         switchWorld(level)
-        if (beams.isEmpty()) return
-        val now = level.gameTime + event.partialTick.toDouble()
+        if (beams.isEmpty() || ShaderCompat.isRenderingShadowPass()) return
+        val partialTick = event.partialTick.getGameTimeDeltaPartialTick(false)
+        val now = level.gameTime + partialTick.toDouble()
         val camera = event.camera.position
         val buffers = mc.renderBuffers().bufferSource()
         val quality = when (mc.options.particles().get()) {
@@ -107,7 +109,7 @@ object VehicleLaserEffect {
                 continue
             }
             val firstPerson = mc.player?.vehicle === beam.source && mc.options.cameraType.isFirstPerson
-            val anchor = beam.anchor(event.partialTick)
+            val anchor = beam.anchor(partialTick)
             if (firstPerson && !fx.showInFirstPerson) continue
             val width = maxOf(fx.width, fx.height ?: 0f) * maxOf(fx.startScale, fx.endScale)
             val margin = maxOf(width * maxOf(1f, fx.glowScale, fx.energyRing?.size ?: 0f, fx.helix?.radiusScale ?: 0f),
@@ -118,6 +120,8 @@ object VehicleLaserEffect {
                 remaining, shot.impact, !firstPerson, quality)
             drawn = true
         }
-        if (drawn && !ShaderCompat.endBatch(buffers)) buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        if (drawn && event.stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        }
     }
 }

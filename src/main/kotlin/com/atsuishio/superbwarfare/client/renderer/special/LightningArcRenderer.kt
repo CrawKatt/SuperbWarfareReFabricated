@@ -22,7 +22,7 @@ import kotlin.math.abs
 @Environment(EnvType.CLIENT)
 object LightningArcRenderer {
     fun register() {
-        RenderLevelStageCallback.EVENT.register(::render)
+        RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::render)
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> logout() }
     }
 
@@ -48,15 +48,14 @@ object LightningArcRenderer {
     }
 
     fun render(event: RenderLevelStageEvent) {
-        if (event.stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return
-        if (ShaderCompat.isRenderingShadowPass()) return
+        if (event.stage != ShaderCompat.worldGlowStage) return
         val level = clientLevel ?: return
         if (world !== level) {
             arcs.clear()
             world = level
         }
         arcs.removeAll { it.expires <= level.gameTime }
-        if (arcs.isEmpty()) return
+        if (arcs.isEmpty() || ShaderCompat.isRenderingShadowPass()) return
         val pose = event.poseStack
         val camera = event.camera.position
         val buffers = mc.renderBuffers().bufferSource()
@@ -67,9 +66,9 @@ object LightningArcRenderer {
             lightning(buffer, pose.last().pose(), arc.start.subtract(camera), arc.end.subtract(camera), arc.seed,
                 ((arc.expires - level.gameTime - event.partialTick.getGameTimeDeltaPartialTick(false)) / 4f).coerceIn(0f, 1f))
         }
-        // Oculus ignores endBatch(RenderType), even with shader packs disabled. Flush its
-        // real batch here, before LevelRenderer changes the model-view matrix for clouds/weather.
-        if (!ShaderCompat.endBatch(buffers)) buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        if (event.stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        }
     }
 
     fun lightning(
