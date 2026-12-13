@@ -38,10 +38,6 @@ repositories {
         name = "Shedaniel"
     }
 
-    maven("https://maven.createmod.net") {
-        name = "CreateMod"
-    }
-
     maven("https://maven.ryanhcode.dev/releases") {
         name = "RyanHCode"
     }
@@ -149,7 +145,6 @@ dependencies {
 
     include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.21.1")!!)
     include(modImplementation("maven.modrinth:keybind-fix-plus:2.0.0")!!)
-    modImplementation("net.createmod.ponder:Ponder-Fabric-${project.property("parchment_minecraft_version")}:${project.property("ponder_version")}")
 
     modCompileOnly("maven.modrinth:sable:e11C0I1A") {
         isTransitive = false

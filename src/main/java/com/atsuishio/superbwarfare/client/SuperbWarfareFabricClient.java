@@ -19,7 +19,6 @@ import com.atsuishio.superbwarfare.client.renderer.scope.ScopeLensShader;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
-import com.atsuishio.superbwarfare.compat.ponder.SBWPonderPlugin;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
 import com.atsuishio.superbwarfare.data.DataLoader;
 import com.atsuishio.superbwarfare.event.ClickEventHandler;
@@ -32,13 +31,11 @@ import com.atsuishio.superbwarfare.init.*;
 import com.atsuishio.superbwarfare.item.projectile.PotionMortarShellItem;
 import com.atsuishio.superbwarfare.network.NetworkRegistryKt;
 import com.atsuishio.superbwarfare.sound.SoundLimit;
-import net.createmod.ponder.foundation.PonderIndex;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
-import net.fabricmc.loader.api.FabricLoader;
 
 public class SuperbWarfareFabricClient implements ClientModInitializer {
 
@@ -80,9 +77,6 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         AcceleratedRenderingCompat.INSTANCE.init();
         ModSoundInstances.init();
         SoundLimit.INSTANCE.init();
-        if (FabricLoader.getInstance().isModLoaded("ponder")) {
-            PonderIndex.addPlugin(SBWPonderPlugin.INSTANCE);
-        }
         ClientEventHandler.register();
         InteractionKeyMappingTriggeredCallback.EVENT.register(ClickEventHandler::stopSwing);
         FlashbangOverlay.INSTANCE.register();
