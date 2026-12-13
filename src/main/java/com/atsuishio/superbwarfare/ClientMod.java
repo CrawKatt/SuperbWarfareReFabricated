@@ -31,6 +31,7 @@ import com.atsuishio.superbwarfare.data.DataLoader;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.event.custom.ComputeCameraAnglesCallback;
+import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback;
 import com.atsuishio.superbwarfare.event.KillMessageHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.ArtilleryEntity;
 import com.atsuishio.superbwarfare.init.ModBlocks;
@@ -48,6 +49,8 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -99,6 +102,14 @@ public class ClientMod implements ClientModInitializer {
         AcceleratedRenderingCompat.INSTANCE.init();
         ModSoundInstances.init();
         ClientEventHandler.register();
+        WorldRenderEvents.AFTER_ENTITIES.addPhaseOrdering(Event.DEFAULT_PHASE, RenderLevelStageCallback.LOWEST_PHASE);
+        WorldRenderEvents.AFTER_ENTITIES.register(RenderLevelStageCallback.LOWEST_PHASE, context -> {
+            var renderer = context.worldRenderer();
+            var event = new RenderLevelStageCallback.Context(
+                    RenderLevelStageCallback.Context.Stage.AFTER_ENTITIES, renderer, context.matrixStack(),
+                    context.projectionMatrix(), renderer.ticks, context.tickDelta(), context.camera(), context.frustum());
+            RenderLevelStageCallback.EVENT.invoker().onRenderLevelStage(event);
+        });
         ComputeCameraAnglesCallback.EVENT.register(event -> {
             ClientMouseHandler.handleClientTick(event.getCamera(), (float) event.getPartialTick());
             var context = new ClientEventHandler.CameraAnglesContext(

@@ -56,7 +56,7 @@ object VehicleLaserEffect {
     @JvmStatic
     fun register() {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> logout() }
-        RenderLevelStageCallback.EVENT.register(::render)
+        RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::render)
     }
 
     fun logout() = switchWorld(null)
@@ -87,10 +87,10 @@ object VehicleLaserEffect {
     }
 
     fun render(event: RenderLevelStageEvent) {
-        if (event.stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ShaderCompat.isRenderingShadowPass()) return
+        if (event.stage != ShaderCompat.worldGlowStage) return
         val level = clientLevel ?: return
         switchWorld(level)
-        if (beams.isEmpty()) return
+        if (beams.isEmpty() || ShaderCompat.isRenderingShadowPass()) return
         val now = level.gameTime + event.partialTick.toDouble()
         val camera = event.camera.position
         val buffers = mc.renderBuffers().bufferSource()
@@ -122,6 +122,8 @@ object VehicleLaserEffect {
                 remaining, shot.impact, !firstPerson, quality)
             drawn = true
         }
-        if (drawn && !ShaderCompat.endBatch(buffers)) buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        if (drawn && event.stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            buffers.endBatch(ModRenderTypes.REFORGING_GLOW)
+        }
     }
 }
