@@ -2,6 +2,8 @@ package com.atsuishio.superbwarfare.client.renderer.scope
 
 import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.client.model.attachment.BedrockAttachmentModel
+import com.atsuishio.superbwarfare.client.renderer.enableStencil
+import com.atsuishio.superbwarfare.client.renderer.isStencilEnabled
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer.beginSurface
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer.renderFullScreen
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat

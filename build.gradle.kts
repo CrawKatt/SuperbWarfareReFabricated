@@ -131,12 +131,6 @@ repositories {
     }
     mavenLocal()
     mavenCentral()
-    maven {
-        url = uri("https://raw.githubusercontent.com/Fuzss/modresources/main/maven/")
-    }
-    maven {
-        url = uri("https://maven.createmod.net")
-    }
     flatDir {
         dirs("libs")
     }
@@ -208,14 +202,6 @@ repositories {
         content {
             includeGroup("org.valkyrienskies")
             includeGroup("org.valkyrienskies.core")
-        }
-    }
-
-    maven("https://maven.createmod.net/") {
-        name = "CreateMod"
-        content {
-            includeGroup("net.createmod.ponder")
-            includeGroup("dev.engine-room.flywheel")
         }
     }
 
@@ -291,6 +277,7 @@ dependencies {
     // the same built-in capabilities that Forge provides without requiring
     // users to discover undeclared libraries after a startup crash.
     include(modImplementation("teamreborn:energy:3.0.0")!!)
+    include(modImplementation("com.jamieswhiteshirt:reach-entity-attributes:2.4.0")!!)
     include(modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.3")!!)
     include(modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.3")!!)
 
@@ -333,8 +320,6 @@ dependencies {
     // Same relocated Rhino fork used by the NeoForge build.
     include(implementation(":rhino:1.8.1-SNAPSHOT")!!)
 
-    // Ponder (bundled, same as upstream jij's the Forge variant)
-    include(modImplementation("net.createmod.ponder:Ponder-Fabric-${project.property("minecraft_version")}:${project.property("ponder_version")}")!!)
     implementation("com.eliotlash.mclib:mclib:20")
 
     // ApricityUI (upstream creative ammo HUD and weapon editing screen)

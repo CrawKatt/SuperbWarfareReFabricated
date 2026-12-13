@@ -4,6 +4,8 @@ import com.atsuishio.superbwarfare.Mod.Companion.LOGGER
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.client.ClientRenderHandler
 import com.atsuishio.superbwarfare.client.renderer.ModRenderTypes
+import com.atsuishio.superbwarfare.client.renderer.enableStencil
+import com.atsuishio.superbwarfare.client.renderer.isStencilEnabled
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat
 import com.atsuishio.superbwarfare.config.client.DisplayConfig
 import com.atsuishio.superbwarfare.entity.projectile.ReforgingGravityBallEntity

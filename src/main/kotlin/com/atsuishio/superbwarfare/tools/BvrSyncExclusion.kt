@@ -107,7 +107,8 @@ fun Entity.getBvrSyncNbt(): CompoundTag {
     }
 
     // Legacy Fallback Path: Standard serialization with key stripping
-    val fullTag = serializeNBT()
+    encodeId?.let { tag.putString("id", it) }
+    val fullTag = saveWithoutId(tag)
     BvrSyncExclusion.stripExcludedKeys(fullTag, javaClass)
     return fullTag
 }

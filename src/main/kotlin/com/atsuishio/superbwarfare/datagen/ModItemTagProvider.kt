@@ -151,7 +151,10 @@ class ModItemTagProvider(
             ModItems.DEEPSLATE_NITER_ORE
         )
 
-        this.tag(commonItemTag("plates")).addTags(commonItemTag("plates/copper"), commonItemTag("plates/steel"), commonItemTag("plates/plastic"))
+        this.tag(commonItemTag("plates"))
+            .addTag(commonItemTag("plates/copper"))
+            .addTag(commonItemTag("plates/steel"))
+            .addTag(commonItemTag("plates/plastic"))
         this.tag(commonItemTag("plates/copper")).add(ModItems.COPPER_PLATE)
         this.tag(commonItemTag("plates/steel")).add(ModItems.STEEL_PLATE)
         this.tag(commonItemTag("plates/plastic")).add(ModItems.ENGINEERING_PLASTIC)
@@ -713,18 +716,16 @@ class ModItemTagProvider(
         val items = attachmentItemsBySlot()
 
         // 总 tag：所有槽位的并集
-        this.tag(ModTags.Items.ATTACHMENT).addTags(
-            *AttachmentSlots.ALL
-                .mapNotNull { ModTags.Items.ATTACHMENT_BY_SLOT[it.type] }
-                .toTypedArray()
-        )
+        AttachmentSlots.ALL
+            .mapNotNull { ModTags.Items.ATTACHMENT_BY_SLOT[it.type] }
+            .forEach(this.tag(ModTags.Items.ATTACHMENT)::addTag)
 
         for (slot in AttachmentSlots.ALL) {
             val typeTag = ModTags.Items.ATTACHMENT_BY_SLOT[slot.type] ?: continue
             val rarityTags = ModTags.Items.ATTACHMENT_RARITY_SUFFIXES
                 .mapNotNull { (rarity, _) -> ModTags.Items.attachmentRarityTag(slot.type, rarity) }
 
-            this.tag(typeTag).addTags(*rarityTags.toTypedArray())
+            rarityTags.forEach(this.tag(typeTag)::addTag)
             // 即使某个稀有度一个配件都没有，也把空 tag 声明出来，保持文件树稳定
             rarityTags.forEach { this.tag(it) }
 
@@ -733,12 +734,10 @@ class ModItemTagProvider(
 
         // "可研究配件"：各槽位同稀有度的子 tag 的并集
         for ((rarity, researchable) in ModTags.Items.ATTACHMENT_RESEARCHABLE_BY_RARITY) {
-            this.tag(researchable).addTags(
-                *AttachmentSlots.ALL
-                    .filter { it.researchable }
-                    .mapNotNull { ModTags.Items.attachmentRarityTag(it.type, rarity) }
-                    .toTypedArray()
-            )
+            AttachmentSlots.ALL
+                .filter { it.researchable }
+                .mapNotNull { ModTags.Items.attachmentRarityTag(it.type, rarity) }
+                .forEach(this.tag(researchable)::addTag)
         }
 
         // 皮卡汀尼标准瞄准镜：标准导轨枪械通用的那一组镜，顺序与枪械 Scope 列表保持一致。

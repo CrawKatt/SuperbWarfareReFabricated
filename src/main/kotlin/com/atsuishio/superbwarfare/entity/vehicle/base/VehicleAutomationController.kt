@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3
 import org.joml.Math
 import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData
 import com.atsuishio.superbwarfare.tools.OBB
+import com.atsuishio.superbwarfare.tools.PlayerReachTool
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleAutomationBinding
 import java.util.UUID
 
@@ -59,7 +60,7 @@ class VehicleAutomationController internal constructor(
         if (interactive.isEmpty()) return scopes[""]
         val eye = player.getEyePosition(1f)
         val start = OBB.vec3ToVector3d(eye)
-        val end = OBB.vec3ToVector3d(eye.add(player.getViewVector(1f).scale(player.getEntityReach())))
+        val end = OBB.vec3ToVector3d(eye.add(player.getViewVector(1f).scale(PlayerReachTool.getEntityReach(player))))
         val hit = AutomationHit.closest(vehicle.getOBBs(), start, end) ?: return null
         return if (hit.part == OBB.Part.INTERACTIVE && !hit.turretId.isNullOrBlank()) scopes[hit.turretId]
         else scopes[""]

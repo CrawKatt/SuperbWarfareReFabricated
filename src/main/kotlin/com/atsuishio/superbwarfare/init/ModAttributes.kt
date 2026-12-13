@@ -1,7 +1,7 @@
 package com.atsuishio.superbwarfare.init
 
 import com.atsuishio.superbwarfare.Mod
-import io.github.fabricators_of_create.porting_lib.attributes.PortingLibAttributes
+import com.jamieswhiteshirt.reachentityattributes.ReachEntityAttributes
 import net.minecraft.world.entity.ai.attributes.Attribute
 import net.minecraft.world.entity.ai.attributes.RangedAttribute
 
@@ -12,10 +12,10 @@ object ModAttributes {
     }
 
     @JvmField
-    val BLOCK_REACH: Attribute = PortingLibAttributes.BLOCK_REACH
+    val BLOCK_REACH: Attribute = ReachEntityAttributes.REACH
 
     @JvmField
-    val ENTITY_REACH: Attribute = PortingLibAttributes.ENTITY_REACH
+    val ENTITY_REACH: Attribute = ReachEntityAttributes.ATTACK_RANGE
 
     @JvmStatic
     fun init() = Unit

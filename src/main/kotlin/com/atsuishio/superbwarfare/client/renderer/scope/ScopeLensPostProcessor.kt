@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.client.renderer.scope
 
+import com.atsuishio.superbwarfare.client.renderer.enableStencil
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.platform.GlStateManager

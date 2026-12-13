@@ -138,7 +138,7 @@ public class ProjectileUtilMixin {
                     double d1 = pStartVec.distanceToSqr(OBB.vector3dToVec3(vec));
                     if ((d1 < pDistance || pDistance == 0) && d1 < bestDistanceSqr) {
                         // Skip self-ridden vehicle unless pDistance == 0
-                        if (entity.getRootVehicle() == pShooter.getRootVehicle() && !entity.canRiderInteract()) {
+                        if (entity.getRootVehicle() == pShooter.getRootVehicle()) {
                             if (pDistance == 0) {
                                 bestDistanceSqr = d1;
                                 bestHit = new EntityHitResult(entity, OBB.vector3dToVec3(vec));

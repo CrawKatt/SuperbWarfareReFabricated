@@ -21,6 +21,8 @@ accessible field net/minecraft/world/entity/LivingEntity lastDamageSource Lnet/m
 accessible field net/minecraft/world/entity/LivingEntity lastDamageStamp J
 
 accessible field net/minecraft/client/multiplayer/ClientPacketListener serverSimulationDistance I
+accessible field net/minecraft/client/renderer/texture/AbstractTexture blur Z
+accessible field net/minecraft/client/renderer/texture/AbstractTexture mipmap Z
 accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
 
 accessible field net/minecraft/world/entity/Mob goalSelector Lnet/minecraft/world/entity/ai/goal/GoalSelector;

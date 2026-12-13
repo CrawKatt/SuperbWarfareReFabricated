@@ -85,13 +85,20 @@ public class ModRenderTypes extends RenderType {
     public static final Function<ResourceLocation, RenderType> EXPLOSION_SMOKE = Util.memoize(texture ->
             explosionParticle("explosion_smoke", new TextureStateShard(texture, false, false)));
 
+    private static boolean previousParticleBlur;
+    private static boolean previousParticleMipmap;
+
     public static final RenderType EXPLOSION_FLASH = explosionParticle("explosion_flash", new EmptyTextureStateShard(
             () -> {
                 var atlas = TextureAtlas.LOCATION_PARTICLES;
-                Minecraft.getInstance().getTextureManager().getTexture(atlas).setBlurMipmap(true, false);
+                var texture = Minecraft.getInstance().getTextureManager().getTexture(atlas);
+                previousParticleBlur = texture.blur;
+                previousParticleMipmap = texture.mipmap;
+                texture.setFilter(true, false);
                 RenderSystem.setShaderTexture(0, atlas);
             },
-            () -> Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES).restoreLastBlurMipmap()));
+            () -> Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES)
+                    .setFilter(previousParticleBlur, previousParticleMipmap)));
 
     private static RenderType explosionParticle(String name, EmptyTextureStateShard texture) {
         return create(name, DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 256, false, false,

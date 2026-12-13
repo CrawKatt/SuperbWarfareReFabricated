@@ -26,7 +26,6 @@ import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.config.ClientConfig;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
-import com.atsuishio.superbwarfare.compat.ponder.SBWPonderPlugin;
 import com.atsuishio.superbwarfare.data.DataLoader;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
@@ -54,7 +53,6 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
-import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.fml.config.ModConfig;
@@ -63,7 +61,6 @@ public class ClientMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        PonderIndex.addPlugin(SBWPonderPlugin.INSTANCE);
         ModParticleRenderTypes.INSTANCE.register();
         CoreShaderRegistrationCallback.EVENT.register(ScopeLensShader.INSTANCE::onRegisterShaders);
         CoreShaderRegistrationCallback.EVENT.register(ScopeThermalRenderer.INSTANCE::onRegisterShaders);

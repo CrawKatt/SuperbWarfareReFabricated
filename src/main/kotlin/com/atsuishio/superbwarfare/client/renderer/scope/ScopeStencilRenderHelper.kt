@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.client.renderer.scope
 
+import com.atsuishio.superbwarfare.client.renderer.enableStencil
 import com.mojang.blaze3d.systems.RenderSystem
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
