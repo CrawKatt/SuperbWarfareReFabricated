@@ -120,7 +120,7 @@ object ClientEventHandler {
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
 
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
-        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> clearGravityLensing() }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, client -> client.execute { clearGravityLensing() } }
         ClientPlayerCloneCallback.EVENT.register(::resetClientStateOnRespawn)
 
         ClientTickEvents.START_CLIENT_TICK.register { _ -> syncVehiclePerspective() }
@@ -974,7 +974,13 @@ object ClientEventHandler {
     }
 
     fun renderWorldPostEffects(event: RenderLevelStageEvent) {
-        if (event.stage === RenderLevelStageEvent.Stage.AFTER_LEVEL) GunMuzzleLightRenderer.render()
+        // Vanilla: light the world before particles can modify scene color or depth.
+        // Shader packs and non-main targets must wait for the completed composite.
+        if (event.stage === RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) {
+            GunMuzzleLightRenderer.render(beforeParticles = true)
+        } else if (event.stage === RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            GunMuzzleLightRenderer.render(beforeParticles = false)
+        }
         ReforgingGravityBallRenderer.renderLensing(event)
         VehicleCameraShaderHandler.renderHiddenGui(event)
     }

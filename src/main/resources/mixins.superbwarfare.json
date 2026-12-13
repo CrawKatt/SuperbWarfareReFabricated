@@ -93,6 +93,7 @@
     "PostPassMixin",
     "RenderTargetMixin",
     "SoundEngineMixin",
+    "WindowMixin",
     "accessor.CameraAnglesAccessor",
     "accessor.KeyMappingAccessor",
     "tacz.CameraEventHandlerMixin"

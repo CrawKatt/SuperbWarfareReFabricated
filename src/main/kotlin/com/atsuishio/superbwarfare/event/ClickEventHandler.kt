@@ -353,7 +353,7 @@ object ClickEventHandler {
                 sendPacketToServer(trigger.copy(renew = true))
             }
         }
-        val down = if (inactive) false else ModKeyMappings.TOGGLE_LIGHT.isDown
+        val down = if (inactive) false else ModKeyMappings.TOGGLE_LIGHT.isDown && Screen.hasControlDown()
 
         if (down) {
             if (!lightKeyDown) {

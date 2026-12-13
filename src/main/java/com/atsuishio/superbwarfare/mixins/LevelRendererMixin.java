@@ -75,6 +75,23 @@ public class LevelRendererMixin {
                 poseStack, projectionMatrix, ticks, partialTick, camera, frustum));
     }
 
+    @Inject(method = "renderLevel", at = {
+            @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V",
+                    ordinal = 4, shift = At.Shift.AFTER),
+            @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/LevelRenderer;renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V",
+                    ordinal = 6, shift = At.Shift.AFTER)
+    })
+    private void superbwarfare$afterTripwireBlocks(PoseStack poseStack, float partialTick, long finishTimeNano,
+                                                 boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
+                                                 LightTexture lightTexture, Matrix4f projectionMatrix,
+                                                 CallbackInfo ci, @Local Frustum frustum) {
+        RenderLevelStageCallback.EVENT.invoker().onRenderLevelStage(new RenderLevelStageCallback.Context(
+                RenderLevelStageCallback.Context.Stage.AFTER_TRIPWIRE_BLOCKS, (LevelRenderer) (Object) this,
+                poseStack, projectionMatrix, ticks, partialTick, camera, frustum));
+    }
+
     @Inject(method = "renderLevel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/particle/ParticleEngine;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
             shift = At.Shift.AFTER))
