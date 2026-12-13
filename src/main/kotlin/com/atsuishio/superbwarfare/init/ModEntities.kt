@@ -11,7 +11,6 @@ import com.atsuishio.superbwarfare.entity.misc.FoodRainItemEntity
 import com.atsuishio.superbwarfare.entity.misc.HighEnergyExplosivesEntity
 import com.atsuishio.superbwarfare.entity.projectile.*
 import com.atsuishio.superbwarfare.entity.vehicle.*
-import com.atsuishio.superbwarfare.entity.vehicle.base.AutoAimableEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RCOperatorBodyEntity
@@ -362,8 +361,8 @@ object ModEntities {
         register("mk_42", vehicle(::Mk42Entity).dimensions(EntityDimensions.scalable(3.4f, 3.5f)))
 
     @JvmField
-    val HPJ_11: EntityType<AutoAimableEntity> =
-        register("hpj_11", vehicle(::AutoAimableEntity).dimensions(EntityDimensions.scalable(2.8f, 2.4f)))
+    val HPJ_11: EntityType<VehicleEntity> =
+        register("hpj_11", vehicle(::VehicleEntity).dimensions(EntityDimensions.scalable(2.8f, 2.4f)))
 
     @JvmField
     val MLE_1934: EntityType<Mle1934Entity> =
@@ -378,12 +377,12 @@ object ModEntities {
         register("annihilator", vehicle(::AnnihilatorEntity).dimensions(EntityDimensions.scalable(13f, 4.2f)))
 
     @JvmField
-    val LASER_TOWER: EntityType<AutoAimableEntity> =
-        register("laser_tower", vehicle(::AutoAimableEntity).dimensions(EntityDimensions.scalable(0.9f, 1.65f)))
+    val LASER_TOWER: EntityType<VehicleEntity> =
+        register("laser_tower", vehicle(::VehicleEntity).dimensions(EntityDimensions.scalable(0.9f, 1.65f)))
 
     @JvmField
-    val WAVEFORCE_TOWER: EntityType<AutoAimableEntity> =
-        register("waveforce_tower", vehicle(::AutoAimableEntity).dimensions(EntityDimensions.scalable(1.75f, 3.3f)))
+    val WAVEFORCE_TOWER: EntityType<VehicleEntity> =
+        register("waveforce_tower", vehicle(::VehicleEntity).dimensions(EntityDimensions.scalable(1.75f, 3.3f)))
 
     @JvmField
     val TOW: EntityType<TowEntity> =
