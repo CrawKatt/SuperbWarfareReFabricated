@@ -98,6 +98,7 @@ public interface RenderLevelStageCallback {
             AFTER_CUTOUT_BLOCKS,
             AFTER_ENTITIES,
             AFTER_BLOCK_ENTITIES,
+            AFTER_TRIPWIRE_BLOCKS,
             AFTER_PARTICLES,
             AFTER_LEVEL
         }

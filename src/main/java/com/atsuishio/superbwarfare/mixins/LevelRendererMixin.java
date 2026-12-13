@@ -81,6 +81,22 @@ public class LevelRendererMixin {
         ));
     }
 
+    @Inject(method = "renderLevel", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                    ordinal = 4, shift = At.Shift.AFTER),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderSectionLayer(Lnet/minecraft/client/renderer/RenderType;DDDLorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
+                    ordinal = 6, shift = At.Shift.AFTER)
+    })
+    private void superbwarfare$afterTripwireBlocks(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera,
+                                            GameRenderer gameRenderer, LightTexture lightTexture,
+                                            Matrix4f modelViewMatrix, Matrix4f projectionMatrix, CallbackInfo ci,
+                                            @Local PoseStack poseStack, @Local Frustum frustum) {
+        RenderLevelStageCallback.EVENT.invoker().onRenderLevelStage(new RenderLevelStageCallback.Context(
+                RenderLevelStageCallback.Context.Stage.AFTER_TRIPWIRE_BLOCKS, (LevelRenderer) (Object) this, poseStack,
+                modelViewMatrix, projectionMatrix, ticks, Minecraft.getInstance().getTimer(), camera, frustum
+        ));
+    }
+
     @Inject(method = "renderLevel", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/particle/ParticleEngine;render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;F)V",
             shift = At.Shift.AFTER))
