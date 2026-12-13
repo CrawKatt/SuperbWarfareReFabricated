@@ -129,6 +129,12 @@ repositories {
             includeGroup("org.quiltmc.parsers")
         }
     }
+    maven("https://maven.sighs.cc/repository/maven-public/") {
+        name = "Sighs Maven"
+        content {
+            includeGroup("com.kltyton.lumenfx")
+        }
+    }
     mavenLocal()
     mavenCentral()
     flatDir {
@@ -324,6 +330,9 @@ dependencies {
 
     // ApricityUI (upstream creative ammo HUD and weapon editing screen)
     include(modImplementation("maven.modrinth:UfPdUeGy:X6qtRnld")!!)
+
+    // LumenFX
+    include(modImplementation("com.kltyton.lumenfx:lumenfx-fabric-1.20.1:0.4.7")!!)
 
     // JEI Fabric
     modCompileOnly("mezz.jei:jei-${project.property("minecraft_version")}-fabric-api:${project.property("jei_version")}")
