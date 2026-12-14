@@ -65,6 +65,7 @@
     "LevelRendererMixin",
     "LevelRendererParticleAccessor",
     "LibraryMixin",
+    "LightTextureAccessor",
     "LivingEntityRendererMixin",
     "LocalPlayerMixin",
     "MinecraftAccessor",
