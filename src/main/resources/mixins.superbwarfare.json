@@ -80,6 +80,7 @@
     "LevelRendererParticleAccessor",
     "LibraryMixin",
     "LivingEntityClientMixin",
+    "LightTextureAccessor",
     "LivingEntityRendererMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
