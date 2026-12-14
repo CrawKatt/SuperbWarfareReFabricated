@@ -35,7 +35,7 @@ import java.util.concurrent.ThreadLocalRandom
 @Environment(EnvType.CLIENT)
 internal object LargeExplosionFx {
     private const val MAX_BURSTS = 32
-    private const val INSTANCES = 128
+    private const val INSTANCES = 176 // Match instancesPerBurst in large_explosion.vsh
     private const val FRAME_BYTES = 128 + MAX_BURSTS * 32
     private const val BLOCK = "BlastFrame"
     private val logger = LogUtils.getLogger()
