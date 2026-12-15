@@ -68,7 +68,7 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         VehicleLaserEffect.INSTANCE.register();
         StaticGunRenderer.INSTANCE.register();
         CoreShaderRegistrationCallback.EVENT.register(ScopeThermalRenderer.INSTANCE::onRegisterShaders);
-        CoreShaderRegistrationCallback.EVENT.register(ClientRenderHandler::registerGravityLensingShader);
+        CoreShaderRegistrationCallback.EVENT.register(ClientRenderHandler::registerShaders);
         SnapshotWarningScreen.register();
         TacticalMapChunkListener.init();
 
