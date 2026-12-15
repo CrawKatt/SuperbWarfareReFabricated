@@ -333,6 +333,7 @@ dependencies {
 
     // LumenFX
     include(modImplementation("com.kltyton.lumenfx:lumenfx-fabric-1.20.1:0.4.7")!!)
+    include(modRuntimeOnly(":lumenfx-natives-linux:0.4.7")!!)
 
     // JEI Fabric
     modCompileOnly("mezz.jei:jei-${project.property("minecraft_version")}-fabric-api:${project.property("jei_version")}")

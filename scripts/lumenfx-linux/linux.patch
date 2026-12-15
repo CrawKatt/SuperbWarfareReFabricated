@@ -1,0 +1,123 @@
+--- a/math/curves/rich_curve.cpp
++++ b/math/curves/rich_curve.cpp
+@@ -1,3 +1,3 @@
+ #include <jni.h>
+-#include <immintrin.h>
++#include <simd-linux.h>
+ #include <bit>
+--- a/math/parameters/parameter_store.cpp
++++ b/math/parameters/parameter_store.cpp
+@@ -1,3 +1,3 @@
+ #include <jni.h>
+-#include <emmintrin.h>
++#include <simd-linux.h>
+ #include <cmath>
+--- a/math/stateless/float_math.h
++++ b/math/stateless/float_math.h
+@@ -5,3 +5,3 @@
+ #include <cstdint>
+-#include <immintrin.h>
++#include <simd-linux.h>
+ #include "../scalar/trigonometry.h"
+@@ -65,3 +65,3 @@
+     const __m128 angles = _mm_setr_ps(pitchYawRoll.x, pitchYawRoll.y, pitchYawRoll.z, 0.f), fullTurn = _mm_set1_ps(360.f);
+-    const __m128 winding = _mm_round_ps(_mm_div_ps(angles, fullTurn), _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC);
++    const __m128 winding = simde_mm_round_ps(_mm_div_ps(angles, fullTurn), SIMDE_MM_FROUND_TO_ZERO | SIMDE_MM_FROUND_NO_EXC);
+     const __m128 radians = _mm_mul_ps(_mm_sub_ps(angles, _mm_mul_ps(fullTurn, winding)), _mm_set1_ps((Pi / 180.f) * .5f));
+--- a/math/vector_math.cpp
++++ b/math/vector_math.cpp
+@@ -1,4 +1,4 @@
++#include <bit>
+ #include <jni.h>
+-#include <immintrin.h>
+-#include <intrin.h>
++#include <simd-linux.h>
+ #include <cstdint>
+@@ -97,4 +97,4 @@
+     const __m128d anglesZW = _mm_set_pd(0.0, roll);
+-    const __m128d windingXY = _mm_round_pd(_mm_div_pd(anglesXY, fullTurn), _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC);
+-    const __m128d windingZW = _mm_round_pd(_mm_div_pd(anglesZW, fullTurn), _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC);
++    const __m128d windingXY = simde_mm_round_pd(_mm_div_pd(anglesXY, fullTurn), SIMDE_MM_FROUND_TO_ZERO | SIMDE_MM_FROUND_NO_EXC);
++    const __m128d windingZW = simde_mm_round_pd(_mm_div_pd(anglesZW, fullTurn), SIMDE_MM_FROUND_TO_ZERO | SIMDE_MM_FROUND_NO_EXC);
+     const __m128d halfXY = _mm_mul_pd(_mm_sub_pd(anglesXY, _mm_mul_pd(fullTurn, windingXY)), halfRadians);
+@@ -211,3 +211,3 @@
+                 case 14: result = _mm_atan2_ps(x, _mm_loadu_ps(reinterpret_cast<const float*>(rightValues))); break;
+-                default: __assume(0);
++                default: __builtin_unreachable();
+             }
+@@ -266,5 +266,5 @@
+     if (output == nullptr) return;
+-    std::uint64_t state = __rdtsc();
++    std::uint64_t state = __builtin_readcyclecounter();
+     const std::uint64_t increment = ((reinterpret_cast<std::uintptr_t>(output) << 32) ^ 0xCAFEF00DD15EA5E5ULL) | 1ULL;
+-    state ^= __rdtsc() << 32;
++    state ^= __builtin_readcyclecounter() << 32;
+     for (int index = 0; index < 20; ++index) {
+@@ -274,3 +274,3 @@
+         const auto rotation = static_cast<unsigned>(old >> 59);
+-        output[index] = static_cast<jint>(_rotr(shifted, rotation));
++        output[index] = static_cast<jint>(std::rotr(shifted, rotation));
+     }
+--- a/math/vector_vm_avx2.cpp
++++ b/math/vector_vm_avx2.cpp
+@@ -1,3 +1,3 @@
+ #include "vector_vm_ops.h"
+-#include <immintrin.h>
++#include <simd-linux.h>
+ #include <cmath>
+--- a/math/vector_vm_sse2.cpp
++++ b/math/vector_vm_sse2.cpp
+@@ -1,5 +1,8 @@
++#ifdef __x86_64__
++#include <cpuid.h>
++#include <immintrin.h>
++#endif
+ #include "vector_vm_ops.h"
+ #include <jni.h>
+-#include <immintrin.h>
+-#include <intrin.h>
++#include <simd-linux.h>
+ #include <cmath>
+@@ -12,14 +15,9 @@
+
++#ifdef __x86_64__
++__attribute__((target("xsave")))
+ bool detect_avx2() {
+-    int info[4]{};
+-    __cpuid(info, 0);
+-    if (info[0] < 7) return false;
+-    __cpuid(info, 1);
+-    const bool osxsave = (info[2] & (1 << 27)) != 0;
+-    const bool avx = (info[2] & (1 << 28)) != 0;
+-    if (!osxsave || !avx) return false;
+-    const unsigned long long xcr0 = _xgetbv(0);
+-    if ((xcr0 & 0x6ULL) != 0x6ULL) return false;
+-    __cpuidex(info, 7, 0);
+-    return (info[1] & (1 << 5)) != 0;
++    unsigned a, b, c, d;
++    if (!__get_cpuid(1, &a, &b, &c, &d) || !(c & bit_OSXSAVE) || !(c & bit_AVX)) return false;
++    if ((_xgetbv(0) & 6) != 6) return false;
++    return __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b & bit_AVX2);
+ }
+@@ -27,2 +25,5 @@
+ const bool kHasAvx2 = detect_avx2();
++#else
++constexpr bool kHasAvx2 = false;
++#endif
+
+--- /dev/null
++++ b/simd-linux.h
+@@ -0,0 +1,13 @@
++#pragma once
++#include <cmath>
++#ifdef __x86_64__
++#define SIMDE_X86_SVML_ENABLE_NATIVE_ALIASES
++#else
++#define SIMDE_ENABLE_NATIVE_ALIASES
++#endif
++#include <simde/x86/svml.h>
++
++inline __m128 _mm_fmod_ps(__m128 x, __m128 y) {
++    for (int i = 0; i < 4; ++i) x[i] = std::fmod(x[i], y[i]);
++    return x;
++}
