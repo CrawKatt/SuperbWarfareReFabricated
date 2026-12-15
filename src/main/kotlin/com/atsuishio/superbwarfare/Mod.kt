@@ -23,6 +23,7 @@ import com.atsuishio.superbwarfare.event.HitboxHelperEventHandler
 import com.atsuishio.superbwarfare.event.ModVersionEventHandler
 import com.atsuishio.superbwarfare.event.PlayerEventHandler
 import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
+import com.atsuishio.superbwarfare.entity.projectile.MediumRocketEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
@@ -156,7 +157,10 @@ class Mod : ModInitializer {
         ModTags.init()
         ModGameRules.bootstrap()
         TurretTargetConditionRegistry.bootstrap()
-        ServerEntityEvents.ENTITY_LOAD.register { entity, level -> SmokeDecoyTracker.track(level, entity) }
+        ServerEntityEvents.ENTITY_LOAD.register { entity, level ->
+            SmokeDecoyTracker.track(level, entity)
+            if (entity is MediumRocketEntity) entity.onAddedToLevel()
+        }
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, level -> SmokeDecoyTracker.untrack(level, entity) }
         ServerWorldEvents.UNLOAD.register { _, level ->
             SmokeDecoyTracker.clear(level)

@@ -75,8 +75,7 @@ open class MediumRocketEntity : FastThrowableProjectile, BasicGeoProjectileEntit
         }
     }
 
-    override fun onAddedToWorld() {
-        super.onAddedToWorld()
+    fun onAddedToLevel() {
         val level = level() as? ServerLevel ?: return
         val rear = pendingBackblast ?: return
         pendingBackblast = null
