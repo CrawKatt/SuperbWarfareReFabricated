@@ -64,7 +64,7 @@ public class ClientMod implements ClientModInitializer {
         ModParticleRenderTypes.INSTANCE.register();
         CoreShaderRegistrationCallback.EVENT.register(ScopeLensShader.INSTANCE::onRegisterShaders);
         CoreShaderRegistrationCallback.EVENT.register(ScopeThermalRenderer.INSTANCE::onRegisterShaders);
-        CoreShaderRegistrationCallback.EVENT.register(ClientRenderHandler::registerGravityLensingShader);
+        CoreShaderRegistrationCallback.EVENT.register(ClientRenderHandler::registerShaders);
         DragonTeethObjModelLoader.register();
         registerBuiltinResourcePacks();
 
