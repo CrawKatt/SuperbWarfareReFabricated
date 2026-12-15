@@ -34,7 +34,6 @@ import com.atsuishio.superbwarfare.client.renderer.special.DeployedWeaponRendere
 import com.atsuishio.superbwarfare.client.overlay.PerkOverlay
 import com.atsuishio.superbwarfare.client.overlay.OverlayTraceHandler
 import com.atsuishio.superbwarfare.client.overlay.RedTriangleOverlay
-import com.atsuishio.superbwarfare.client.overlay.SodayoRocketInfoOverlay
 import com.atsuishio.superbwarfare.client.overlay.SpyglassRangeOverlay
 import com.atsuishio.superbwarfare.client.overlay.StaminaOverlay
 import com.atsuishio.superbwarfare.client.overlay.TowOverlay
@@ -134,7 +133,6 @@ object ClientRenderHandler {
     private val luckyContainerDecorator = LuckyContainerItemDecorator()
     private val vehicleKeyDecorator = VehicleKeyItemDecorator()
     private val overlays = listOf<LayeredDraw.Layer>(
-        SodayoRocketInfoOverlay,
         Type63InfoOverlay,
         DeployWeaponTipOverlay,
         MortarInfoOverlay,
