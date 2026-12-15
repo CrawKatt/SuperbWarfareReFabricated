@@ -131,6 +131,8 @@ open class BasicProjectileRenderer<T>(manager: EntityRendererProvider.Context, p
             flare.visible = false
         }
 
+        // dummy 和挂载模型随父骨骼变换，不能用独立实体的视角做法线剔除。
+        val skipNormalVisibilityCull = mountDisplay || !existsInWorld
         instance.renderToBuffer(
             poseStack,
             buffer,
@@ -139,7 +141,7 @@ open class BasicProjectileRenderer<T>(manager: EntityRendererProvider.Context, p
             packedLight,
             OverlayTexture.NO_OVERLAY,
             1f, 1f, 1f, 1f,
-            mountDisplay
+            skipNormalVisibilityCull
         )
 
         val texture = entity.getEmissiveTexture()
@@ -152,7 +154,7 @@ open class BasicProjectileRenderer<T>(manager: EntityRendererProvider.Context, p
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
                 1f, 1f, 1f, 1f,
-                mountDisplay
+                skipNormalVisibilityCull
             )
         }
 

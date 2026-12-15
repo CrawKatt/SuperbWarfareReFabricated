@@ -20,6 +20,7 @@ import com.atsuishio.superbwarfare.data.container.ContainerDataManager
 import com.atsuishio.superbwarfare.data.loot.WreckageLootDataManager
 import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile
+import com.atsuishio.superbwarfare.entity.projectile.MediumRocketEntity
 import com.atsuishio.superbwarfare.entity.living.DPSGeneratorEntity
 import com.atsuishio.superbwarfare.entity.living.TargetEntity
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
@@ -290,6 +291,9 @@ class Mod : ModInitializer {
     private fun registerServerLifecycle() {
         ServerLifecycleEvents.SERVER_STARTING.register { serverInstance = it }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
+        ServerEntityEvents.ENTITY_LOAD.register { entity, world ->
+            if (entity is MediumRocketEntity) entity.onAddedToWorld(world)
+        }
         ServerEntityEvents.ENTITY_LOAD.register { entity, world -> SmokeDecoyTracker.track(world, entity) }
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, world -> SmokeDecoyTracker.untrack(world, entity) }
         ServerWorldEvents.UNLOAD.register { _, world ->

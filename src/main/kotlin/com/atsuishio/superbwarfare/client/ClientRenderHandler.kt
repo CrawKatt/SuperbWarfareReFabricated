@@ -110,7 +110,6 @@ object ClientRenderHandler {
 
     // Matches the 0.8.9 NeoForge below-overlay chain from bottom to top.
     private val overlays = listOf(
-        SodayoRocketInfoOverlay,
         Type63InfoOverlay,
         DeployWeaponTipOverlay,
         MortarInfoOverlay,
