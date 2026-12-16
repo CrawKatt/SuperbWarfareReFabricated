@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.living.SteelCoilEntity
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile
 import com.atsuishio.superbwarfare.entity.projectile.ReforgingLightningBallEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.tools.mc
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
@@ -14,6 +15,8 @@ import java.util.function.Consumer
 object ModSoundInstances {
     @JvmStatic
     fun init() {
+        SpatialAudio.installClient({ mc.player }, SpatialAudioClient::receive)
+        SpatialAudioClient.register()
         VehicleEntity.playTrackSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.TrackSound(it)) }
         VehicleEntity.playEngineSound =

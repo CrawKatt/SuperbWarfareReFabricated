@@ -40,6 +40,7 @@ import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.recipe.ModPotionRecipes
 import com.atsuishio.superbwarfare.resource.BedrockModelLoader
 import com.atsuishio.superbwarfare.resource.model.ServerVehicleModelResourceEvents
+import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.tiers.ModArmorMaterials
 import com.atsuishio.superbwarfare.tools.FoodRainHandler
 import com.atsuishio.superbwarfare.tools.ResourceOnceLogger
@@ -163,12 +164,14 @@ class Mod : ModInitializer {
         }
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, level -> SmokeDecoyTracker.untrack(level, entity) }
         ServerWorldEvents.UNLOAD.register { _, level ->
+            SpatialAudio.unload(level)
             SmokeDecoyTracker.clear(level)
             EntitySnapshotCache.clear(level)
         }
     }
 
     private fun registerTicks() {
+        ServerTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
         ServerTickEvents.START_SERVER_TICK.register { server ->
             for (player in server.playerList.players) {
                 ThermooCompatHandler.onPlayerInVehicle(player)

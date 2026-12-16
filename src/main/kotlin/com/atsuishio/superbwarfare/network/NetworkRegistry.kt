@@ -117,6 +117,7 @@ fun registerClientReceivers() {
     clientReceiver<ShootClientMessage>()
     clientReceiver<SubWeaponDeployedMessage>()
     clientReceiver<SoundClientMessage>()
+    clientReceiver<SpatialAudioMessage>()
     clientReceiver<VehicleShootClientMessage>()
     clientReceiver<VehicleLaserMessage>()
     clientReceiver<VehicleSpawnMessage>()
