@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry
 object ModEntityRenderers {
     @JvmStatic
     fun init() {
-        TestLoader.registeredVehicles.forEach { type ->
+        TestLoader.defaultRendererRegisteredVehicles.forEach { type ->
             EntityRendererRegistry.register(type, ::BasicVehicleRenderer)
         }
         TestLoader.registeredProjectiles.forEach { type ->

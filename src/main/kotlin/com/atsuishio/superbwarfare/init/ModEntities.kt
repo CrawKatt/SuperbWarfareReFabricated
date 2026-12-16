@@ -551,16 +551,17 @@ object ModEntities {
         EntityType.EntityFactory { type, level -> entity(type, level) }
     )
 
-    internal fun vehicle(): FabricEntityTypeBuilder<VehicleEntity> = vehicle(::VehicleEntity)
+    fun vehicle(): FabricEntityTypeBuilder<VehicleEntity> = vehicle(::VehicleEntity)
 
-    private fun <T : Entity> vehicle(
+    fun <T : Entity> vehicle(
         entity: (EntityType<T>, Level) -> T
     ): FabricEntityTypeBuilder<T> = misc(entity)
         .trackRangeChunks(512)
         .trackedUpdateRate(1)
         .fireImmune()
 
-    internal fun <T : Entity> fastProjectile(
+    @JvmOverloads
+    fun <T : Entity> fastProjectile(
         entity: (EntityType<T>, Level) -> T,
         receiveVelocityUpdates: Boolean = false
     ): FabricEntityTypeBuilder<T> {

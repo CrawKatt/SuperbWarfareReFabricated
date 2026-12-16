@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare
 
 import com.atsuishio.superbwarfare.advancement.CriteriaRegister
+import com.atsuishio.superbwarfare.api.event.RegisterVehiclePhysicsEvent
 import com.atsuishio.superbwarfare.block.BoobyTrapBlock
 import com.atsuishio.superbwarfare.block.HighEnergyExplosivesBlock
 import com.atsuishio.superbwarfare.block.ShelfBlock
@@ -184,6 +185,11 @@ class Mod : ModInitializer {
         registerDataTickets()
         registerServerLifecycle()
         registerTicks()
+        val physicsEvent = RegisterVehiclePhysicsEvent()
+        FabricLoader.getInstance().invokeEntrypoints(
+            "superbwarfare:vehicle_physics", RegisterVehiclePhysicsEvent.Listener::class.java
+        ) { it.register(physicsEvent) }
+        ModGameRules.bootstrap()
         TurretTargetConditionRegistry.bootstrap()
     }
 
@@ -231,7 +237,6 @@ class Mod : ModInitializer {
         CriteriaRegister.setup()
         registerCommonEvents()
         ModTags.init()
-        ModGameRules.bootstrap()
     }
 
     private fun registerCommonEvents() {
