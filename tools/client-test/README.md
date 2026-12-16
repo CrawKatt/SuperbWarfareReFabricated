@@ -2,7 +2,7 @@
 
 从 KDE 应用程序启动器打开 **Superb Warfare 客户端测试**。它会：
 
-1. 下载并校验 Controllable 0.21.9 和 Framework 0.8.0 的 Fabric 版本，存入 `tools/client-test/mods`。启动脚本使用 `-PclientTestMods=true` 让 Fabric Loader 加载它们。
+1. 由 Gradle 通过 CurseMaven 加载 Controllable 0.21.9 和 Framework 0.8.0。请勿重复放入 `run/mods`。
 2. 启动 `legion_pad_bridge.py`。Legion Go 现在的固件模式是 `dual_dinput`（分体）。HHD 在这个模式下只发快捷键，不会合成完整手柄，所以桥自己读左右两个 evdev 设备，按 HHD 的左右键位习惯合成一只虚拟 Xbox 360。Controllable 自带的 SDL 数据库能直接认出它。
 3. 用本机 JDK 21 跑 `./gradlew runClient`。
 
@@ -16,9 +16,7 @@ LEGION_SWAP_SIDES=1 ./tools/client-test/run-client.sh
 
 HHD 的 `xbox_elite` 模式不会再发一只名字是 Xbox 的虚拟手柄，固件直接露出 `Generic X-Box pad`（`17ef:61eb`）。这只手柄的 GUID 不在 Controllable 自带库里，所以桥会把它镜像成 SDL 认识的 Xbox 360，并把它自己的 GUID 写进 `gamecontrollerdb.txt`。只有 HHD 已经发布了完整虚拟手柄时，桥才让路。
 
-`runServer` / `runGameTest` 默认不加载这两个客户端测试依赖；可以显式使用
-`-PclientTestMods=false`。Framework 扫描 Controllable 配置时会涉及客户端类，
-不能把客户端测试依赖直接用于无界面的专用测试服务端。
+`runServer` 和 `runGameTest` 仅在编译时使用这两个依赖。
 
 ## 手柄操控载具
 
@@ -77,12 +75,6 @@ Legion Go 的四个背键走厂商 HID 接口（root-only），桥读不到。�
 `key.fullscreen=controllable.button.paddle_three` 是**按不到的死绑定**——
 上面的种子把 `key.sneak` 挪到了 RS。要用背键得在 HHD 里把它们映射成键盘按键。
 
-### 准备依赖
+### 首次构建
 
-Gradle 从 CurseMaven 解析编译依赖。首次离线启动前，先联网运行以下命令。
-
-```bash
-./tools/client-test/fetch-deps.sh
-```
-
-使用 `--force` 可以重新下载。也可以通过 `SBW_CLIENT_ONLINE=1 ./tools/client-test/run-client.sh` 联网启动。
+Gradle 会自动解析手柄依赖。首次使用默认离线的启动脚本时，先联网运行一次 `SBW_CLIENT_ONLINE=1 ./tools/client-test/run-client.sh`。仅编译可运行 `./gradlew compileJava`。

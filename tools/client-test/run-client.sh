@@ -17,7 +17,6 @@ if [[ -x "$JAVA_HOME_DEFAULT/bin/java" ]]; then
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 
-# Offline applies to dependency preparation as well as Gradle.
 OFFLINE_ARGS=(--offline)
 if [[ "${SBW_CLIENT_ONLINE:-0}" == "1" ]]; then
   OFFLINE_ARGS=()
@@ -34,8 +33,6 @@ if [[ -z "${https_proxy:-}${HTTPS_PROXY:-}" ]] && ss -ltn | grep -q '127.0.0.1:7
   export no_proxy=localhost,127.0.0.1,::1
   export NO_PROXY="$no_proxy"
 fi
-
-"$ROOT/tools/client-test/fetch-deps.sh" "${OFFLINE_ARGS[@]}"
 
 # 载具的摇杆转向／油门与扳机开火／瞄准由 SBW 的 compat/controllable 直接读手柄
 # （Controllable 已作为可选依赖接入）。这里只补轴表达不了、且必须走按键的操作。
@@ -100,7 +97,6 @@ set +e
 ./gradlew runClient \
   --console=plain \
   "${OFFLINE_ARGS[@]}" \
-  -PclientTestMods=true \
   -Dorg.gradle.java.installations.auto-download=false \
   -Dorg.gradle.java.installations.paths="${JAVA_HOME:-$JAVA_HOME_DEFAULT}" \
   "${PROXY_ARGS[@]}" \

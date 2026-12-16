@@ -28,7 +28,8 @@ import java.util.function.Function;
 
 public class NetworkRegistry {
 
-    private static final String PROTOCOL_VERSION = "11";
+    // 没事不要动这个
+    private static final String PROTOCOL_VERSION = "1";
     private static final ResourceLocation PROTOCOL_CHANNEL = Mod.loc(Mod.MODID);
     private static final Map<Class<?>, MessageEntry<?>> MESSAGES = new HashMap<>();
 

@@ -3,25 +3,9 @@
   "id": "superbwarfare_test",
   "version": "1.0.0",
   "environment": "server",
-  "mixins": ["superbwarfare-test.mixins.json"],
   "entrypoints": {
     "fabric-gametest": [
-      "com.atsuishio.superbwarfare.block.entity.ChargingStationBatteryTest",
-      "com.atsuishio.superbwarfare.gametest.VehiclePhysicsGameTests",
-      "com.atsuishio.superbwarfare.gametest.AirVehiclePhysicsGameTests",
-      "com.atsuishio.superbwarfare.gametest.RemainingVehiclesPhysicsGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedAnimatedBeltGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedClosedBeltGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedCrestLoadGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedFixedEntityGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedLifecycleGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedRunRuntimeGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedStaticContactGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedStructureGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedTerrainAndDriveGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedTerrainIsolatedGameTests",
-      "com.atsuishio.superbwarfare.gametest.TrackedVehicleRuntimeGameTests",
-      "com.atsuishio.superbwarfare.gametest.WheeledSuspensionGameTests"
+      "com.atsuishio.superbwarfare.block.entity.ChargingStationBatteryTest"
     ]
   },
   "depends": {

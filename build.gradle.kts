@@ -63,12 +63,6 @@ loom {
         named("client") {
             client()
             articulationLevel?.let { property("spark.physics.articulation.level", it) }
-            if (providers.gradleProperty("clientTestMods").orNull == "true") {
-                property("fabric.addMods", files(
-                    "tools/client-test/mods/controllable-fabric-1.20.1-0.21.9.jar",
-                    "tools/client-test/mods/framework-fabric-1.20.1-0.8.0.jar"
-                ).asPath)
-            }
             configName = "SuperbWarfare Fabric Client"
             runDir = "run"
 
@@ -121,19 +115,7 @@ fabricApi {
 loom.runs.named("gameTest") {
     sourceSet.set("test")
     providers.gradleProperty("gameTestRunDirectory").orNull?.let { runDir = it }
-    property("superbwarfare.gameTestNamespaces", providers.gradleProperty("gameTestNamespaces").getOrElse("superbwarfare"))
     articulationLevel?.let { property("spark.physics.articulation.level", it) }
-    property("superbwarfare.physics.traceSteps", providers.gradleProperty("physicsTraceSteps").getOrElse("0"))
-    providers.gradleProperty("physicsTestGroup").orNull?.let {
-        property("superbwarfare.physics.testGroup", it)
-    }
-    providers.gradleProperty("physicsTraceClimb").orNull?.let {
-        property("superbwarfare.physics.traceClimb", it)
-    }
-    property("spark.physics.terrainTraceUpdates", providers.gradleProperty("terrainTraceUpdates").getOrElse("0"))
-    property("spark.physics.terrainTraceRebuilds", providers.gradleProperty("terrainTraceRebuilds").getOrElse("0"))
-    property("spark.physics.terrainTraceChanges", providers.gradleProperty("terrainTraceChanges").getOrElse("0"))
-    providers.gradleProperty("terrainTraceArea").orNull?.let { property("spark.physics.terrainTraceArea", it) }
     vmArg("-Xmx1G")
     vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("reports/gametest.xml").get().asFile}")
 }
@@ -142,40 +124,6 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     exclude("**/ChargingStationBatteryTest*.class")
     dependsOn("runGameTest")
-    providers.gradleProperty("obliqueRepeats").orNull?.let {
-        require(it.toInt() in 1..16) { "obliqueRepeats must be between 1 and 16" }
-        systemProperty("sbw.physics.test.obliqueRepeats", it)
-    }
-    providers.gradleProperty("runtimeTestIterations").orNull?.let {
-        require(it.toInt() > 0) { "runtimeTestIterations must be positive" }
-        systemProperty("sbw.physics.test.iterations", it)
-    }
-    providers.gradleProperty("runtimeRowsLibrary").orNull?.let {
-        val library = file(it)
-        require(library.isFile) { "Runtime row library does not exist: $library" }
-        inputs.file(library).withPropertyName("runtimeRowsLibrary").withPathSensitivity(PathSensitivity.NONE)
-        systemProperty("spark.physics.rows.library", library.absolutePath)
-    }
-    providers.gradleProperty("bulletLibrary").orNull?.let {
-        val library = file(it)
-        require(library.isFile) { "Bullet library does not exist: $library" }
-        val hash = providers.gradleProperty("bulletSha256").orNull
-            ?: error("Explicit Bullet library requires -PbulletSha256")
-        inputs.file(library).withPropertyName("bulletLibrary").withPathSensitivity(PathSensitivity.NONE)
-        inputs.property("bulletSha256", hash)
-        systemProperty("spark.physics.bullet.library", library.absolutePath)
-        systemProperty("spark.physics.bullet.sha256", hash)
-    }
-    providers.gradleProperty("articulationApiLibrary").orNull?.let {
-        val library = file(it)
-        require(library.isFile) { "Articulation API library does not exist: $library" }
-        val hash = providers.gradleProperty("articulationApiSha256").orNull
-            ?: error("Explicit Articulation API library requires -ParticulationApiSha256")
-        inputs.file(library).withPropertyName("articulationApiLibrary").withPathSensitivity(PathSensitivity.NONE)
-        inputs.property("articulationApiSha256", hash)
-        systemProperty("spark.physics.articulation.api.library", library.absolutePath)
-        systemProperty("spark.physics.articulation.api.sha256", hash)
-    }
     testLogging {
         events("passed", "failed", "skipped")
         showStandardStreams = true
@@ -355,6 +303,13 @@ dependencies {
 
     modCompileOnly("curse.maven:controllable-317269:7943204")
     modCompileOnly("curse.maven:framework-549225:7573737")
+    if (gradle.startParameter.taskNames.isEmpty() || gradle.startParameter.taskNames.any { it.endsWith("runClient") }) {
+        modLocalRuntime("curse.maven:controllable-317269:7943204")
+        modLocalRuntime("curse.maven:framework-549225:7573737")
+        localRuntime("com.github.MrCrayfish:ControllableSDL:v2.30.12-1.1.0")
+        localRuntime("org.reflections:reflections:0.10.2")
+        localRuntime("org.javassist:javassist:3.29.2-GA")
+    }
 
     // 加速渲染
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.3")
@@ -416,20 +371,6 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    for (namespace in listOf(
-        "sbw_physics_right_pivot", "sbw_physics_left_pivot",
-        "sbw_physics_forward_seconds", "sbw_physics_reverse_seconds", "sbw_physics_right_seconds",
-        "sbw_physics_left_seconds", "sbw_physics_right_pivot_seconds", "sbw_physics_left_pivot_seconds",
-        "sbw_physics_brake_seconds", "sbw_physics_coast_seconds", "sbw_physics_closed_belt", "sbw_physics_closed_belt_fast",
-        "sbw_physics_closed_belt_maneuvers", "sbw_physics_closed_belt_slope",
-        "sbw_physics_long_drive", "sbw_physics_long_soak", "sbw_physics_structure", "sbw_physics_multibody",
-        "sbw_physics_animated_belt", "sbw_physics_wheeled", "sbw_physics_drone", "sbw_physics_all_extra",
-        "superbwarfare_physics", "sbw_physics_parked_creep", "sbw_physics_entity_park"
-    )) {
-        from("src/main/resources/data/superbwarfare/structures/empty.nbt") {
-            into("data/$namespace/structures")
-        }
-    }
     val legacyTagPathSegments = mapOf(
         "block" to "blocks",
         "entity_type" to "entity_types",
