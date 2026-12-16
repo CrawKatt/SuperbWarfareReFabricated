@@ -29,6 +29,14 @@ java {
     withSourcesJar()
 }
 
+// Mod de prueba del loader, cargado como source set durante runClient.
+val loaderTest: SourceSet by sourceSets.creating {
+    java.srcDir("localmod/sbwloadertest/java")
+    kotlin.srcDir("localmod/sbwloadertest/kotlin")
+    resources.srcDir("localmod/sbwloadertest/resources")
+    compileClasspath += sourceSets.main.get().output
+}
+
 val articulationLevel = providers.gradleProperty("articulationLevel").orNull?.also {
     require(it == "true") { "articulationLevel only accepts true" }
 }
@@ -39,6 +47,9 @@ loom {
     mods {
         create(project.property("mod_id").toString()) {
             sourceSet(sourceSets.main.get())
+        }
+        create("sbwloadertest") {
+            sourceSet(loaderTest)
         }
         create("superbwarfare_test") {
             sourceSet(sourceSets.test.get())
@@ -235,6 +246,8 @@ dependencies {
         parchment("org.parchmentmc.data:parchment-1.20.1:2023.09.03@zip")
     })
 
+    localRuntime(loaderTest.output)
+
     modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
@@ -429,3 +442,9 @@ idea {
         isDownloadJavadoc = true
     }
 }
+
+// Ensure the addon source set is built before a development run.
+tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
+    .configureEach {
+        dependsOn(loaderTest.classesTaskName, loaderTest.processResourcesTaskName)
+    }
