@@ -84,6 +84,11 @@ import com.atsuishio.superbwarfare.mobeffect.ShockMobEffect
 import com.atsuishio.superbwarfare.mobeffect.TraumaMobEffect
 import com.atsuishio.superbwarfare.network.NetworkRegistry
 import com.atsuishio.superbwarfare.network.turret.TurretTargetingService
+import cn.solarmoon.spark_core.event.PhysicsEvents
+import com.atsuishio.superbwarfare.physics.VehiclePhysics
+import com.atsuishio.superbwarfare.physics.VsVehicleEvents
+import com.atsuishio.superbwarfare.physics.tracked.TrackedTerrainAutoSampler
+import com.atsuishio.superbwarfare.physics.tracked.TrackedTerrainDebugService
 import com.atsuishio.superbwarfare.sound.SoundLimit
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.perk.functional.PowerfulAttraction
@@ -262,6 +267,7 @@ class Mod : ModInitializer {
 
         ServerPlayConnectionEvents.DISCONNECT.register { handler, _ ->
             HitboxHelperEventHandler.onPlayerLoggedOut(handler.player)
+            TrackedTerrainDebugService.onLogout(handler.player)
         }
 
         ServerPlayerEvents.AFTER_RESPAWN.register { _, player, alive ->
@@ -291,7 +297,15 @@ class Mod : ModInitializer {
     private fun registerServerLifecycle() {
         ServerLifecycleEvents.SERVER_STARTING.register { serverInstance = it }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
+        PhysicsEvents.beforeClose.register { world ->
+            VsVehicleEvents.unload(world)
+            VehiclePhysics.unload(world)
+            TrackedTerrainAutoSampler.shutdownLevel(world)
+        }
+        ServerWorldEvents.LOAD.register { _, world -> VehiclePhysics.onLevelLoad(world) }
+        ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ -> VehiclePhysics.leave(entity) }
         ServerEntityEvents.ENTITY_LOAD.register { entity, world ->
+            VehiclePhysics.join(entity)
             if (entity is MediumRocketEntity) entity.onAddedToWorld(world)
         }
         ServerEntityEvents.ENTITY_LOAD.register { entity, world -> SmokeDecoyTracker.track(world, entity) }
@@ -346,6 +360,12 @@ class Mod : ModInitializer {
     }
 
     private fun registerTicks() {
+        ServerTickEvents.END_WORLD_TICK.register { world ->
+            TrackedTerrainAutoSampler.onLevelTick(world)
+            VsVehicleEvents.tick(world)
+            VehiclePhysics.retryFailedCloses()
+        }
+        ServerTickEvents.END_SERVER_TICK.register(TrackedTerrainDebugService::onTick)
         ServerTickEvents.START_SERVER_TICK.register { _ -> GunEventHandler.onServerTick() }
         ServerTickEvents.END_SERVER_TICK.register(TurretTargetingService::onServerTick)
         ServerTickEvents.END_SERVER_TICK.register { server ->

@@ -25,9 +25,6 @@
     ],
     "modmenu": [
       "com.atsuishio.superbwarfare.compat.modmenu.ModMenuCompat"
-    ],
-    "controlify": [
-      "com.atsuishio.superbwarfare.compat.controlify.ControlifyCompat"
     ]
   },
   "custom": {
@@ -55,6 +52,7 @@
     "geckolib": ">=4.4.6",
     "trinkets": ">=3.7.1",
     "extensibleenums": ">=20.1.1",
+    "spark_core": ">=1.20.1-1.4.8",
     "forgeconfigapiport": ">=8.0.0"
   },
   "recommends": {
@@ -62,7 +60,7 @@
     "jei": "*"
   },
   "suggests": {
-    "controlify": ">=2.0.4 <2.1",
+    "controllable": ">=0.21.0",
     "cloth-config": "*",
     "tacz": "=0.7.0-forge1.1.8-hotfix",
     "touhou_little_maid": "*"

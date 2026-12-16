@@ -52,12 +52,22 @@ public class MouseHandlerMixin {
 
         if (player.getVehicle() instanceof VehicleEntity vehicle) {
             sbw$x = value;
-            double direction = vehicle.getRoll() < 0 ? 1 : vehicle.getRoll() > 0 ? -1 : 0;
-            if (Mth.abs(vehicle.getRoll()) > 90) {
-                direction *= 1 - (Mth.abs(vehicle.getRoll()) - 90) / 90;
+
+            float absRoll = Mth.abs(vehicle.getRoll());
+            double weight = Math.min(1.0, absRoll / 90.0);
+            double i = 0;
+
+            if (vehicle.getRoll() < 0) {
+                i = 1;
+            } else if (vehicle.getRoll() > 0) {
+                i = -1;
             }
-            return (1 - Mth.abs(vehicle.getRoll()) / 90) * value
-                    + (Mth.abs(vehicle.getRoll()) / 90) * sbw$y * direction;
+
+            if (absRoll > 90) {
+                i *= Math.max(-1.0, 1.0 - (absRoll - 90.0) / 90.0);
+            }
+
+            return (1.0 - weight) * value + weight * sbw$y * i;
         }
         return value;
     }
@@ -70,8 +80,8 @@ public class MouseHandlerMixin {
 
         if (player.getVehicle() instanceof VehicleEntity vehicle) {
             sbw$y = value;
-            return (1 - Mth.abs(vehicle.getRoll()) / 90) * value
-                    + (Mth.abs(vehicle.getRoll()) / 90) * sbw$x * (vehicle.getRoll() < 0 ? -1 : 1);
+            double weight = Math.min(1.0, Mth.abs(vehicle.getRoll()) / 90.0);
+            return (1.0 - weight) * value + weight * sbw$x * (vehicle.getRoll() < 0 ? -1 : 1);
         }
         return value;
     }

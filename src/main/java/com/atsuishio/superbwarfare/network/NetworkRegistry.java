@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.network;
 
+import com.atsuishio.superbwarfare.network.message.send.VehicleMovementMessage;
 import com.atsuishio.superbwarfare.Mod;
 import com.atsuishio.superbwarfare.event.custom.EntityPairingCallback;
 import com.atsuishio.superbwarfare.network.message.receive.EntitySpawnDataMessage;
@@ -27,7 +28,7 @@ import java.util.function.Function;
 
 public class NetworkRegistry {
 
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "10";
     private static final ResourceLocation PROTOCOL_CHANNEL = Mod.loc(Mod.MODID);
     private static final Map<Class<?>, MessageEntry<?>> MESSAGES = new HashMap<>();
 
@@ -122,6 +123,7 @@ public class NetworkRegistry {
         putMessage(type, id, encoder);
         ServerPlayNetworking.registerGlobalReceiver(id, (server, player, handlerNet, buf, responseSender) -> {
             T message = decoder.apply(buf);
+            if (message instanceof VehicleMovementMessage movement) movement.setReceivedNanos(System.nanoTime());
             server.execute(() -> handler.accept(message, new PayloadContext(player)));
         });
     }

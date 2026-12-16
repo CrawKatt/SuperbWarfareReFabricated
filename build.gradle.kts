@@ -36,6 +36,10 @@ val loaderTest: SourceSet by sourceSets.creating {
     resources.srcDir("localmod/sbwloadertest/resources")
 }
 
+val articulationLevel = providers.gradleProperty("articulationLevel").orNull?.also {
+    require(it == "true") { "articulationLevel only accepts true" }
+}
+
 loom {
     accessWidenerPath.set(file("src/main/resources/superbwarfare.accesswidener"))
 
@@ -58,6 +62,13 @@ loom {
 
         named("client") {
             client()
+            articulationLevel?.let { property("spark.physics.articulation.level", it) }
+            if (providers.gradleProperty("clientTestMods").orNull == "true") {
+                property("fabric.addMods", files(
+                    "tools/client-test/mods/controllable-fabric-1.20.1-0.21.9.jar",
+                    "tools/client-test/mods/framework-fabric-1.20.1-0.8.0.jar"
+                ).asPath)
+            }
             configName = "SuperbWarfare Fabric Client"
             runDir = "run"
 
@@ -68,6 +79,7 @@ loom {
 
         named("server") {
             server()
+            articulationLevel?.let { property("spark.physics.articulation.level", it) }
             configName = "SuperbWarfare Fabric Server"
             runDir = "run"
 
@@ -108,27 +120,70 @@ fabricApi {
 
 loom.runs.named("gameTest") {
     sourceSet.set("test")
+    providers.gradleProperty("gameTestRunDirectory").orNull?.let { runDir = it }
+    property("superbwarfare.gameTestNamespaces", providers.gradleProperty("gameTestNamespaces").getOrElse("superbwarfare"))
+    articulationLevel?.let { property("spark.physics.articulation.level", it) }
+    property("superbwarfare.physics.traceSteps", providers.gradleProperty("physicsTraceSteps").getOrElse("0"))
+    providers.gradleProperty("physicsTestGroup").orNull?.let {
+        property("superbwarfare.physics.testGroup", it)
+    }
+    providers.gradleProperty("physicsTraceClimb").orNull?.let {
+        property("superbwarfare.physics.traceClimb", it)
+    }
+    property("spark.physics.terrainTraceUpdates", providers.gradleProperty("terrainTraceUpdates").getOrElse("0"))
+    property("spark.physics.terrainTraceRebuilds", providers.gradleProperty("terrainTraceRebuilds").getOrElse("0"))
+    property("spark.physics.terrainTraceChanges", providers.gradleProperty("terrainTraceChanges").getOrElse("0"))
+    providers.gradleProperty("terrainTraceArea").orNull?.let { property("spark.physics.terrainTraceArea", it) }
     vmArg("-Xmx1G")
     vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("reports/gametest.xml").get().asFile}")
 }
 
 tasks.named<Test>("test") {
+    useJUnitPlatform()
     exclude("**/ChargingStationBatteryTest*.class")
     dependsOn("runGameTest")
+    providers.gradleProperty("obliqueRepeats").orNull?.let {
+        require(it.toInt() in 1..16) { "obliqueRepeats must be between 1 and 16" }
+        systemProperty("sbw.physics.test.obliqueRepeats", it)
+    }
+    providers.gradleProperty("runtimeTestIterations").orNull?.let {
+        require(it.toInt() > 0) { "runtimeTestIterations must be positive" }
+        systemProperty("sbw.physics.test.iterations", it)
+    }
+    providers.gradleProperty("runtimeRowsLibrary").orNull?.let {
+        val library = file(it)
+        require(library.isFile) { "Runtime row library does not exist: $library" }
+        inputs.file(library).withPropertyName("runtimeRowsLibrary").withPathSensitivity(PathSensitivity.NONE)
+        systemProperty("spark.physics.rows.library", library.absolutePath)
+    }
+    providers.gradleProperty("bulletLibrary").orNull?.let {
+        val library = file(it)
+        require(library.isFile) { "Bullet library does not exist: $library" }
+        val hash = providers.gradleProperty("bulletSha256").orNull
+            ?: error("Explicit Bullet library requires -PbulletSha256")
+        inputs.file(library).withPropertyName("bulletLibrary").withPathSensitivity(PathSensitivity.NONE)
+        inputs.property("bulletSha256", hash)
+        systemProperty("spark.physics.bullet.library", library.absolutePath)
+        systemProperty("spark.physics.bullet.sha256", hash)
+    }
+    providers.gradleProperty("articulationApiLibrary").orNull?.let {
+        val library = file(it)
+        require(library.isFile) { "Articulation API library does not exist: $library" }
+        val hash = providers.gradleProperty("articulationApiSha256").orNull
+            ?: error("Explicit Articulation API library requires -ParticulationApiSha256")
+        inputs.file(library).withPropertyName("articulationApiLibrary").withPathSensitivity(PathSensitivity.NONE)
+        inputs.property("articulationApiSha256", hash)
+        systemProperty("spark.physics.articulation.api.library", library.absolutePath)
+        systemProperty("spark.physics.articulation.api.sha256", hash)
+    }
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = true
+    }
 }
 
 repositories {
     mavenCentral()
-    maven("https://maven.isxander.dev/releases") {
-        content {
-            includeGroup("dev.isxander")
-        }
-    }
-    maven("https://maven.quiltmc.org/repository/release/") {
-        content {
-            includeGroup("org.quiltmc.parsers")
-        }
-    }
     maven("https://maven.sighs.cc/repository/maven-public/") {
         name = "Sighs Maven"
         content {
@@ -232,6 +287,9 @@ dependencies {
     ksp(project(":ksp"))
     compileOnly(project(":ksp"))
 
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
 
     mappings(loom.layered {
@@ -247,6 +305,8 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
 
     // Built from the local SimpleBedrockModel-Fabric@7ac7481 (the upstream JitPack build is broken).
+    include(modImplementation(":spark_core-fabric:${project.property("spark_core_version")}")!!)
+    implementation("com.github.stephengold:Libbulletjme-Windows64:23.2.0")
     include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.20.1")!!)
 
     modCompileOnly("maven.modrinth:touhoulittlemaid-orihime:0.6.2-forge1.5.0")
@@ -293,26 +353,14 @@ dependencies {
     // GeckoLib
     modImplementation("software.bernie.geckolib:geckolib-fabric-1.20.1:4.4.6")
 
-    modCompileOnly("dev.isxander:controlify:2.0.4+1.20.1-fabric") { isTransitive = false }
-    modCompileOnly("dev.isxander:yet-another-config-lib:3.6.6+1.20.1-fabric") { isTransitive = false }
-    if (!project.gradle.startParameter.taskNames.any { it.contains("runServer") }) {
-        modLocalRuntime("dev.isxander:controlify:2.0.4+1.20.1-fabric") { isTransitive = false }
-        modLocalRuntime("dev.isxander:yet-another-config-lib:3.6.6+1.20.1-fabric") { isTransitive = false }
-
-        // Loom drops nested JARs from mod metadata when remapping development dependencies.
-        localRuntime("org.hid4java:hid4java:0.8.0") { isTransitive = false }
-        localRuntime("dev.isxander:libsdl4j:3.1.9.075c033-66")
-        localRuntime("dev.isxander:steamdeck4j:1.1.7") { isTransitive = false }
-        localRuntime("org.quiltmc.parsers:json:0.3.0")
-        localRuntime("org.quiltmc.parsers:gson:0.2.1")
-        localRuntime("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
-    }
+    modCompileOnly("curse.maven:controllable-317269:7943204")
+    modCompileOnly("curse.maven:framework-549225:7573737")
 
     // 加速渲染
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.3")
 
     // Valkyrien Skies (optional at runtime, compile-only API)
-    modCompileOnly("org.valkyrienskies.core:api:1.1.0+") {
+    compileOnly("org.valkyrienskies.core:api:1.1.0+cf208d8b56") {
         exclude("org.joml", "joml")
     }
     // The VS2 mod artifact (contains org.valkyrienskies.mod.* API + shaded vs-core).
@@ -368,6 +416,20 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.named<ProcessResources>("processResources") {
+    for (namespace in listOf(
+        "sbw_physics_right_pivot", "sbw_physics_left_pivot",
+        "sbw_physics_forward_seconds", "sbw_physics_reverse_seconds", "sbw_physics_right_seconds",
+        "sbw_physics_left_seconds", "sbw_physics_right_pivot_seconds", "sbw_physics_left_pivot_seconds",
+        "sbw_physics_brake_seconds", "sbw_physics_coast_seconds", "sbw_physics_closed_belt", "sbw_physics_closed_belt_fast",
+        "sbw_physics_closed_belt_maneuvers", "sbw_physics_closed_belt_slope",
+        "sbw_physics_long_drive", "sbw_physics_long_soak", "sbw_physics_structure", "sbw_physics_multibody",
+        "sbw_physics_animated_belt", "sbw_physics_wheeled", "sbw_physics_drone", "sbw_physics_all_extra",
+        "superbwarfare_physics", "sbw_physics_parked_creep", "sbw_physics_entity_park"
+    )) {
+        from("src/main/resources/data/superbwarfare/structures/empty.nbt") {
+            into("data/$namespace/structures")
+        }
+    }
     val legacyTagPathSegments = mapOf(
         "block" to "blocks",
         "entity_type" to "entity_types",
@@ -439,6 +501,71 @@ idea {
         isDownloadJavadoc = true
     }
 }
+
+// Opt-in loaded endpoint experiments share Core's test-only JNI fixture and SBW's terrain/ownership kernel.
+val trackedEndpointTest: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + configurations.testRuntimeClasspath.get()
+    runtimeClasspath += output + compileClasspath
+    providers.gradleProperty("endpointProofSources").orNull?.let { java.srcDir(it) }
+}
+configurations[trackedEndpointTest.implementationConfigurationName]
+    .extendsFrom(configurations.testImplementation.get())
+configurations[trackedEndpointTest.runtimeOnlyConfigurationName]
+    .extendsFrom(configurations.testRuntimeOnly.get())
+tasks.named<JavaCompile>(trackedEndpointTest.compileJavaTaskName) {
+    doFirst {
+        require(providers.gradleProperty("endpointProofSources").isPresent) {
+            "Set -PendpointProofSources to Core's src/nativeExtensionTest/java directory"
+        }
+    }
+}
+tasks.register<Test>("trackedEndpointTest") {
+    testClassesDirs = trackedEndpointTest.output.classesDirs
+    classpath = trackedEndpointTest.runtimeClasspath
+    useJUnitPlatform()
+    providers.gradleProperty("endpointProofLibrary").orNull?.let {
+        inputs.file(it)
+            .withPropertyName("endpointProofLibrary")
+            .withPathSensitivity(PathSensitivity.NONE)
+        systemProperty("spark.physics.endpointProof.library", file(it).absolutePath)
+    }
+    filter {
+        includeTestsMatching("*TrackedCornerExitNativeTest")
+        includeTestsMatching("*TrackedTangentLoadedNativeTest")
+        includeTestsMatching("*TrackedArticulatedLoadNativeTest")
+        includeTestsMatching("*TrackedDualSideLoadNativeTest")
+        includeTestsMatching("*TrackedJoinedIntervalsNativeTest")
+    }
+    testLogging {
+        events("passed", "failed", "skipped")
+        showStandardStreams = true
+    }
+}
+
+// Upstream pure math & skeleton regression checks
+val checkDirectAim by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.turret.DirectAimMathTestKt")
+}
+tasks.check { dependsOn(checkDirectAim) }
+
+val checkVehicleSkeleton by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    classpath += sourceSets.main.get().compileClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.model.VehicleSkeletonTestKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+tasks.check { dependsOn(checkVehicleSkeleton) }
+
+val checkVehicleShotPose by tasks.registering(JavaExec::class) {
+    dependsOn(tasks.testClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleShotPoseValidationTestKt")
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
+}
+tasks.check { dependsOn(checkVehicleShotPose) }
 
 // Ensure the addon source set is built before a development run.
 tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }

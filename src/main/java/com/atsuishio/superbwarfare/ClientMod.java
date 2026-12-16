@@ -26,11 +26,18 @@ import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.config.ClientConfig;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
+import com.atsuishio.superbwarfare.compat.controllable.ControllableCompatHolder;
 import com.atsuishio.superbwarfare.data.DataLoader;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.event.custom.ComputeCameraAnglesCallback;
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback;
+import com.atsuishio.superbwarfare.event.custom.ClientLevelLifecycleCallback;
+import com.atsuishio.superbwarfare.client.VehiclePresentationTick;
+import com.atsuishio.superbwarfare.client.debug.TrackedTerrainDebugRenderer;
+import com.atsuishio.superbwarfare.physics.VehiclePhysics;
+import com.atsuishio.superbwarfare.physics.VsVehicleEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.atsuishio.superbwarfare.event.KillMessageHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.ArtilleryEntity;
 import com.atsuishio.superbwarfare.init.ModBlocks;
@@ -97,6 +104,7 @@ public class ClientMod implements ClientModInitializer {
         PoseTool.INSTANCE.init();
         // 加速渲染是可选客户端模组；这里只探一次"它在不在"，不在的话整条兼容路径都不会被走到
         AcceleratedRenderingCompat.INSTANCE.init();
+        ControllableCompatHolder.registerClientBindings();
         ModSoundInstances.init();
         ClientEventHandler.register();
         WorldRenderEvents.AFTER_ENTITIES.addPhaseOrdering(Event.DEFAULT_PHASE, RenderLevelStageCallback.LOWEST_PHASE);
@@ -125,7 +133,12 @@ public class ClientMod implements ClientModInitializer {
         VehicleLaserEffect.register();
         TowingChainRenderer.register();
         OverlayTraceHandler.register();
+        RenderLevelStageCallback.EVENT.register(TrackedTerrainDebugRenderer::onRender);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.onLogout());
+        ClientLevelLifecycleCallback.LOAD.register((client, level) -> VehiclePhysics.INSTANCE.onLevelLoad(level));
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> VehiclePhysics.INSTANCE.leave(entity));
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            VehiclePhysics.INSTANCE.join(entity);
             if (entity instanceof ArtilleryEntity artillery) {
                 artillery.initializeShootVector();
             }
@@ -135,11 +148,15 @@ public class ClientMod implements ClientModInitializer {
     }
 
     private static void registerClientTicks() {
+        ClientTickEvents.START_CLIENT_TICK.register(VehiclePresentationTick::advance);
+        ClientTickEvents.END_WORLD_TICK.register(world -> {
+            VsVehicleEvents.INSTANCE.tick(world);
+            VehiclePhysics.INSTANCE.retryFailedCloses();
+        });
         ClientTickEvents.START_CLIENT_TICK.register(ClientMouseHandler::handleClientTickStart);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Mod.tickClient();
             ClientEventHandler.handleClientTick();
-            ClientMouseHandler.handleClientTick(client);
             KillMessageHandler.onClientTick();
             FuMO25ScreenHelper.onClientTick();
         });

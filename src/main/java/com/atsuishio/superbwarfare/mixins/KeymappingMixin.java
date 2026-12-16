@@ -1,12 +1,12 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.event.ManualAircraftControls;
 import com.atsuishio.superbwarfare.item.misc.MonitorItem;
 import com.atsuishio.superbwarfare.mixins.accessor.KeyMappingAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -32,7 +32,7 @@ public class KeymappingMixin {
             var hotbarKey = ((KeyMappingAccessor) Minecraft.getInstance().options.keyHotbarSlots[i]).superbwarfare$getKey();
             if (hotbarKey.equals(this.key)) {
                 if (vehicle.getMaxPassengers() > 1
-                        && Screen.hasShiftDown()
+                        && ManualAircraftControls.seatModifier(player).isDown()
                         && i < vehicle.getMaxPassengers()
                         && vehicle.getNthEntity(i) == null
                 ) {
