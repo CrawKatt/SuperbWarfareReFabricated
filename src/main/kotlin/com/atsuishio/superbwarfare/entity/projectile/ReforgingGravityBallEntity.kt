@@ -6,6 +6,9 @@ import com.atsuishio.superbwarfare.entity.mixin.ICustomKnockback
 import com.atsuishio.superbwarfare.entity.setValue
 import com.atsuishio.superbwarfare.event.custom.ProjectileImpactCallback
 import com.atsuishio.superbwarfare.init.ModDamageTypes
+import com.atsuishio.superbwarfare.init.ModSounds
+import com.atsuishio.superbwarfare.sound.SoundHandle
+import com.atsuishio.superbwarfare.sound.SpatialSound
 import com.atsuishio.superbwarfare.tools.*
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.protocol.Packet
@@ -14,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.Entity
@@ -47,6 +51,7 @@ open class ReforgingGravityBallEntity(type: EntityType<out ReforgingGravityBallE
     private var age = 0
     private var gravityValue = 0.04f
     private var activationDelay = 10
+    private var blackHoleLoop: SoundHandle? = null
     var collapseVisualPlayed = false
         private set
 
@@ -198,7 +203,9 @@ open class ReforgingGravityBallEntity(type: EntityType<out ReforgingGravityBallE
 
         if (level().isClientSide) {
             tickClient()
-        } else if (fieldHolding) {
+        } else if (anchored) {
+            updateBlackHoleLoop()
+            if (!fieldHolding) return
             if (level().gameTime == activationTime) {
                 level().playSound(null, x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.7f, 1.4f)
             }
@@ -275,7 +282,24 @@ open class ReforgingGravityBallEntity(type: EntityType<out ReforgingGravityBallE
         activationTime = anchorTime + maxOf(activationDelay, expansionDuration)
         anchored = true
         hasImpulse = true
-        level().playSound(null, x, y, z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 0.65f, 0.8f)
+        SoundTool.playDistantSound(level() as ServerLevel, ModSounds.BLACK_HOLE_START, location,
+            radius = 4f, pitch = 1f, sender = null)
+    }
+
+    private fun updateBlackHoleLoop() {
+        val elapsed = level().gameTime - anchorTime
+        val current = blackHoleLoop
+        if (current != null && elapsed % 4L != 0L) return
+        val progress = (elapsed.toFloat() / getLife()).coerceIn(0f, 1f)
+        val pitch = 0.5f + 4.7f * progress * progress * progress * progress * progress
+        val volume = 1f + 3f * progress * progress * progress
+        if (current == null) {
+            // Restored entities resume at their current pitch without replaying the start cue.
+            blackHoleLoop = SpatialSound.follow(this, ModSounds.BLACK_HOLE_LOOP)
+                .source(SoundSource.BLOCKS).range(64).volume(volume).pitch(pitch).loop().play()
+        } else {
+            current.mix(1f, pitch)
+        }
     }
 
     private fun shooter(): Entity? {
@@ -372,7 +396,8 @@ open class ReforgingGravityBallEntity(type: EntityType<out ReforgingGravityBallE
         if (targets.isNotEmpty()) {
             damageTargets(targets, finalPulse = true)
         }
-        level().playSound(null, x, y, z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 0.8f, 1.7f)
+        SoundTool.playDistantSound(level() as ServerLevel, ModSounds.BLACK_HOLE_EXPLOSION, position(),
+            radius = 8f, pitch = 1f, sender = null)
     }
 
     override fun handleEntityEvent(event: Byte) {

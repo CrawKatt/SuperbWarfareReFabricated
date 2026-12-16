@@ -5,13 +5,28 @@ import com.atsuishio.superbwarfare.entity.living.SteelCoilEntity
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile
 import com.atsuishio.superbwarfare.entity.projectile.ReforgingLightningBallEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.event.custom.ClientLevelLifecycleCallback
+import com.atsuishio.superbwarfare.event.custom.SoundSourceCallback
+import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.tools.mc
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import java.util.function.BiConsumer
 import java.util.function.Consumer
 
 object ModSoundInstances {
     @JvmStatic
     fun init() {
+        SpatialAudio.installClient({ mc.player }, SpatialAudioClient::receive)
+        ClientTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
+        ClientTickEvents.END_CLIENT_TICK.register { SpatialAudioClient.onTick() }
+        ClientLevelLifecycleCallback.UNLOAD.register { _, level ->
+            SpatialAudio.unload(level)
+            SpatialAudioClient.onUnload(level)
+        }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SpatialAudioClient.onLogout() }
+        SoundSourceCallback.EVENT.register { _, sound, channel -> SpatialAudioClient.onSource(sound, channel) }
+
         VehicleEntity.playTrackSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.TrackSound(it)) }
         VehicleEntity.playEngineSound =

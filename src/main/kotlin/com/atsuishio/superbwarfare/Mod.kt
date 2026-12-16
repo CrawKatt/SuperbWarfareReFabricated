@@ -90,6 +90,7 @@ import com.atsuishio.superbwarfare.physics.VsVehicleEvents
 import com.atsuishio.superbwarfare.physics.tracked.TrackedTerrainAutoSampler
 import com.atsuishio.superbwarfare.physics.tracked.TrackedTerrainDebugService
 import com.atsuishio.superbwarfare.sound.SoundLimit
+import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.perk.functional.PowerfulAttraction
 import com.atsuishio.superbwarfare.procedures.WelcomeProcedure
@@ -311,6 +312,7 @@ class Mod : ModInitializer {
         ServerEntityEvents.ENTITY_LOAD.register { entity, world -> SmokeDecoyTracker.track(world, entity) }
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, world -> SmokeDecoyTracker.untrack(world, entity) }
         ServerWorldEvents.UNLOAD.register { _, world ->
+            SpatialAudio.unload(world)
             SmokeDecoyTracker.clear(world)
             EntitySnapshotCache.clear(world)
         }
@@ -360,6 +362,7 @@ class Mod : ModInitializer {
     }
 
     private fun registerTicks() {
+        ServerTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
         ServerTickEvents.END_WORLD_TICK.register { world ->
             TrackedTerrainAutoSampler.onLevelTick(world)
             VsVehicleEvents.tick(world)
