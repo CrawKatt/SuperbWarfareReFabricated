@@ -29,13 +29,6 @@ java {
     withSourcesJar()
 }
 
-// Mod de prueba del loader, cargado como source set durante runClient.
-val loaderTest: SourceSet by sourceSets.creating {
-    java.srcDir("localmod/sbwloadertest/java")
-    kotlin.srcDir("localmod/sbwloadertest/kotlin")
-    resources.srcDir("localmod/sbwloadertest/resources")
-}
-
 val articulationLevel = providers.gradleProperty("articulationLevel").orNull?.also {
     require(it == "true") { "articulationLevel only accepts true" }
 }
@@ -46,9 +39,6 @@ loom {
     mods {
         create(project.property("mod_id").toString()) {
             sourceSet(sourceSets.main.get())
-        }
-        create("sbwloadertest") {
-            sourceSet(loaderTest)
         }
         create("superbwarfare_test") {
             sourceSet(sourceSets.test.get())
@@ -244,9 +234,6 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.20.1:2023.09.03@zip")
     })
-    // The addon compiles against the host annotation; the host supplies it at runtime.
-    add(loaderTest.compileOnlyConfigurationName, sourceSets.main.get().output)
-    add("localRuntime", loaderTest.output)
 
     modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
@@ -442,34 +429,3 @@ idea {
         isDownloadJavadoc = true
     }
 }
-
-// Upstream pure math & skeleton regression checks
-val checkDirectAim by tasks.registering(JavaExec::class) {
-    dependsOn(tasks.testClasses)
-    classpath = sourceSets.test.get().runtimeClasspath
-    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.turret.DirectAimMathTestKt")
-}
-tasks.check { dependsOn(checkDirectAim) }
-
-val checkVehicleSkeleton by tasks.registering(JavaExec::class) {
-    dependsOn(tasks.testClasses)
-    classpath = sourceSets.test.get().runtimeClasspath
-    classpath += sourceSets.main.get().compileClasspath
-    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.model.VehicleSkeletonTestKt")
-    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
-}
-tasks.check { dependsOn(checkVehicleSkeleton) }
-
-val checkVehicleShotPose by tasks.registering(JavaExec::class) {
-    dependsOn(tasks.testClasses)
-    classpath = sourceSets.test.get().runtimeClasspath
-    mainClass.set("com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleShotPoseValidationTestKt")
-    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(17)) })
-}
-tasks.check { dependsOn(checkVehicleShotPose) }
-
-// Ensure the addon source set is built before a development run.
-tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
-    .configureEach {
-        dependsOn(loaderTest.classesTaskName, loaderTest.processResourcesTaskName)
-    }

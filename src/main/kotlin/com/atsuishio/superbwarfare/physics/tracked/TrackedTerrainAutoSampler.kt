@@ -276,9 +276,6 @@ object TrackedTerrainAutoSampler {
 
     fun onLevelTick(world: ServerLevel) {
         val runtimes = buildList<TrackedLocalTerrainParticipant> {
-            for (runtime in TrackedVehicleRuntime.ACTIVE_RUNTIMES) {
-                if (runtime.belongsTo(world)) add(runtime)
-            }
             for (participant in extraParticipants) {
                 if (participant.belongsTo(world)) add(participant)
             }
