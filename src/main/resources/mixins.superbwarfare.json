@@ -75,6 +75,7 @@
     "ItemInHandLayerMixin",
     "InventoryMixin",
     "ItemInHandRendererMixin",
+    "JadeRayTracingMixin",
     "KeyboardHandlerMixin",
     "KeyboardInputMixin",
     "KeymappingMixin",
