@@ -22,6 +22,7 @@ import com.atsuishio.superbwarfare.data.loot.WreckageLootDataManager
 import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
 import com.atsuishio.superbwarfare.entity.projectile.FastThrowableProjectile
 import com.atsuishio.superbwarfare.entity.projectile.MediumRocketEntity
+import com.atsuishio.superbwarfare.entity.projectile.SmokeDecoyEntity
 import com.atsuishio.superbwarfare.entity.living.DPSGeneratorEntity
 import com.atsuishio.superbwarfare.entity.living.TargetEntity
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
@@ -309,10 +310,14 @@ class Mod : ModInitializer {
             TrackedTerrainAutoSampler.shutdownLevel(world)
         }
         ServerWorldEvents.LOAD.register { _, world -> VehiclePhysics.onLevelLoad(world) }
-        ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ -> VehiclePhysics.leave(entity) }
+        ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
+            VehiclePhysics.leave(entity)
+            if (entity is SmokeDecoyEntity) entity.onRemovedFromWorld()
+        }
         ServerEntityEvents.ENTITY_LOAD.register { entity, world ->
             VehiclePhysics.join(entity)
             if (entity is MediumRocketEntity) entity.onAddedToWorld(world)
+            if (entity is SmokeDecoyEntity) entity.onAddedToWorld()
         }
         ServerEntityEvents.ENTITY_LOAD.register { entity, world -> SmokeDecoyTracker.track(world, entity) }
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, world -> SmokeDecoyTracker.untrack(world, entity) }

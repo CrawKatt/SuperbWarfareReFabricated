@@ -29,6 +29,7 @@ import com.atsuishio.superbwarfare.config.ClientConfig;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
 import com.atsuishio.superbwarfare.compat.controllable.ControllableCompatHolder;
 import com.atsuishio.superbwarfare.data.DataLoader;
+import com.atsuishio.superbwarfare.entity.projectile.SmokeDecoyEntity;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.event.custom.ComputeCameraAnglesCallback;
@@ -137,9 +138,13 @@ public class ClientMod implements ClientModInitializer {
         RenderLevelStageCallback.EVENT.register(TrackedTerrainDebugRenderer::onRender);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.onLogout());
         ClientLevelLifecycleCallback.LOAD.register((client, level) -> VehiclePhysics.INSTANCE.onLevelLoad(level));
-        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> VehiclePhysics.INSTANCE.leave(entity));
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
+            VehiclePhysics.INSTANCE.leave(entity);
+            if (entity instanceof SmokeDecoyEntity smoke) smoke.onRemovedFromWorld();
+        });
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             VehiclePhysics.INSTANCE.join(entity);
+            if (entity instanceof SmokeDecoyEntity smoke) smoke.onAddedToWorld();
             if (entity instanceof ArtilleryEntity artillery) {
                 artillery.initializeShootVector();
             }
