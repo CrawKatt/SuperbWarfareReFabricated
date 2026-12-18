@@ -27,8 +27,6 @@ object ModSoundInstances {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SpatialAudioClient.onLogout() }
         SoundSourceCallback.EVENT.register { _, sound, channel -> SpatialAudioClient.onSource(sound, channel) }
 
-        VehicleEntity.playTrackSound =
-            Consumer { mc.soundManager.play(VehicleSoundInstance.TrackSound(it)) }
         VehicleEntity.playEngineSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.EngineSound(it)) }
         VehicleEntity.playSwimSound =
@@ -39,8 +37,6 @@ object ModSoundInstances {
             Consumer { mc.soundManager.play(VehicleSoundInstance.StukaSound(it)) }
         VehicleEntity.playHeliCrashSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.HeliCrashSound(it)) }
-        VehicleEntity.playVehicleSkipSound =
-            Consumer { mc.soundManager.play(VehicleSoundInstance.SkipSound(it)) }
 //        VehicleEntity.playInCarMusic = vehicle -> {
 //            if (NetMusicCompatHolder.canPlayMusic(vehicle)) {
 //                NetMusicCompatHolder.playMusic(vehicle);
