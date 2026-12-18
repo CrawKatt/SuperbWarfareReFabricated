@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare.network;
 
 import com.atsuishio.superbwarfare.network.message.receive.VehiclePhysicsStateMessage;
+import com.atsuishio.superbwarfare.physics.VehiclePhysics;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents;
@@ -77,7 +78,12 @@ public class ClientNetworkRegistry {
                                 BiConsumer<T, PayloadContext> handler) {
         ClientPlayNetworking.registerGlobalReceiver(id, (client, handlerNet, buf, responseSender) -> {
             T message = decoder.apply(buf);
-            if (message instanceof VehiclePhysicsStateMessage movement) movement.setReceivedNanos(System.nanoTime());
+            if (message instanceof VehiclePhysicsStateMessage snapshot) {
+                snapshot.setReceivedNanos(System.nanoTime());
+                VehiclePhysics.INSTANCE.enqueueInboundSnapshot(snapshot);
+                client.execute(VehiclePhysics.INSTANCE::drainInboundSnapshots);
+                return;
+            }
             client.execute(() -> {
                 if (client.player != null) {
                     handler.accept(message, new PayloadContext(client.player));

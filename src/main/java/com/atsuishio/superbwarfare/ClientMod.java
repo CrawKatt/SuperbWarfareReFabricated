@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare;
 
+import cn.sh1rocu.simplebedrockmodel.api.event.RenderTickEvent;
 import com.atsuishio.superbwarfare.client.ClientRenderHandler;
 import com.atsuishio.superbwarfare.client.camera.VehicleBoneCamera;
 import com.atsuishio.superbwarfare.client.DataDumpChatHandler;
@@ -148,7 +149,11 @@ public class ClientMod implements ClientModInitializer {
     }
 
     private static void registerClientTicks() {
-        ClientTickEvents.START_CLIENT_TICK.register(VehiclePresentationTick::advance);
+        var vehiclePresentation = Mod.loc("vehicle_presentation");
+        RenderTickEvent.EVENT.addPhaseOrdering(vehiclePresentation, Event.DEFAULT_PHASE);
+        RenderTickEvent.EVENT.register(vehiclePresentation, VehiclePresentationTick::onRenderTick);
+        ClientTickEvents.START_CLIENT_TICK.addPhaseOrdering(vehiclePresentation, Event.DEFAULT_PHASE);
+        ClientTickEvents.START_CLIENT_TICK.register(vehiclePresentation, VehiclePresentationTick::advance);
         ClientTickEvents.END_WORLD_TICK.register(world -> {
             VsVehicleEvents.INSTANCE.tick(world);
             VehiclePhysics.INSTANCE.retryFailedCloses();
