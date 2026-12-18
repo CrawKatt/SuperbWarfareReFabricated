@@ -5700,7 +5700,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
                     EngineType.FPV_DRONE -> FpvDrone.serializer()
                     EngineType.SHIP -> Ship.serializer()
                     EngineType.AIRCRAFT -> Aircraft.serializer()
-                    EngineType.WHEELCHAIR -> WheelChair.serializer()
                     EngineType.TOM6 -> Tom6.serializer()
                     EngineType.AIRSHIP -> AirShip.serializer()
 
@@ -6510,10 +6509,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
     open fun hasSmokeDecoy() = computed().smokeDecoy
 
-    private fun usesGroundAudio() = when (computed().engineType) {
-        EngineType.TRACK, EngineType.WHEEL -> true
-        else -> false
-    }
+    private fun usesGroundAudio() = computed().engineType.usesGroundMotor
 
     private fun usesPhysicsAudio() = usesGroundAudio() || computed().engineType == EngineType.HELICOPTER
 

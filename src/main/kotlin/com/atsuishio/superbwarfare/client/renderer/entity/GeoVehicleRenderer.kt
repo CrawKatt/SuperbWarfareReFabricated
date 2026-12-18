@@ -79,6 +79,9 @@ open class GeoVehicleRenderer<T>(manager: EntityRendererProvider.Context) :
     protected var resolvedTrackDistance = 2f
     private var wheelRenderStates: Map<Pair<Int, WheelSide>, WheelRenderState> = emptyMap()
 
+    protected fun wheelState(side: WheelSide, ordinal: Int): WheelRenderState? =
+        wheelRenderStates[ordinal to side]
+
 
     private var seatsCache: MutableList<SeatInfo>? = null
     private var framePhysics: VehicleSnapshot? = null
@@ -579,8 +582,6 @@ open class GeoVehicleRenderer<T>(manager: EntityRendererProvider.Context) :
         }
 
         // 车轮
-        fun wheelState(side: WheelSide, ordinal: Int): WheelRenderState? =
-            wheelRenderStates[ordinal to side]
         fun wheelId(bone: com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState): Int =
             resolveWheelOrdinal(bone.name())
         fun applyWheel(bone: com.github.mcmodderanchor.simplebedrockmodel.v2.common.model.runtime.BoneState,
