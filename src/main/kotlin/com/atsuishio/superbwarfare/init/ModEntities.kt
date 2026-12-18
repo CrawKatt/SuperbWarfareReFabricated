@@ -346,7 +346,7 @@ object ModEntities {
         misc(::FoodRainItemEntity).dimensions(EntityDimensions.scalable(0.25f, 0.25f)).trackRangeChunks(32).trackedUpdateRate(20))
 
     @JvmField
-    val SMELLY_BOY: EntityType<NuclearBombEntity> = register("smelly_boy", fastProjectile<NuclearBombEntity>({ type, level ->
+    val SMELLY_BOY: EntityType<NuclearBombEntity> = register("smelly_boy", fastProjectile({ type, level ->
         NuclearBombEntity(type, level, animated = false)
     }).dimensions(EntityDimensions.scalable(0.8f, 0.8f)))
 

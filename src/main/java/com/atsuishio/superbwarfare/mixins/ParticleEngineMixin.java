@@ -12,6 +12,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,7 +25,8 @@ import java.util.Queue;
 
 @Mixin(ParticleEngine.class)
 public class ParticleEngineMixin {
-    private static final String RENDER = "render(Lcom/mojang/blaze3d/vertex/PoseStack;"
+    @Unique
+    private static final String superbWarfare$RENDER = "render(Lcom/mojang/blaze3d/vertex/PoseStack;"
             + "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/renderer/LightTexture;"
             + "Lnet/minecraft/client/Camera;F)V";
 
@@ -32,12 +34,12 @@ public class ParticleEngineMixin {
     @Final
     private Map<ParticleRenderType, Queue<Particle>> particles;
 
-    @Inject(method = RENDER, at = @At("HEAD"))
+    @Inject(method = superbWarfare$RENDER, at = @At("HEAD"))
     private void superbWarfare$beginParticlePass(CallbackInfo ci) {
         ExplosionParticleRenderer.beginParticlePass();
     }
 
-    @WrapOperation(method = RENDER, at = @At(value = "INVOKE",
+    @WrapOperation(method = superbWarfare$RENDER, at = @At(value = "INVOKE",
             target = "Ljava/util/List;iterator()Ljava/util/Iterator;", remap = false))
     private Iterator<ParticleRenderType> superbWarfare$includeSoftParticles(List<ParticleRenderType> order,
                                                                           Operation<Iterator<ParticleRenderType>> original) {
@@ -54,7 +56,7 @@ public class ParticleEngineMixin {
         return original.call(expanded == null ? order : expanded);
     }
 
-    @WrapOperation(method = RENDER, at = @At(value = "INVOKE",
+    @WrapOperation(method = superbWarfare$RENDER, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/particle/Particle;render(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/client/Camera;F)V"))
     private void superbWarfare$deferExplosionParticle(Particle particle, VertexConsumer vertices, Camera camera,
                                                    float partialTick, Operation<Void> original) {
