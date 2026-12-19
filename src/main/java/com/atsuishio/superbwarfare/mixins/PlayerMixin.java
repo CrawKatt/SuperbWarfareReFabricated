@@ -2,6 +2,7 @@ package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
 import com.atsuishio.superbwarfare.event.PlayerEventHandler;
 import com.atsuishio.superbwarfare.event.custom.LivingDamageCallback;
 import com.atsuishio.superbwarfare.event.custom.LivingHurtCallback;
@@ -9,6 +10,8 @@ import com.atsuishio.superbwarfare.event.custom.PlayerXpChangeCallback;
 import com.atsuishio.superbwarfare.item.weapon.BeastItem;
 import com.atsuishio.superbwarfare.item.curio.ParachuteItem;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
@@ -76,6 +79,13 @@ public abstract class PlayerMixin extends Entity {
     @Inject(method = "tick", at = @At("TAIL"))
     private void superbwarfare$onPlayerTick(CallbackInfo ci) {
         PlayerEventHandler.onPlayerTick((Player) (Object) this);
+    }
+
+    // Keep vanilla's separate X, Z and diagonal sneak-edge reductions, including block/deck seams.
+    @WrapOperation(method = {"maybeBackOffFromEdge", "isAboveGround"}, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;noCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z"))
+    private boolean sbw$deckEdge(Level level, Entity entity, AABB probe, Operation<Boolean> original) {
+        return original.call(level, entity, probe) && !VehicleEntityCollisionUtils.supportsEdge((Player) (Object) this, probe);
     }
 
     /**
