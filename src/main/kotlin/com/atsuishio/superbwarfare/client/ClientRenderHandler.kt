@@ -126,7 +126,6 @@ object ClientRenderHandler {
         VehicleCrosshairOverlay,
         GPWSOverlay,
         VehicleMainWeaponHudOverlay,
-        VehicleInfoHud,
         VehicleHudOverlay,
         IglaHudOverlay,
         JavelinHudOverlay,

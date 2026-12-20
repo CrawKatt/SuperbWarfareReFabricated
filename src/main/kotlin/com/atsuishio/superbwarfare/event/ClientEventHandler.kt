@@ -1004,7 +1004,7 @@ object ClientEventHandler {
     }
 
     fun clearClientEffects() {
-        VehicleInfoHud.close()
+        VehicleHudOverlay.close()
         if (usingVehiclePerspective) updateCameraPerspective(false)
         linkedMonitorIds = emptySet()
         movementVehicle = null
