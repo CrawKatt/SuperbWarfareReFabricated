@@ -105,6 +105,11 @@ public abstract class CameraMixin {
                     double vehicleY = Mth.lerp(partialTicks, vehicle.yo, vehicle.getY());
                     double baseY = vehicle.level().isClientSide ? smoothPos.y + Math.max(0.0, eyeY - vehicleY) : eyeY;
                     setPosition(smoothPos.x, baseY, smoothPos.z);
+                    // 只接管了朝向，下面的 cancel 会跳过原版第三人称处理和 TAIL 偏移。
+                    if (detached && !firstPerson && !zoom) {
+                        if (mirrored) setRotation(rotation.x + 180.0F, -rotation.y);
+                        superbWarfare$applySeatOffset(vehicle, player);
+                    }
                 }
 
                 if (rotation != null || position != null) {
@@ -161,6 +166,11 @@ public abstract class CameraMixin {
         if (!thirdPerson || !(entity.getVehicle() instanceof VehicleEntity vehicle)) return;
         if (VehicleBoneCamera.activeThisFrame) return;
 
+        superbWarfare$applySeatOffset(vehicle, entity);
+    }
+
+    @Unique
+    private void superbWarfare$applySeatOffset(VehicleEntity vehicle, Entity entity) {
         var cameraPosition = vehicle.getThirdPersonCameraPosition(vehicle.getSeatIndex(entity));
         move(-getMaxZoom(cameraPosition.x()), cameraPosition.y(), cameraPosition.z());
     }
