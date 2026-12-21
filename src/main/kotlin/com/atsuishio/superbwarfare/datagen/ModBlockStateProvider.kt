@@ -105,6 +105,19 @@ class ModBlockStateProvider(private val output: PackOutput) : DataProvider {
             )
         )
         horizontalBlock(
+            ModBlocks.NUCLEAR_CHARGING_STATION,
+            cube(
+                "nuclear_charging_station",
+                texture("nuclear_charging_station_bottom"),
+                texture("nuclear_charging_station_top"),
+                texture("nuclear_charging_station_front"),
+                texture("nuclear_charging_station_side"),
+                texture("nuclear_charging_station_side"),
+                texture("nuclear_charging_station_side"),
+                texture("nuclear_charging_station_front")
+            )
+        )
+        horizontalBlock(
             ModBlocks.VEHICLE_DEPLOYER,
             cubeBottomTop(
                 "vehicle_deployer", texture("vehicle_deployer_side"),

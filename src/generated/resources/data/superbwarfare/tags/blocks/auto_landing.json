@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "superbwarfare:charging_station",
-    "superbwarfare:creative_charging_station"
+    "superbwarfare:creative_charging_station",
+    "superbwarfare:nuclear_charging_station"
   ]
 }
