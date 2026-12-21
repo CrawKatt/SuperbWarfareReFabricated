@@ -13,8 +13,10 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import java.util.*
 
-class ChargingStationScreen(pMenu: ChargingStationMenu, pPlayerInventory: Inventory, pTitle: Component) :
-    AbstractContainerScreen<ChargingStationMenu>(pMenu, pPlayerInventory, pTitle) {
+open class ChargingStationScreen<T : ChargingStationMenu>(pMenu: T, pPlayerInventory: Inventory, pTitle: Component) :
+    AbstractContainerScreen<T>(pMenu, pPlayerInventory, pTitle) {
+    protected open val capacity get() = ChargingStationBlockEntity.MAX_ENERGY
+
     init {
         imageWidth = 176
         imageHeight = 166
@@ -46,7 +48,7 @@ class ChargingStationScreen(pMenu: ChargingStationMenu, pPlayerInventory: Invent
         )
 
         // Energy
-        val energyRate = energy.toFloat() / ChargingStationBlockEntity.MAX_ENERGY.toFloat()
+        val energyRate = energy.toFloat() / capacity.toFloat()
         pGuiGraphics.blit(
             TEXTURE, i + 80, j + 70 - (54 * energyRate).toInt(),
             177, 17, 16, (54 * energyRate).toInt()
@@ -69,7 +71,7 @@ class ChargingStationScreen(pMenu: ChargingStationMenu, pPlayerInventory: Invent
         tooltip.add(
             Component.translatable(
                 "des.superbwarfare.charging_station.energy", this.menu!!.energy,
-                ChargingStationBlockEntity.MAX_ENERGY
+                capacity
             )
         )
 
@@ -113,6 +115,6 @@ class ChargingStationScreen(pMenu: ChargingStationMenu, pPlayerInventory: Invent
     }
 
     companion object {
-        private val TEXTURE = loc("textures/gui/charging_station.png")
+        val TEXTURE = loc("textures/gui/charging_station.png")
     }
 }

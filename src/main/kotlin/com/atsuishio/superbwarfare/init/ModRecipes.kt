@@ -12,6 +12,18 @@ import java.util.function.Supplier
 @Suppress("unused")
 object ModRecipes {
     @JvmField
+    val NUCLEAR_CHARGING_SERIALIZER: RecipeSerializer<NuclearChargingRecipe> =
+        Registration.recipeSerializer("nuclear_charging_station") { NuclearChargingRecipe.Serializer() }
+
+    @JvmField
+    val NUCLEAR_CHARGING_TYPE: RecipeType<NuclearChargingRecipe> =
+        Registration.recipeType("nuclear_charging_station") {
+            object : RecipeType<NuclearChargingRecipe> {
+                override fun toString() = Mod.loc("nuclear_charging_station").toString()
+            }
+        }
+
+    @JvmField
     val CUPID_ARROW_SERIALIZER: RecipeSerializer<CupidArrowRecipe> =
         Registration.recipeSerializer("cupid_arrow") {
             SimpleCraftingRecipeSerializer { id, category -> CupidArrowRecipe(id, category) }

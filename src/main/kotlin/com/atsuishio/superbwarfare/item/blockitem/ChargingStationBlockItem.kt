@@ -7,21 +7,24 @@ import com.atsuishio.superbwarfare.init.ModBlocks
 import net.minecraft.world.inventory.tooltip.TooltipComponent
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
 import java.util.*
 import kotlin.math.roundToInt
 
 @RegistryName("charging_station")
-class ChargingStationBlockItem : BlockItem(ModBlocks.CHARGING_STATION, Properties().stacksTo(1)) {
+open class ChargingStationBlockItem(block: Block = ModBlocks.CHARGING_STATION) : BlockItem(block, Properties().stacksTo(1)) {
+    open val capacity: Int get() = MiscConfig.CHARGING_STATION_MAX_ENERGY.get()
+
     override fun isBarVisible(pStack: ItemStack): Boolean {
         val tag = getBlockEntityData(pStack)
         val energy = tag?.getInt("Energy") ?: 0
-        return energy != MiscConfig.CHARGING_STATION_MAX_ENERGY.get() && energy != 0
+        return energy != capacity && energy != 0
     }
 
     override fun getBarWidth(pStack: ItemStack): Int {
         val tag = getBlockEntityData(pStack)
         val energy = tag?.getInt("Energy") ?: 0
-        return (energy * 13F / 1.coerceAtLeast(MiscConfig.CHARGING_STATION_MAX_ENERGY.get())).roundToInt()
+        return (energy * 13F / capacity.coerceAtLeast(1)).roundToInt()
     }
 
     override fun getBarColor(pStack: ItemStack): Int {

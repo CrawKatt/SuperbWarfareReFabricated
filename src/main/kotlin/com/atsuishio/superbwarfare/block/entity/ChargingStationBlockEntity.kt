@@ -9,6 +9,7 @@ import com.atsuishio.superbwarfare.init.ModCapabilities
 import com.atsuishio.superbwarfare.inventory.menu.ChargingStationMenu
 import com.atsuishio.superbwarfare.network.dataslot.ContainerEnergyData
 import com.atsuishio.superbwarfare.tools.isSameItemStack
+import net.fabricmc.fabric.api.registry.FuelRegistry
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext
 import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage
 import net.minecraft.core.BlockPos
@@ -29,8 +30,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
 import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 import team.reborn.energy.api.EnergyStorage
@@ -39,16 +40,22 @@ import kotlin.math.min
 /**
  * Energy Data Slot Code based on @GoryMoon's Chargers
  */
-open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
-    BlockEntity(ModBlockEntities.CHARGING_STATION, pos, state), WorldlyContainer, MenuProvider {
-    var items: NonNullList<ItemStack> = NonNullList.withSize(2, ItemStack.EMPTY)
+open class ChargingStationBlockEntity protected constructor(
+    type: BlockEntityType<*>, pos: BlockPos, state: BlockState, slots: Int
+) : BlockEntity(type, pos, state), WorldlyContainer, MenuProvider {
+    constructor(pos: BlockPos, state: BlockState) : this(ModBlockEntities.CHARGING_STATION, pos, state, 2)
+
+    var items: NonNullList<ItemStack> = NonNullList.withSize(slots, ItemStack.EMPTY)
         protected set
 
-    private val energyStorage: EnergyStorage = ModEnergyStorage(MAX_ENERGY.toLong())
+    private val energyStorage by lazy { createEnergyStorage() }
 
     var fuelTick: Int = 0
     var maxFuelTick: Int = DEFAULT_FUEL_TIME
     var showRange: Boolean = false
+
+    protected open fun createEnergyStorage() = ModEnergyStorage(MAX_ENERGY.toLong())
+    protected open fun transferSpeed() = CHARGE_OTHER_SPEED
 
     protected val dataAccess: ContainerEnergyData = object : ContainerEnergyData {
         override fun get(index: Int): Long {
@@ -91,7 +98,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
 
             val charged = EnergyStorageHelper.insert(
                 cap,
-                min(handler.amount, (CHARGE_OTHER_SPEED * 20).toLong())
+                min(handler.amount, transferSpeed().toLong() * 20)
             )
             EnergyStorageHelper.extract(handler, charged)
         }
@@ -109,7 +116,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
         if (consumer != null && consumer.amount < consumer.capacity) {
             val charged = EnergyStorageHelper.insert(
                 consumer,
-                min(CHARGE_OTHER_SPEED.toLong(), handler.amount)
+                min(transferSpeed().toLong(), handler.amount)
             )
             EnergyStorageHelper.extract(handler, min(charged, handler.amount))
         }
@@ -127,7 +134,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
             if (energy.supportsInsertion() && energy.amount < energy.capacity) {
                 val received = EnergyStorageHelper.insert(
                     energy,
-                    min(handler.amount, CHARGE_OTHER_SPEED.toLong())
+                    min(handler.amount, transferSpeed().toLong())
                 )
                 EnergyStorageHelper.extract(handler, received)
                 blockEntity.setChanged()
@@ -140,7 +147,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
         super.load(pTag)
 
         if (pTag.contains("Energy")) {
-            (energyStorage as ModEnergyStorage).deserializeNBT(pTag.get("Energy")!!)
+            energyStorage.deserializeNBT(pTag.get("Energy")!!)
         }
         this.fuelTick = pTag.getInt("FuelTick")
         this.maxFuelTick = pTag.getInt("MaxFuelTick")
@@ -152,7 +159,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
     override fun saveAdditional(pTag: CompoundTag) {
         super.saveAdditional(pTag)
 
-        pTag.put("Energy", (energyStorage as ModEnergyStorage).serializeNBT())
+        pTag.put("Energy", energyStorage.serializeNBT())
         pTag.putInt("FuelTick", this.fuelTick)
         pTag.putInt("MaxFuelTick", this.maxFuelTick)
         pTag.putBoolean("ShowRange", this.showRange)
@@ -241,8 +248,77 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
 
     override fun saveToItem(pStack: ItemStack) {
         val tag = CompoundTag()
-        tag.put("Energy", (energyStorage as ModEnergyStorage).serializeNBT())
+        tag.put("Energy", energyStorage.serializeNBT())
         BlockItem.setBlockEntityData(pStack, this.type, tag)
+    }
+
+    protected open fun tickFuel(level: Level, storage: EnergyStorage) {
+        if (fuelTick > 0) {
+            fuelTick--
+            EnergyStorageHelper.insert(storage, CHARGE_SPEED.toLong())
+            return
+        }
+
+        val fuel = getItem(SLOT_FUEL)
+        if (fuel.isEmpty || storage.amount >= storage.capacity) return
+        val burnTime = FuelRegistry.INSTANCE.get(fuel.item) ?: 0
+        val battery = EnergyStorage.ITEM.find(
+            fuel,
+            ContainerItemContext.ofSingleSlot(InventoryStorage.of(this, null).getSlot(SLOT_FUEL))
+        )
+        if (battery != null) {
+            val amount = min(CHARGE_OTHER_SPEED.toLong(), storage.capacity - storage.amount)
+            if (battery.supportsExtraction() && storage.supportsInsertion()) {
+                EnergyStorageHelper.insert(storage, EnergyStorageHelper.extract(battery, amount))
+            }
+            setChanged()
+        } else if (burnTime > 0) {
+            // 其次尝试作为燃料处理
+            fuelTick = burnTime
+            maxFuelTick = burnTime
+
+            val remaining = fuel.recipeRemainder
+            if (!remaining.isEmpty) {
+                if (fuel.count <= 1) {
+                    setItem(SLOT_FUEL, remaining)
+                } else {
+                    val copy = remaining.copy()
+                    copy.count = 1
+
+                    val itemEntity = ItemEntity(
+                        level,
+                        blockPos.x + 0.5,
+                        blockPos.y + 0.2,
+                        blockPos.z + 0.5,
+                        copy
+                    )
+                    level.addFreshEntity(itemEntity)
+
+                    fuel.shrink(1)
+                }
+            } else {
+                fuel.shrink(1)
+            }
+
+            setChanged()
+        } else if (fuel.item.isEdible) {
+            // 最后作为食物处理
+            val properties = fuel.item.foodProperties ?: return
+
+            val nutrition = properties.nutrition
+            val saturation = properties.saturationModifier * 2.0f * nutrition
+            var tick = nutrition * 80 + (saturation * 200).toInt()
+
+            if (!fuel.recipeRemainder.isEmpty) {
+                tick += 400
+            }
+
+            fuel.shrink(1)
+
+            fuelTick = tick
+            maxFuelTick = tick
+            setChanged()
+        }
     }
 
     companion object {
@@ -290,84 +366,7 @@ open class ChargingStationBlockEntity(pos: BlockPos, state: BlockState) :
                 blockEntity.chargeBlock(handler)
             }
 
-            if (blockEntity.fuelTick > 0) {
-                blockEntity.fuelTick--
-
-                if (energy < handler.capacity) {
-                    EnergyStorageHelper.insert(handler, CHARGE_SPEED.toLong())
-                }
-            } else if (!blockEntity.getItem(SLOT_FUEL).isEmpty) {
-                if (handler.amount >= handler.capacity) return
-
-                val fuel = blockEntity.getItem(SLOT_FUEL)
-                val burnTime = AbstractFurnaceBlockEntity.getFuel().getOrDefault(fuel.item, 0)
-
-                val fuelEnergy = EnergyStorage.ITEM.find(
-                    fuel,
-                    ContainerItemContext.ofSingleSlot(InventoryStorage.of(blockEntity, null).getSlot(SLOT_FUEL))
-                )
-
-                if (fuelEnergy != null) {
-                    val energyToExtract = min(
-                        CHARGE_OTHER_SPEED,
-                        (handler.capacity - handler.amount).toInt()
-                    )
-
-                    if (fuelEnergy.supportsExtraction() && handler.supportsInsertion()) {
-                        EnergyStorageHelper.insert(
-                            handler,
-                            EnergyStorageHelper.extract(fuelEnergy, energyToExtract.toLong())
-                        )
-                    }
-                    blockEntity.setChanged()
-                } else if (burnTime > 0) {
-                    // 其次尝试作为燃料处理
-                    blockEntity.fuelTick = burnTime
-                    blockEntity.maxFuelTick = burnTime
-
-                    if (fuel.item.hasCraftingRemainingItem()) {
-                        val remaining = ItemStack(fuel.item.craftingRemainingItem)
-                        if (fuel.count <= 1) {
-                            blockEntity.setItem(SLOT_FUEL, remaining)
-                        } else {
-                            val copy = remaining.copy()
-                            copy.count = 1
-
-                            val itemEntity = ItemEntity(
-                                pLevel,
-                                pPos.x + 0.5,
-                                pPos.y + 0.2,
-                                pPos.z + 0.5,
-                                copy
-                            )
-                            pLevel.addFreshEntity(itemEntity)
-
-                            fuel.shrink(1)
-                        }
-                    } else {
-                        fuel.shrink(1)
-                    }
-
-                    blockEntity.setChanged()
-                } else if (fuel.item.isEdible) {
-                    // 最后作为食物处理
-                    val properties = fuel.item.foodProperties ?: return
-
-                    val nutrition = properties.nutrition
-                    val saturation = properties.saturationModifier * 2.0f * nutrition
-                    var tick = nutrition * 80 + (saturation * 200).toInt()
-
-                    if (fuel.item.hasCraftingRemainingItem()) {
-                        tick += 400
-                    }
-
-                    fuel.shrink(1)
-
-                    blockEntity.fuelTick = tick
-                    blockEntity.maxFuelTick = tick
-                    blockEntity.setChanged()
-                }
-            }
+            blockEntity.tickFuel(pLevel, handler)
         }
     }
 }

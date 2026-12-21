@@ -8,6 +8,7 @@ import com.atsuishio.superbwarfare.inventory.menu.HugeVehicleContainerMenu
 import com.atsuishio.superbwarfare.inventory.menu.LargeVehicleContainerMenu
 import com.atsuishio.superbwarfare.inventory.menu.MediumVehicleContainerMenu
 import com.atsuishio.superbwarfare.inventory.menu.MiniVehicleContainerMenu
+import com.atsuishio.superbwarfare.inventory.menu.NuclearChargingStationMenu
 import com.atsuishio.superbwarfare.inventory.menu.ReforgingTableMenu
 import com.atsuishio.superbwarfare.inventory.menu.SmallVehicleContainerMenu
 import com.atsuishio.superbwarfare.inventory.menu.SuperbItemInterfaceMenu
@@ -26,6 +27,12 @@ object ModMenuTypes {
     val REFORGING_TABLE_MENU: MenuType<ReforgingTableMenu> =
         register("reforging_table_menu", MenuType.MenuSupplier { windowId, inv ->
             ReforgingTableMenu(windowId, inv)
+        })
+
+    @JvmField
+    val NUCLEAR_CHARGING_STATION_MENU: MenuType<NuclearChargingStationMenu> =
+        register("nuclear_charging_station_menu", MenuType.MenuSupplier { windowId, inv ->
+            NuclearChargingStationMenu(windowId, inv)
         })
 
     @JvmField

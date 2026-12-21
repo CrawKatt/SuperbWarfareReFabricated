@@ -68,6 +68,10 @@ object ModCapabilities {
             ModBlockEntities.CHARGING_STATION
         )
         ENERGY_BLOCK.registerForBlockEntity(
+            ChargingStationBlockEntity::getEnergyStorage,
+            ModBlockEntities.NUCLEAR_CHARGING_STATION
+        )
+        ENERGY_BLOCK.registerForBlockEntity(
             CreativeChargingStationBlockEntity::getEnergyStorage,
             ModBlockEntities.CREATIVE_CHARGING_STATION
         )
@@ -88,12 +92,20 @@ object ModCapabilities {
             },
             ModBlockEntities.WEAPON_REPAIR_STATION
         )
-        ITEM_HANDLER_BLOCK.registerForBlockEntity(
-            { blockEntity: ChargingStationBlockEntity, direction: Direction? ->
-                if (blockEntity.isRemoved || direction == null) null else SidedInvWrapper(blockEntity, direction)
-            },
-            ModBlockEntities.CHARGING_STATION
-        )
+        for (station in listOf(ModBlockEntities.CHARGING_STATION, ModBlockEntities.NUCLEAR_CHARGING_STATION)) {
+            ITEM_HANDLER_BLOCK.registerForBlockEntity(
+                { blockEntity: ChargingStationBlockEntity, direction: Direction? ->
+                    if (blockEntity.isRemoved || direction == null) null else SidedInvWrapper(blockEntity, direction)
+                },
+                station
+            )
+            ItemStorage.SIDED.registerForBlockEntity(
+                { blockEntity: ChargingStationBlockEntity, direction: Direction? ->
+                    if (blockEntity.isRemoved || direction == null) null else InventoryStorage.of(blockEntity, direction)
+                },
+                station
+            )
+        }
         ITEM_HANDLER_BLOCK.registerForBlockEntity(
             { blockEntity: SuperbItemInterfaceBlockEntity, _ -> InvWrapper(blockEntity) },
             ModBlockEntities.SUPERB_ITEM_INTERFACE
@@ -123,12 +135,6 @@ object ModCapabilities {
                 }
             },
             ModBlockEntities.WEAPON_REPAIR_STATION
-        )
-        ItemStorage.SIDED.registerForBlockEntity(
-            { blockEntity: ChargingStationBlockEntity, direction: Direction? ->
-                if (blockEntity.isRemoved || direction == null) null else InventoryStorage.of(blockEntity, direction)
-            },
-            ModBlockEntities.CHARGING_STATION
         )
         ItemStorage.SIDED.registerForBlockEntity(
             { blockEntity: SuperbItemInterfaceBlockEntity, direction: Direction? ->

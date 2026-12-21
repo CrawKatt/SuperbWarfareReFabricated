@@ -96,17 +96,12 @@ class ModBlockLootProvider : BlockLootSubProvider(mutableSetOf<Item>(), FeatureF
         )
         this.dropSelf(ModBlocks.BIOGAS_GENERATOR)
 
-        this.add(
-            ModBlocks.CHARGING_STATION, createCopyNBTDrops(
-                ModBlocks.CHARGING_STATION,
-                listOf(
-                    Pair.of("Energy", "BlockEntityTag.Energy"),
-                    Pair.of("id", "BlockEntityTag.id")
-                )
-            )
-        )
-        // TODO 修改成和充电站类似的
-        this.dropSelf(ModBlocks.NUCLEAR_CHARGING_STATION)
+        for (station in listOf(ModBlocks.CHARGING_STATION, ModBlocks.NUCLEAR_CHARGING_STATION)) {
+            this.add(station, createCopyNBTDrops(station, listOf(
+                Pair.of("Energy", "BlockEntityTag.Energy"),
+                Pair.of("id", "BlockEntityTag.id")
+            )))
+        }
 
         this.add(ModBlocks.GALENA_ORE, this.createOreDrop(ModBlocks.GALENA_ORE, ModItems.GALENA))
         this.add(
