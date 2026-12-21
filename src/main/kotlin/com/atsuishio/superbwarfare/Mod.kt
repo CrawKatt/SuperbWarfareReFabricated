@@ -46,7 +46,6 @@ import com.atsuishio.superbwarfare.event.custom.LivingDeathCallback
 import com.atsuishio.superbwarfare.event.custom.LivingDropsCallback
 import com.atsuishio.superbwarfare.event.custom.LivingExperienceDropCallback
 import com.atsuishio.superbwarfare.event.custom.LivingHurtCallback
-import com.atsuishio.superbwarfare.item.misc.SonicAbsorberItem
 import com.atsuishio.superbwarfare.event.custom.LivingTickCallback
 import com.atsuishio.superbwarfare.event.custom.LootingLevelCallback
 import com.atsuishio.superbwarfare.event.custom.MobEffectAddedCallback
@@ -334,10 +333,7 @@ class Mod : ModInitializer {
             (attacker == null || !ShockMobEffect.shouldCancelDamage(attacker)) &&
                     !LivingEventHandler.onEntityAttacked(entity, source, amount)
         }
-        LivingHurtCallback.EVENT.register { event ->
-            SonicAbsorberItem.onEntityAttackedBySonicBoom(event)
-            LivingEventHandler.onEntityHurt(event)
-        }
+        LivingHurtCallback.EVENT.register(LivingEventHandler::onEntityHurt)
         LivingHurtCallback.EVENT.register(ShieldHandler::onEntityHurt)
         LivingHurtCallback.EVENT.register(LivingEventHandler::captureMeleeAbsorption)
         LivingDamageCallback.EVENT.register(LivingEventHandler::onMeleeDamage)
