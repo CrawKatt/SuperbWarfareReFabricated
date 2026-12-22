@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.mixins;
 
+import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightRenderer;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback;
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback.Context.Stage;
@@ -23,17 +24,22 @@ abstract class LumenFxRenderStageMixin {
     private Object superbWarfare$lumenFxWorldStage(Object listener) {
         var original = (WorldRenderEvents.AfterTranslucent) listener;
         RenderLevelStageCallback.EVENT.register(event -> {
-            if (event.getStage() != Stage.AFTER_LEVEL || !IrisBridge.isShaderPackInUse()) return;
+            if (event.getStage() != Stage.AFTER_LEVEL || !IrisBridge.isShaderPackInUse()
+                    || IrisBridge.isRenderingShadowPass()) return;
 
             // AFTER_LEVEL carries the projection pose. Use the world view captured by LevelRendererMixin.
             var view = ClientEventHandler.modelViewMatrix;
+            if (view == null) view = event.getPoseStack().last().pose();
             var camera = event.getCamera();
             var pos = camera.getPosition();
-            DirectGlHostRuntime.renderWorld(event.getProjectionMatrix(), view != null ? view : event.getPoseStack().last().pose(),
+            GunMuzzleLightRenderer.prepare(view, event.getProjectionMatrix(), true);
+            DirectGlHostRuntime.renderWorld(event.getProjectionMatrix(), view,
                     pos.x, pos.y, pos.z, camera.getXRot(), camera.getYRot(), event.getPartialTick(), null);
         });
         return (WorldRenderEvents.AfterTranslucent) context -> {
-            if (!IrisBridge.isShaderPackInUse()) original.afterTranslucent(context);
+            if (IrisBridge.isShaderPackInUse() || IrisBridge.isRenderingShadowPass()) return;
+            GunMuzzleLightRenderer.prepare(context.matrixStack().last().pose(), context.projectionMatrix(), false);
+            original.afterTranslucent(context);
         };
     }
 }

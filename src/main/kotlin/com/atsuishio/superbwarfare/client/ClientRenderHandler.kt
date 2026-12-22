@@ -138,7 +138,7 @@ object ClientRenderHandler {
 
     @JvmStatic
     fun registerShaders(event: CoreShaderRegistrationCallback.RegistrationContext) {
-        GunMuzzleLightRenderer.onRegisterShaders(event)
+        GunMuzzleLightRenderer.close()
         NuclearExplosionRenderer.registerShader(event)
         ModRenderTypes.registerSwordWaveShader(event)
     }
