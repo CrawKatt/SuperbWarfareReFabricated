@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.CachedOutput
 import net.minecraft.data.DataProvider
 import net.minecraft.data.PackOutput
+import net.minecraft.data.models.BlockModelGenerators
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.level.block.Block
@@ -213,7 +214,11 @@ class ModBlockStateProvider(private val output: PackOutput) : DataProvider {
         blockWithItem(ModBlocks.RAW_SILVER_BLOCK)
         blockWithItem(ModBlocks.RAW_URANIUM_BLOCK)
 
-        simpleBlock(ModBlocks.FUMO_25, blockModel("fumo_25"))
+        addBlockState(
+            ModBlocks.FUMO_25,
+            BlockModelGenerators.createSimpleBlock(ModBlocks.FUMO_25, blockModel("fumo_25"))
+                .with(BlockModelGenerators.createHorizontalFacingDispatch()).get().asJsonObject
+        )
         simpleBlock(ModBlocks.TRIPOD, blockModel("tripod"))
 
         val variants = JsonObject()
