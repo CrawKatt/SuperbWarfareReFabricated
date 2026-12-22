@@ -1475,11 +1475,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     open var leftWheelRotO = 0f
     open var rightWheelRotO = 0f
 
-    open var leftTrackO = 0f
-    open var rightTrackO = 0f
-    open var leftTrack = 0f
-    open var rightTrack = 0f
-
     open var flap1LRot = 0f
     open var flap1LRotO = 0f
     open var flap1RRot = 0f
@@ -4177,9 +4172,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         leftWheelRotO = this.leftWheelRot
         rightWheelRotO = this.rightWheelRot
 
-        leftTrackO = this.leftTrack
-        rightTrackO = this.rightTrack
-
         rudderRotO = this.rudderRot
         if (!VehiclePhysics.managesAirRender(this)) {
             propellerRotO = this.propellerRot
@@ -4504,26 +4496,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
             if (decoyReloadCoolDown == 0 && (decoyItemCount > 0 || hasInfiniteDecoyAmmo) && decoyCount == 0) {
                 reloadDecoy(this)
             }
-        }
-
-        if (this.leftTrack < 0) {
-            this.leftTrackO = this.getTrackAnimationLength().toFloat()
-            this.leftTrack = this.getTrackAnimationLength().toFloat()
-        }
-
-        if (this.leftTrack > this.getTrackAnimationLength()) {
-            this.leftTrackO = 0f
-            this.leftTrack = 0f
-        }
-
-        if (this.rightTrack < 0) {
-            this.rightTrackO = this.getTrackAnimationLength().toFloat()
-            this.rightTrack = this.getTrackAnimationLength().toFloat()
-        }
-
-        if (this.rightTrack > this.getTrackAnimationLength()) {
-            this.rightTrackO = 0f
-            this.rightTrack = 0f
         }
 
         if (level().isClientSide) {
@@ -6491,8 +6463,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     open fun getEngineSound(): SoundEvent? = this.computed().engineSound
 
     open fun getAcceleration() = absoluteSpeed - absoluteSpeedO
-
-    open fun getTrackAnimationLength() = 100
 
     open fun hasDecoy() = computed().hasDecoy
 
