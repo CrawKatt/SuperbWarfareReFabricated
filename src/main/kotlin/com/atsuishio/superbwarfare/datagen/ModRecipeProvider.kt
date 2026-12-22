@@ -42,6 +42,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
         buildMiscRecipes(writer)
         buildSpecialRecipes(writer)
         buildResearchRecipes(writer)
+        buildNuclearChargingRecipes(writer)
     }
 
     enum class GunRarity {
@@ -63,9 +64,13 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
         val INGOTS_SILVER: TagKey<Item> = commonItemTag("ingots/silver")
         val INGOTS_TUNGSTEN: TagKey<Item> = commonItemTag("ingots/tungsten")
         val INGOTS_URANIUM: TagKey<Item> = commonItemTag("ingots/uranium")
-        val DUSTS_SULFUR: TagKey<Item> = commonItemTag("dusts/sulfur")
-        val GEMS_NITER: TagKey<Item> = commonItemTag("gems/niter")
         val STORAGE_BLOCK_STEEL = commonItemTag("storage_blocks/steel")
+        val STORAGE_BLOCK_LEAD = commonItemTag("storage_blocks/lead")
+        val STORAGE_BLOCK_SILVER = commonItemTag("storage_blocks/silver")
+        val STORAGE_BLOCK_TUNGSTEN = commonItemTag("storage_blocks/tungsten")
+        val STORAGE_BLOCK_URANIUM = commonItemTag("storage_blocks/uranium")
+        val DUSTS_SULFUR = commonItemTag("dusts/sulfur")
+        val GEMS_NITER = commonItemTag("gems/niter")
 
         private fun buildToolRecipes(writer: Consumer<FinishedRecipe>) {
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ARTILLERY_INDICATOR)
@@ -1259,10 +1264,10 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 )
                 .save(writer, loc(getItemName(ModItems.CEMENTED_CARBIDE_INGOT) + "_blasting"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CEMENTED_CARBIDE_INGOT, 9)
-                .requires(ModItems.CEMENTED_CARBIDE_BLOCK)
+                .requires(ModTags.Items.STORAGE_BLOCK_CEMENTED_CARBIDE)
                 .unlockedBy(
                     getHasName(ModItems.CEMENTED_CARBIDE_BLOCK),
-                    has(ModItems.CEMENTED_CARBIDE_BLOCK)
+                    has(ModTags.Items.STORAGE_BLOCK_CEMENTED_CARBIDE)
                 )
                 .save(writer, loc(getItemName(ModItems.CEMENTED_CARBIDE_INGOT) + "_from_block"))
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.CM_HEAD, 2)
@@ -1464,8 +1469,8 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .unlockedBy(getHasName(ModItems.GALENA_ORE), has(commonItemTag("ores/lead")))
                 .save(writer, loc(getItemName(Items.IRON_INGOT) + "_blasting_from_ore"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.LEAD_INGOT, 9)
-                .requires(ModItems.LEAD_BLOCK)
-                .unlockedBy(getHasName(ModItems.LEAD_BLOCK), has(ModItems.LEAD_BLOCK))
+                .requires(STORAGE_BLOCK_LEAD)
+                .unlockedBy(getHasName(ModItems.LEAD_BLOCK), has(STORAGE_BLOCK_LEAD))
                 .save(writer, loc(getItemName(ModItems.LEAD_INGOT) + "_from_block"))
             SimpleCookingRecipeBuilder.generic(
                 Ingredient.of(ModItems.GALENA),
@@ -1638,8 +1643,8 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .unlockedBy(getHasName(ModItems.SILVER_ORE), has(commonItemTag("ores/silver")))
                 .save(writer, loc(getItemName(ModItems.SILVER_INGOT) + "_blasting_from_ore"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.SILVER_INGOT, 9)
-                .requires(ModItems.SILVER_BLOCK)
-                .unlockedBy(getHasName(ModItems.SILVER_BLOCK), has(ModItems.SILVER_BLOCK))
+                .requires(STORAGE_BLOCK_SILVER)
+                .unlockedBy(getHasName(ModItems.SILVER_BLOCK), has(STORAGE_BLOCK_SILVER))
                 .save(writer, loc(getItemName(ModItems.SILVER_INGOT) + "_from_block"))
             SimpleCookingRecipeBuilder.generic(
                 Ingredient.of(ModItems.RAW_SILVER),
@@ -1678,8 +1683,8 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .unlockedBy(getHasName(ModItems.COAL_IRON_POWDER), has(ModItems.COAL_IRON_POWDER))
                 .save(writer, loc(getItemName(ModItems.STEEL_INGOT) + "_blasting"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.STEEL_INGOT, 9)
-                .requires(ModItems.STEEL_BLOCK)
-                .unlockedBy(getHasName(ModItems.STEEL_BLOCK), has(ModItems.STEEL_BLOCK))
+                .requires(STORAGE_BLOCK_STEEL)
+                .unlockedBy(getHasName(ModItems.STEEL_BLOCK), has(STORAGE_BLOCK_STEEL))
                 .save(writer, loc(getItemName(ModItems.STEEL_INGOT) + "_from_block"))
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.TRACK)
                 .pattern("aaa")
@@ -1720,8 +1725,8 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .unlockedBy(getHasName(ModItems.TUNGSTEN_POWDER), has(ModItems.TUNGSTEN_POWDER))
                 .save(writer, loc(getItemName(ModItems.TUNGSTEN_INGOT) + "_blasting_from_powder"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.TUNGSTEN_INGOT, 9)
-                .requires(ModItems.TUNGSTEN_BLOCK)
-                .unlockedBy(getHasName(ModItems.TUNGSTEN_BLOCK), has(ModItems.TUNGSTEN_BLOCK))
+                .requires(STORAGE_BLOCK_TUNGSTEN)
+                .unlockedBy(getHasName(ModItems.TUNGSTEN_BLOCK), has(STORAGE_BLOCK_TUNGSTEN))
                 .save(writer, loc(getItemName(ModItems.TUNGSTEN_INGOT) + "_from_block"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.TUNGSTEN_POWDER)
                 .requires(INGOTS_TUNGSTEN)
@@ -1931,7 +1936,6 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .define('b', INGOTS_STEEL)
                 .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
                 .save(writer, loc(getItemName(ModItems.VEHICLE_RESET_KIT)))
-            buildNuclearChargingRecipes(writer)
         }
 
         private fun buildNuclearChargingRecipes(writer: Consumer<FinishedRecipe>) {
@@ -1942,7 +1946,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .save(writer, loc("uranium_ore"))
             NuclearChargingRecipeBuilder(Ingredient.of(INGOTS_URANIUM), 1, 16384, 2000)
                 .save(writer, loc("uranium_ingot"))
-            NuclearChargingRecipeBuilder(Ingredient.of(commonItemTag("storage_blocks/uranium")), 1, 16384, 20000)
+            NuclearChargingRecipeBuilder(Ingredient.of(STORAGE_BLOCK_URANIUM), 1, 16384, 20000)
                 .save(writer, loc("uranium_block"))
             NuclearChargingRecipeBuilder(Ingredient.of(cake), 1, 65536, 6000)
                 .save(writer, loc("yellow_cake"))
@@ -2017,15 +2021,15 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .unlockedBy(getHasName(ModItems.CELL), has(ModItems.CELL))
                 .save(writer, loc(getItemName(ModItems.CHARGING_STATION)))
             ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.NUCLEAR_CHARGING_STATION)
-                .pattern("aba")
-                .pattern("ucu")
-                .pattern("aba")
-                .define('a', ModItems.CEMENTED_CARBIDE_INGOT)
+                .pattern("ada")
+                .pattern("bcb")
+                .pattern("aaa")
+                .define('a', STORAGE_BLOCK_LEAD)
                 .define('b', ModItems.LARGE_BATTERY_PACK)
-                .define('u', commonItemTag("storage_blocks/uranium"))
                 .define('c', ModItems.CHARGING_STATION)
+                .define('d', Items.WATER_BUCKET)
                 .unlockedBy(getHasName(ModItems.CHARGING_STATION), has(ModItems.CHARGING_STATION))
-                .save(writer, loc("nuclear_charging_station"))
+                .save(writer, loc(getItemName(ModItems.NUCLEAR_CHARGING_STATION)))
             ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.WEAPON_REPAIR_STATION)
                 .pattern("sss")
                 .pattern("rkr")
@@ -3023,7 +3027,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .pattern("bab")
                 .pattern("cbc")
                 .define('a', ModItems.EMPTY_PERK)
-                .define('b', commonItemTag("storage_blocks/tungsten"))
+                .define('b', STORAGE_BLOCK_TUNGSTEN)
                 .define('c', INGOTS_TUNGSTEN)
                 .unlockedBy(getHasName(ModItems.EMPTY_PERK), has(ModItems.EMPTY_PERK))
                 .save(writer, perkLoc(ModPerks.AP_BULLET))
@@ -3076,7 +3080,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .pattern("bab")
                 .pattern("cbc")
                 .define('a', ModItems.EMPTY_PERK)
-                .define('b', commonItemTag("storage_blocks/lead"))
+                .define('b', STORAGE_BLOCK_LEAD)
                 .define('c', Items.SPIDER_EYE)
                 .unlockedBy(getHasName(ModItems.EMPTY_PERK), has(ModItems.EMPTY_PERK))
                 .save(writer, perkLoc(ModPerks.POISONOUS_BULLET))
@@ -3118,7 +3122,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .pattern("bab")
                 .pattern("cbc")
                 .define('a', ModItems.EMPTY_PERK)
-                .define('b', commonItemTag("storage_blocks/silver"))
+                .define('b', STORAGE_BLOCK_SILVER)
                 .define('c', INGOTS_SILVER)
                 .unlockedBy(getHasName(ModItems.EMPTY_PERK), has(ModItems.EMPTY_PERK))
                 .save(writer, perkLoc(ModPerks.SILVER_BULLET))
@@ -3140,7 +3144,7 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .define('a', ModItems.EMPTY_PERK)
                 .define('b', Items.POWDER_SNOW_BUCKET)
                 .define('c', Items.BLUE_ICE)
-                .define('d', commonItemTag("storage_blocks/silver"))
+                .define('d', STORAGE_BLOCK_SILVER)
                 .unlockedBy(getHasName(ModItems.EMPTY_PERK), has(ModItems.EMPTY_PERK))
                 .unlockedBy(getHasName(Items.POWDER_SNOW_BUCKET), has(Items.POWDER_SNOW_BUCKET))
                 .save(writer, perkLoc(ModPerks.POWERFUL_COOLER))
@@ -3385,11 +3389,17 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .save(writer, loc("${getItemName(ModItems.SULFUR)}_from_block"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.NITER, 9)
                 .requires(commonItemTag("storage_blocks/niter"))
-                .unlockedBy(getHasName(ModItems.NITER_BLOCK), has(commonItemTag("storage_blocks/niter")))
+                .unlockedBy(
+                    getHasName(ModItems.NITER_BLOCK),
+                    has(commonItemTag("storage_blocks/niter"))
+                )
                 .save(writer, loc("${getItemName(ModItems.NITER)}_from_block"))
             ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.URANIUM_INGOT, 9)
-                .requires(commonItemTag("storage_blocks/uranium"))
-                .unlockedBy(getHasName(ModItems.URANIUM_BLOCK), has(commonItemTag("storage_blocks/uranium")))
+                .requires(STORAGE_BLOCK_URANIUM)
+                .unlockedBy(
+                    getHasName(ModItems.URANIUM_BLOCK),
+                    has(STORAGE_BLOCK_URANIUM)
+                )
                 .save(writer, loc("${getItemName(ModItems.URANIUM_INGOT)}_from_block"))
 
             VehicleAssemblingRecipeBuilder.item(
