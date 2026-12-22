@@ -2,6 +2,7 @@ package com.atsuishio.superbwarfare.compat.jei
 
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.client.screens.BlueprintResearchTableScreen
+import com.atsuishio.superbwarfare.client.screens.NuclearChargingStationScreen
 import com.atsuishio.superbwarfare.init.ModItems
 import com.atsuishio.superbwarfare.init.ModRecipes
 import com.atsuishio.superbwarfare.init.ModTags
@@ -48,9 +49,11 @@ class SbwJEIPlugin : IModPlugin {
         registration.addRecipeCategories(GunAttachmentUsagesCategory(registration.jeiHelpers.guiHelper))
         registration.addRecipeCategories(VehicleAssemblingCategory(registration.jeiHelpers.guiHelper))
         registration.addRecipeCategories(ResearchingCategory(registration.jeiHelpers.guiHelper))
+        registration.addRecipeCategories(NuclearChargingCategory(registration.jeiHelpers.guiHelper))
     }
 
     override fun registerRecipeCatalysts(registration: IRecipeCatalystRegistration) {
+        registration.addRecipeCatalyst(ItemStack(ModItems.NUCLEAR_CHARGING_STATION), NuclearChargingCategory.TYPE)
         registration.addRecipeCatalyst(ItemStack(ModItems.REFORGING_TABLE), GunPerksCategory.TYPE)
         registration.addRecipeCatalyst(ItemStack(ModItems.REFORGING_TABLE), GunPerkUsagesCategory.TYPE)
         registration.addRecipeCatalyst(
@@ -83,6 +86,10 @@ class SbwJEIPlugin : IModPlugin {
         registration.addRecipes(
             ResearchingCategory.TYPE,
             recipeManager.getAllRecipesFor(ModRecipes.RESEARCHING_TYPE)
+        )
+        registration.addRecipes(
+            NuclearChargingCategory.TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.NUCLEAR_CHARGING_TYPE)
         )
 
         registration.addItemStackInfo(
@@ -167,6 +174,10 @@ class SbwJEIPlugin : IModPlugin {
     }
 
     override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {
+        registration.addRecipeClickArea(
+            NuclearChargingStationScreen::class.java,
+            45, 38, 13, 13, NuclearChargingCategory.TYPE
+        )
         registration.addRecipeClickArea(
             BlueprintResearchTableScreen::class.java,
             64,
