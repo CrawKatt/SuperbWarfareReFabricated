@@ -9,6 +9,7 @@ import com.atsuishio.superbwarfare.network.dataslot.ContainerEnergyData
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -20,31 +21,32 @@ class NuclearChargingStationBlockEntity(pos: BlockPos, state: BlockState) : Char
     ModBlockEntities.NUCLEAR_CHARGING_STATION, pos, state, SLOT_COUNT
 ) {
     private var power = 0
+    private var generatedThisTick = 0
     private var pending = ItemStack.EMPTY
     private val nuclearData = object : ContainerEnergyData by dataAccess {
-        override fun get(index: Int) = if (index == POWER_INDEX) power.toLong() else dataAccess[index]
+        override fun get(index: Int) = if (index == POWER_INDEX) generatedThisTick.toLong() else dataAccess[index]
         override fun getCount() = DATA_COUNT
     }
 
     override fun createEnergyStorage() = ModEnergyStorage(CAPACITY.toLong())
     override fun transferSpeed() = TRANSFER_SPEED
 
-    override fun getDisplayName() = blockState.block.name
+    override fun getDisplayName(): MutableComponent = blockState.block.name
 
-    override fun createMenu(id: Int, inventory: Inventory, player: Player) =
-        NuclearChargingStationMenu(id, inventory, this, nuclearData)
+    override fun createMenu(pContainerId: Int, pPlayerInventory: Inventory, pPlayer: Player) =
+        NuclearChargingStationMenu(pContainerId, pPlayerInventory, this, nuclearData)
 
-    override fun getSlotsForFace(side: Direction) =
-        if (side == Direction.DOWN) intArrayOf(OUTPUT) else intArrayOf(0)
+    override fun getSlotsForFace(pSide: Direction) =
+        if (pSide == Direction.DOWN) intArrayOf(OUTPUT) else intArrayOf(0)
 
     override fun canPlaceItem(slot: Int, stack: ItemStack) =
         slot == 1 || (slot == 0 && level?.let { accepts(it, stack) } == true)
 
-    override fun canPlaceItemThroughFace(slot: Int, stack: ItemStack, direction: Direction?) =
-        slot == 0 && direction != Direction.DOWN && canPlaceItem(slot, stack)
+    override fun canPlaceItemThroughFace(pIndex: Int, pItemStack: ItemStack, pDirection: Direction?) =
+        pIndex == 0 && pDirection != Direction.DOWN && canPlaceItem(pIndex, pItemStack)
 
-    override fun canTakeItemThroughFace(slot: Int, stack: ItemStack, direction: Direction) =
-        slot == OUTPUT && direction == Direction.DOWN
+    override fun canTakeItemThroughFace(pIndex: Int, pStack: ItemStack, pDirection: Direction) =
+        pIndex == OUTPUT && pDirection == Direction.DOWN
 
     private fun fits(result: ItemStack): Boolean {
         val output = getItem(OUTPUT)
@@ -53,6 +55,7 @@ class NuclearChargingStationBlockEntity(pos: BlockPos, state: BlockState) : Char
     }
 
     override fun tickFuel(level: Level, storage: EnergyStorage) {
+        generatedThisTick = 0
         val full = storage.amount >= storage.capacity
         if (fuelTick <= 0) {
             if (getItem(0).isEmpty) return
@@ -72,7 +75,7 @@ class NuclearChargingStationBlockEntity(pos: BlockPos, state: BlockState) : Char
         // Processing can finish without a power sink. Pure fuels pause when full.
         if (pending.isEmpty && full) return
         if (!pending.isEmpty && !fits(pending)) return
-        EnergyStorageHelper.insert(storage, power.toLong())
+        generatedThisTick = EnergyStorageHelper.insert(storage, power.toLong()).toInt()
         if (--fuelTick == 0) {
             if (!pending.isEmpty) {
                 val output = getItem(OUTPUT)
@@ -84,21 +87,21 @@ class NuclearChargingStationBlockEntity(pos: BlockPos, state: BlockState) : Char
         setChanged()
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
-        tag.putInt("Power", power)
-        if (!pending.isEmpty) tag.put("Pending", pending.save(CompoundTag()))
+    override fun saveAdditional(pTag: CompoundTag) {
+        super.saveAdditional(pTag)
+        pTag.putInt("Power", power)
+        if (!pending.isEmpty) pTag.put("Pending", pending.save(CompoundTag()))
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
-        power = tag.getInt("Power")
-        pending = if (tag.contains("Pending")) ItemStack.of(tag.getCompound("Pending")) else ItemStack.EMPTY
+    override fun load(pTag: CompoundTag) {
+        super.load(pTag)
+        power = pTag.getInt("Power")
+        pending = if (pTag.contains("Pending")) ItemStack.of(pTag.getCompound("Pending")) else ItemStack.EMPTY
     }
 
     companion object {
         const val SLOT_COUNT = 3
-        const val POWER_INDEX = ChargingStationBlockEntity.MAX_DATA_COUNT
+        const val POWER_INDEX = MAX_DATA_COUNT
         const val DATA_COUNT = POWER_INDEX + 1
         const val CAPACITY = 1_024_000_000
         const val TRANSFER_SPEED = 4_000_000
@@ -106,6 +109,7 @@ class NuclearChargingStationBlockEntity(pos: BlockPos, state: BlockState) : Char
 
         // Allow partial batches to accumulate in the input slot.
         fun accepts(level: Level, stack: ItemStack) =
-            level.recipeManager.getAllRecipesFor(ModRecipes.NUCLEAR_CHARGING_TYPE).any { it.ingredient.test(stack) }
+            level.recipeManager.getAllRecipesFor(ModRecipes.NUCLEAR_CHARGING_TYPE)
+                .any { it.ingredient.test(stack) }
     }
 }
