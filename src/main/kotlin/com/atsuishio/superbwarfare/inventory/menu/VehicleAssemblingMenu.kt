@@ -75,9 +75,11 @@ open class VehicleAssemblingMenu @JvmOverloads constructor(
                     }
                 }
 
-                recordCount.keys.forEach {
-                    handler.extractItem(it, recordCount.get(it), false)
-                }
+                // 装配菜单没有背包槽位，先入包再同步，避免广播早于掉落物拾取
+                val result = recipe.getResultItem(player.level().registryAccess()).copy()
+                player.inventory.placeItemBackInInventory(result, false)
+                player.inventoryMenu.broadcastFullState()
+                sendPacketTo(player, FinishAssemblingVehicleMessage(this.containerId))
             }
 
             val level = player.level()
