@@ -34,11 +34,9 @@ import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.event.custom.ComputeCameraAnglesCallback;
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback;
-import com.atsuishio.superbwarfare.event.custom.ClientLevelLifecycleCallback;
 import com.atsuishio.superbwarfare.client.VehiclePresentationTick;
 import com.atsuishio.superbwarfare.client.debug.TrackedTerrainDebugRenderer;
-import com.atsuishio.superbwarfare.physics.VehiclePhysics;
-import com.atsuishio.superbwarfare.physics.VsVehicleEvents;
+import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.atsuishio.superbwarfare.event.KillMessageHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.ArtilleryEntity;
@@ -135,15 +133,13 @@ public class ClientMod implements ClientModInitializer {
         VehicleLaserEffect.register();
         TowingChainRenderer.register();
         OverlayTraceHandler.register();
-        RenderLevelStageCallback.EVENT.register(TrackedTerrainDebugRenderer::onRender);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.onLogout());
-        ClientLevelLifecycleCallback.LOAD.register((client, level) -> VehiclePhysics.INSTANCE.onLevelLoad(level));
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
-            VehiclePhysics.INSTANCE.leave(entity);
+            VehiclePhysicsLifecycleEvents.onEntityUnload(entity);
             if (entity instanceof SmokeDecoyEntity smoke) smoke.onRemovedFromWorld();
         });
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            VehiclePhysics.INSTANCE.join(entity);
+            VehiclePhysicsLifecycleEvents.onEntityLoad(entity);
             if (entity instanceof SmokeDecoyEntity smoke) smoke.onAddedToWorld();
             if (entity instanceof ArtilleryEntity artillery) {
                 artillery.initializeShootVector();
@@ -159,10 +155,6 @@ public class ClientMod implements ClientModInitializer {
         RenderTickEvent.EVENT.register(vehiclePresentation, VehiclePresentationTick::onRenderTick);
         ClientTickEvents.START_CLIENT_TICK.addPhaseOrdering(vehiclePresentation, Event.DEFAULT_PHASE);
         ClientTickEvents.START_CLIENT_TICK.register(vehiclePresentation, VehiclePresentationTick::advance);
-        ClientTickEvents.END_WORLD_TICK.register(world -> {
-            VsVehicleEvents.INSTANCE.tick(world);
-            VehiclePhysics.INSTANCE.retryFailedCloses();
-        });
         ClientTickEvents.START_CLIENT_TICK.register(ClientMouseHandler::handleClientTickStart);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Mod.tickClient();

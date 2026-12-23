@@ -65,7 +65,11 @@ loom {
             client()
             articulationLevel?.let { property("spark.physics.articulation.level", it) }
             configName = "SuperbWarfare Fabric Client"
-            runDir = "run"
+            runDir = providers.gradleProperty("devRunDir").getOrElse("run")
+
+            providers.gradleProperty("devClientArgs").orNull?.takeIf { it.isNotBlank() }?.let {
+                programArgs(*it.trim().split(Regex("\\s+")).toTypedArray())
+            }
 
             vmArg("-XX:+IgnoreUnrecognizedVMOptions")
             vmArg("-XX:+AllowEnhancedClassRedefinition")
@@ -76,7 +80,7 @@ loom {
             server()
             articulationLevel?.let { property("spark.physics.articulation.level", it) }
             configName = "SuperbWarfare Fabric Server"
-            runDir = "run"
+            runDir = providers.gradleProperty("devRunDir").getOrElse("run")
 
             //property("geckolib.disable_examples", "true")
         }
@@ -84,7 +88,6 @@ loom {
         create("data") {
             inherit(named("client").get())
             name("Data Generation")
-            runDir("run")
 
             vmArg("-Dfabric-api.datagen")
             vmArg("-Dfabric-api.datagen.modid=${project.property("mod_id")}")
@@ -233,8 +236,8 @@ repositories {
 }
 
 dependencies {
-    ksp(project(":ksp"))
-    compileOnly(project(":ksp"))
+    ksp(project(path = ":ksp", configuration = "unpackedRuntime"))
+    compileOnly(project(path = ":ksp", configuration = "unpackedClasses"))
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -252,9 +255,8 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
 
-    // Built from the local SimpleBedrockModel-Fabric@7ac7481 (the upstream JitPack build is broken).
     include(modImplementation(":spark_core-fabric:${project.property("spark_core_version")}")!!)
-    implementation("com.github.stephengold:Libbulletjme-Windows64:23.2.0")
+    // Built from the local SimpleBedrockModel-Fabric@7ac7481 (the upstream JitPack build is broken).
     include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.20.1")!!)
 
     modCompileOnly("maven.modrinth:touhoulittlemaid-orihime:0.6.2-forge1.5.0")
