@@ -1094,6 +1094,40 @@ class ModRecipeProvider(pOutput: PackOutput) : RecipeProvider(pOutput) {
                 .define('c', Items.GLASS_BOTTLE)
                 .unlockedBy(getHasName(Items.BLAZE_POWDER), has(Items.BLAZE_POWDER))
                 .save(writer, loc(getItemName(ModItems.MOLOTOV)))
+
+            VehicleAssemblingRecipeBuilder.item(
+                ModItems.SMELLY_BOY,
+                1,
+                VehicleAssemblingRecipe.Category.MISC
+            )
+                .require(PLATES_STEEL, 64)
+                .require(ModItems.HIGH_ENERGY_EXPLOSIVES, 32)
+                .require(ModItems.ENRICHED_URANIUM, 16)
+                .require(PLATES_PLASTIC, 32)
+                .require(ModItems.FUSEE, 3)
+                .require(ModItems.CELL, 1)
+                .require(ModTags.Items.INGOTS_CEMENTED_CARBIDE, 8)
+                .require(Items.CLOCK, 1)
+                .unlockedBy(getHasName(ModItems.ENRICHED_URANIUM), has(ModItems.ENRICHED_URANIUM))
+                .save(writer, loc(getItemName(ModItems.SMELLY_BOY)))
+            VehicleAssemblingRecipeBuilder.item(
+                ModItems.FOOD_RAIN_ATOM_BOMB,
+                1,
+                VehicleAssemblingRecipe.Category.MISC
+            )
+                .require(PLATES_STEEL, 64)
+                .require(ModItems.HIGH_ENERGY_EXPLOSIVES, 8)
+                .require(ModItems.SUSPICIOUS_YELLOW_CAKE, 1)
+                .require(PLATES_PLASTIC, 32)
+                .require(ModItems.FUSEE, 1)
+                .require(ModItems.CELL, 1)
+                .require(ModTags.Items.FOOD_RAIN_FOODS, 64)
+                .require(Items.CLOCK, 1)
+                .unlockedBy(
+                    getHasName(ModItems.SUSPICIOUS_YELLOW_CAKE),
+                    has(ModItems.SUSPICIOUS_YELLOW_CAKE)
+                )
+                .save(writer, loc(getItemName(ModItems.FOOD_RAIN_ATOM_BOMB)))
         }
 
         private fun buildMaterialRecipes(writer: Consumer<FinishedRecipe>) {
