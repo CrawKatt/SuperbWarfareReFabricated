@@ -189,27 +189,36 @@ public abstract class CameraMixin {
     }
 
     @Inject(method = "setup", at = @At("TAIL"))
-    public void superbWarfare$setup(BlockGetter area, Entity entity, boolean thirdPerson, boolean inverseView, float tickDelta, CallbackInfo ci) {
+    public void superbWarfare$setup(BlockGetter area, Entity entity, boolean thirdPerson, boolean inverseView,
+                                    float tickDelta, CallbackInfo ci) {
         if (Minecraft.getInstance().options.getCameraType() == CameraType.THIRD_PERSON_BACK
                 && entity instanceof Player player
                 && GunItem.isHeldWeapon(player.getMainHandItem())
                 && zoomTime > 0
         ) {
             double zoom = ClientEventHandler.aimingProgress(zoomTime);
-            move(-getMaxZoom((float) (-2.9 * zoom)), 0f, (float) (-ClientEventHandler.cameraLocation * zoom));
+            move(-getMaxZoom(-2.9 * zoom), 0, -ClientEventHandler.cameraLocation * zoom);
             return;
         }
 
         if (!thirdPerson || !(entity.getVehicle() instanceof VehicleEntity vehicle)) return;
-
         if (VehicleBoneCamera.shouldNailThirdPersonCamera(vehicle, Minecraft.getInstance().player)) return;
+
         var cameraPosition = vehicle.getThirdPersonCameraPosition();
-        move(-getMaxZoom((float) cameraPosition.x()), (float) cameraPosition.y(), (float) cameraPosition.z());
+        move(-getMaxZoom(cameraPosition.x()), cameraPosition.y(), cameraPosition.z());
     }
 
     @Shadow
     protected abstract void move(float x, float y, float z);
 
+    private void move(double x, double y, double z) {
+        move((float) x, (float) y, (float) z);
+    }
+
     @Shadow
-    protected abstract float getMaxZoom(float maxZoom);
+    protected abstract float getMaxZoom(float desiredCameraDistance);
+
+    private double getMaxZoom(double desiredCameraDistance) {
+        return getMaxZoom((float) desiredCameraDistance);
+    }
 }
