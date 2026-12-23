@@ -147,14 +147,18 @@ open class BlueprintResearchTableBlock :
         pState: BlockState,
         pBlockEntityType: BlockEntityType<T?>
     ): BlockEntityTicker<T?>? {
-        if (!pLevel.isClientSide) {
+        if (pLevel.isClientSide) {
+            if (pState.getValue(PART) != BedPart.FOOT) return null
             return createTickerHelper(
                 pBlockEntityType,
-                ModBlockEntities.BLUEPRINT_RESEARCH_TABLE,
-                BlueprintResearchTableBlockEntity::serverTick
-            )
+                ModBlockEntities.BLUEPRINT_RESEARCH_TABLE
+            ) { _, _, _, entity -> entity.tickRolling() }
         }
-        return null
+        return createTickerHelper(
+            pBlockEntityType,
+            ModBlockEntities.BLUEPRINT_RESEARCH_TABLE,
+            BlueprintResearchTableBlockEntity::serverTick
+        )
     }
 
     override fun onRemove(
