@@ -35,9 +35,7 @@ import com.atsuishio.superbwarfare.event.ClientMouseHandler;
 import com.atsuishio.superbwarfare.event.custom.ComputeCameraAnglesCallback;
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback;
 import com.atsuishio.superbwarfare.client.VehiclePresentationTick;
-import com.atsuishio.superbwarfare.client.debug.TrackedTerrainDebugRenderer;
 import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.atsuishio.superbwarfare.event.KillMessageHandler;
 import com.atsuishio.superbwarfare.entity.vehicle.base.ArtilleryEntity;
 import com.atsuishio.superbwarfare.init.ModBlocks;
@@ -133,7 +131,6 @@ public class ClientMod implements ClientModInitializer {
         VehicleLaserEffect.register();
         TowingChainRenderer.register();
         OverlayTraceHandler.register();
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.onLogout());
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> {
             VehiclePhysicsLifecycleEvents.onEntityUnload(entity);
             if (entity instanceof SmokeDecoyEntity smoke) smoke.onRemovedFromWorld();
