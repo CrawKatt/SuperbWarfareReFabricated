@@ -186,7 +186,8 @@ class ModItemTagProvider(
             ModItems.M_1911,
             ModItems.TRACHELIUM,
             ModItems.REPAIR_TOOL,
-            ModItems.GRAVITY_GUN
+            ModItems.GRAVITY_GUN,
+            ModItems.SUPERB_GRAVITY_GUN
         )
         this.tag(ModTags.Items.ANIMATED_SNIPER).add(
             ModItems.MOSIN_NAGANT,

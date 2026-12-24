@@ -46,6 +46,7 @@ import com.atsuishio.superbwarfare.event.custom.LivingDamageCallback
 import com.atsuishio.superbwarfare.event.custom.LivingDeathCallback
 import com.atsuishio.superbwarfare.event.custom.LivingDropsCallback
 import com.atsuishio.superbwarfare.event.custom.LivingExperienceDropCallback
+import com.atsuishio.superbwarfare.event.custom.LivingFallCallback
 import com.atsuishio.superbwarfare.event.custom.LivingHurtCallback
 import com.atsuishio.superbwarfare.event.custom.LivingTickCallback
 import com.atsuishio.superbwarfare.event.custom.LootingLevelCallback
@@ -326,6 +327,8 @@ class Mod : ModInitializer {
             (attacker == null || !ShockMobEffect.shouldCancelDamage(attacker)) &&
                     !LivingEventHandler.onEntityAttacked(entity, source, amount)
         }
+        LivingFallCallback.EVENT.register(LivingEventHandler::onEntityFall)
+        LivingFallCallback.EVENT.register(LivingFallCallback.LOWEST_PHASE, ContinuousFire::fall)
         LivingHurtCallback.EVENT.register(LivingEventHandler::onEntityHurt)
         LivingHurtCallback.EVENT.register(ShieldHandler::onEntityHurt)
         LivingHurtCallback.EVENT.register(LivingEventHandler::captureMeleeAbsorption)

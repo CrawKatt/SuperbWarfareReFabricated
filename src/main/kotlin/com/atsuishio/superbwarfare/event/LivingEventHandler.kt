@@ -21,6 +21,7 @@ import com.atsuishio.superbwarfare.entity.projectile.PerkAwareProjectile
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.custom.LivingDamageCallback
+import com.atsuishio.superbwarfare.event.custom.LivingFallCallback.Event as LivingFallEvent
 import com.atsuishio.superbwarfare.event.custom.LivingHurtCallback
 import com.atsuishio.superbwarfare.event.custom.PreKillCallback
 import com.atsuishio.superbwarfare.init.*
@@ -775,8 +776,11 @@ object LivingEventHandler {
     }
 
     @JvmStatic
-    fun onEntityFall(entity: LivingEntity, fallDistance: Float, damageMultiplier: Float): Boolean {
-        return entity.vehicle is VehicleEntity
+    fun onEntityFall(event: LivingFallEvent) {
+        val living = event.entity
+        if (living.vehicle is VehicleEntity) {
+            event.isCanceled = true
+        }
     }
 
     @JvmStatic

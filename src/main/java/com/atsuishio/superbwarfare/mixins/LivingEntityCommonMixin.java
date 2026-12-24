@@ -116,11 +116,18 @@ public class LivingEntityCommonMixin implements LivingDropsCapture {
     }
 
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-    private void superbwarfare$onCauseFallDamage(float fallDistance, float damageMultiplier,
-                                                  DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (LivingEventHandler.onEntityFall((LivingEntity) (Object) this, fallDistance, damageMultiplier)) {
+    private void superbwarfare$onCauseFallDamage(CallbackInfoReturnable<Boolean> cir,
+                                                @Local(argsOnly = true, ordinal = 0) LocalFloatRef distance,
+                                                @Local(argsOnly = true, ordinal = 1) LocalFloatRef damageMultiplier) {
+        LivingFallCallback.Event event = new LivingFallCallback.Event(
+                (LivingEntity) (Object) this, distance.get(), damageMultiplier.get());
+        LivingFallCallback.EVENT.invoker().onLivingFall(event);
+        if (event.isCanceled()) {
             cir.setReturnValue(false);
+            return;
         }
+        distance.set(event.getDistance());
+        damageMultiplier.set(event.getDamageMultiplier());
     }
 
     @Shadow
