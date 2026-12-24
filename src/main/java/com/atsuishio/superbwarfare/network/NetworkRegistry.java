@@ -28,8 +28,8 @@ import java.util.function.Function;
 
 public class NetworkRegistry {
 
-    // 没事不要动这个
-    private static final String PROTOCOL_VERSION = "1";
+    // v2: VehiclePhysicsStateMessage now carries normalized engine load and rev.
+    private static final String PROTOCOL_VERSION = "2";
     private static final ResourceLocation PROTOCOL_CHANNEL = Mod.loc(Mod.MODID);
     private static final Map<Class<?>, MessageEntry<?>> MESSAGES = new HashMap<>();
 
