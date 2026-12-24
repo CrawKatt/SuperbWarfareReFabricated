@@ -139,6 +139,7 @@ repositories {
     maven("https://maven.sighs.cc/repository/maven-public/") {
         name = "Sighs Maven"
         content {
+            includeGroup("com.sighs")
             includeGroup("com.kltyton.lumenfx")
         }
     }
@@ -334,7 +335,7 @@ dependencies {
     implementation("com.eliotlash.mclib:mclib:20")
 
     // ApricityUI (upstream creative ammo HUD and weapon editing screen)
-    include(modImplementation("maven.modrinth:UfPdUeGy:X6qtRnld")!!)
+    include(modImplementation("com.sighs:ApricityUI-fabric-1.20.1:1.3.3-fix.1:lite")!!)
 
     // LumenFX
     include(modImplementation("com.kltyton.lumenfx:lumenfx-fabric-1.20.1:0.4.7")!!)
