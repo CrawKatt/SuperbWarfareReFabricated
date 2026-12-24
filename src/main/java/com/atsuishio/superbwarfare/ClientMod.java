@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.client.camera.VehicleBoneCamera;
 import com.atsuishio.superbwarfare.client.DataDumpChatHandler;
 import com.atsuishio.superbwarfare.client.MouseMovementHandler;
 import com.atsuishio.superbwarfare.client.ParachuteVisibilityHandler;
+import com.atsuishio.superbwarfare.client.gun.GravityBeam;
 import com.atsuishio.superbwarfare.client.language.ClientLanguageGetter;
 import com.atsuishio.superbwarfare.client.lighting.ClientLightingHandler;
 import com.atsuishio.superbwarfare.client.map.TacticalMapChunkListener;
@@ -126,6 +127,7 @@ public class ClientMod implements ClientModInitializer {
         TacticalMapChunkListener.register();
         SyncedEntityWorldRenderer.register();
         StaticGunRenderer.register();
+        GravityBeam.register();
         LightningArcRenderer.register();
         VehicleLaserEffect.register();
         TowingChainRenderer.register();

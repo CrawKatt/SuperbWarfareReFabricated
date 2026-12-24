@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.block.BoobyTrapBlock
 import com.atsuishio.superbwarfare.block.HighEnergyExplosivesBlock
 import com.atsuishio.superbwarfare.block.ShelfBlock
 import com.atsuishio.superbwarfare.block.entity.FuMO25BlockEntity
+import com.atsuishio.superbwarfare.data.gun.ContinuousFire
 import com.atsuishio.superbwarfare.data.gun.melee.MeleeHarvest
 import com.atsuishio.superbwarfare.capability.player.PlayerVariable
 import com.atsuishio.superbwarfare.command.CommandRegister
@@ -268,6 +269,7 @@ class Mod : ModInitializer {
         }
 
         ServerPlayConnectionEvents.DISCONNECT.register { handler, _ ->
+            ContinuousFire.logout(handler.player)
             HitboxHelperEventHandler.onPlayerLoggedOut(handler.player)
         }
 
@@ -297,6 +299,7 @@ class Mod : ModInitializer {
 
     private fun registerServerLifecycle() {
         ServerLifecycleEvents.SERVER_STARTING.register { serverInstance = it }
+        ServerLifecycleEvents.SERVER_STOPPING.register { ContinuousFire.shutdown() }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
         VehiclePhysicsLifecycleEvents.register()
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
@@ -360,6 +363,7 @@ class Mod : ModInitializer {
     private fun registerTicks() {
         ServerTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
         ServerTickEvents.START_SERVER_TICK.register { _ -> GunEventHandler.onServerTick() }
+        ServerTickEvents.END_SERVER_TICK.register { ContinuousFire.tick() }
         ServerTickEvents.END_SERVER_TICK.register(TurretTargetingService::onServerTick)
         ServerTickEvents.END_SERVER_TICK.register { server ->
             tickServer()

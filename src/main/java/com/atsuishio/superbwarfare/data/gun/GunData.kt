@@ -6,12 +6,7 @@ import team.reborn.energy.api.EnergyStorage
 import com.atsuishio.superbwarfare.capability.api.IItemHandler
 import com.atsuishio.superbwarfare.config.server.GunConfig
 import com.atsuishio.superbwarfare.data.*
-import com.atsuishio.superbwarfare.data.attachment.AttachmentDefinition
-import com.atsuishio.superbwarfare.data.attachment.AttachmentSlots
-import com.atsuishio.superbwarfare.data.attachment.AttachmentZoom
-import com.atsuishio.superbwarfare.data.attachment.AvailableAttachments
-import com.atsuishio.superbwarfare.data.attachment.AttachmentLightState
-import com.atsuishio.superbwarfare.data.attachment.FlashlightMode
+import com.atsuishio.superbwarfare.data.attachment.*
 import com.atsuishio.superbwarfare.data.gun.GunData.Companion.BACKUP_AMMO_CACHE_TICKS
 import com.atsuishio.superbwarfare.data.gun.GunData.Companion.DATA_VERSION
 import com.atsuishio.superbwarfare.data.gun.GunData.Companion.from
@@ -778,6 +773,9 @@ class GunData private constructor(
         }
         return fireModes[this.selectedFireMode.get().coerceIn(fireModes.indices)]
     }
+
+    fun usesContinuousFire(mode: FireMode? = selectedFireModeInfo().mode): Boolean =
+        mode == FireMode.CONTINUOUS || (mode == FireMode.AUTO && get(GunProp.FIRE_ACTION) != null)
 
     // Fire process start
 
