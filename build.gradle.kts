@@ -257,6 +257,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
 
     include(modImplementation(":spark_core-fabric:${project.property("spark_core_version")}")!!)
+    include(modImplementation(":voxel_carve-fabric:1.1.2-fabric.1")!!)
     // Built from the local SimpleBedrockModel-Fabric@7ac7481 (the upstream JitPack build is broken).
     include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.20.1")!!)
 
@@ -383,6 +384,7 @@ tasks.named<ProcessResources>("processResources") {
         "version" to project.version.toString(),
         "minecraft_version" to project.property("minecraft_version"),
         "loader_version" to project.property("loader_version"),
+        "spark_core_version" to project.property("spark_core_version"),
         "fabric_api_version" to project.property("fabric_api_version"),
         "fabric_kotlin_version" to project.property("fabric_kotlin_version"),
         "mod_id" to project.property("mod_id"),

@@ -128,6 +128,7 @@ run/
 # Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
 !gradle-wrapper.jar
 !libs/spark_core-fabric-*.jar
+!libs/voxel_carve-fabric-*.jar
 
 .mcreator
 *.bbmodel
