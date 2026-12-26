@@ -18,6 +18,7 @@ import com.atsuishio.superbwarfare.client.renderer.ModParticleRenderTypes;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeLensShader;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
+import com.atsuishio.superbwarfare.client.sound.SpatialAudioClient;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
 import com.atsuishio.superbwarfare.compat.controllable.ControllableCompatHolder;
@@ -79,7 +80,8 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         // 加速渲染是可选客户端模组；这里只探一次"它在不在"，不在的话整条兼容路径都不会被走到
         AcceleratedRenderingCompat.INSTANCE.init();
         ControllableCompatHolder.registerClientBindings();
-        ModSoundInstances.init();
+        SpatialAudioClient.INSTANCE.install();
+        SpatialAudioClient.INSTANCE.register();
         SoundLimit.INSTANCE.init();
         RenderFrameCallback.EVENT.register(ClientGunLay.INSTANCE::frame);
         ClientTickEvents.START_CLIENT_TICK.register(client -> VehiclePresentationTick.INSTANCE.advance());
