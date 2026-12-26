@@ -24,6 +24,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains(".tacz.")) {
             return FabricLoader.getInstance().isModLoaded("tacz");
         }
+        if (mixinClassName.endsWith(".EffectInstanceMixin")) {
+            return !FabricLoader.getInstance().isModLoaded("architectury");
+        }
         return true;
     }
 

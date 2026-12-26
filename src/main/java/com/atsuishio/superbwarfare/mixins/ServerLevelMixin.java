@@ -2,6 +2,8 @@ package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.event.custom.ServerBlockStateChangeCallback;
 import com.atsuishio.superbwarfare.event.custom.ServerEntityTickCallback;
+import com.atsuishio.superbwarfare.event.custom.ServerNeighborNotifyCallback;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -18,6 +20,11 @@ public class ServerLevelMixin {
         if (oldState != newState) {
             ServerBlockStateChangeCallback.EVENT.invoker().onBlockStateChange((ServerLevel) (Object) this, pos);
         }
+    }
+
+    @Inject(method = {"updateNeighborsAt", "updateNeighborsAtExceptFromFacing"}, at = @At("HEAD"))
+    private void superbwarfare$notifyNeighbors(CallbackInfo ci, @Local(argsOnly = true) BlockPos pos) {
+        ServerNeighborNotifyCallback.EVENT.invoker().onNeighborNotify((ServerLevel) (Object) this, pos);
     }
 
     @Inject(method = "tickNonPassenger", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V", shift = At.Shift.AFTER))

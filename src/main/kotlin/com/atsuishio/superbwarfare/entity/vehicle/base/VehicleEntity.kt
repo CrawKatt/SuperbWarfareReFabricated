@@ -1,9 +1,5 @@
 package com.atsuishio.superbwarfare.entity.vehicle.base
 
-import com.atsuishio.superbwarfare.init.ModCapabilities
-
-import net.minecraft.world.level.material.PushReaction
-
 import cn.solarmoon.spark_core.api.physicsLevel
 import cn.solarmoon.spark_core.physics.PhysicsHost
 import cn.solarmoon.spark_core.physics.level.PhysicsLevel
@@ -21,7 +17,6 @@ import com.atsuishio.superbwarfare.client.animation.AnimationPlayType
 import com.atsuishio.superbwarfare.client.animation.entity.VehicleAnimationInstance
 import com.atsuishio.superbwarfare.client.lighting.VehicleLightingHandler
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance
-import com.atsuishio.superbwarfare.compat.sable.SableCompatHandler
 import com.atsuishio.superbwarfare.config.server.SyncConfig
 import com.atsuishio.superbwarfare.config.server.VehicleConfig
 import com.atsuishio.superbwarfare.data.gun.AmmoConsumer
@@ -38,7 +33,6 @@ import com.atsuishio.superbwarfare.entity.getValue
 import com.atsuishio.superbwarfare.entity.mixin.OBBHitter
 import com.atsuishio.superbwarfare.entity.setValue
 import com.atsuishio.superbwarfare.entity.vehicle.BasicGeoVehicleEntity
-import com.atsuishio.superbwarfare.entity.vehicle.MortarEntity
 import com.atsuishio.superbwarfare.entity.vehicle.VehicleModelEntry
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity.Companion.ENV_RATE_RECOMPUTE_INTERVAL
 import com.atsuishio.superbwarfare.entity.vehicle.damage.DamageModifier
@@ -74,17 +68,12 @@ import com.atsuishio.superbwarfare.network.message.receive.VehicleShootClientMes
 import com.atsuishio.superbwarfare.network.message.receive.VehicleSpawnMessage
 import com.atsuishio.superbwarfare.network.message.send.AircraftAxes
 import com.atsuishio.superbwarfare.network.message.send.VehicleMovementMessage
-import com.atsuishio.superbwarfare.physics.TerrainImpacts
-import com.atsuishio.superbwarfare.physics.VehiclePhysics
-import com.atsuishio.superbwarfare.physics.SavedFlight
-import com.atsuishio.superbwarfare.physics.ChassisRotation
-import com.atsuishio.superbwarfare.physics.chassisOwner
-import com.atsuishio.superbwarfare.physics.chassisTransform
+import com.atsuishio.superbwarfare.physics.*
 import com.atsuishio.superbwarfare.physics.air.HelicopterEngine
 import com.atsuishio.superbwarfare.physics.air.hasAircraftGear
 import com.atsuishio.superbwarfare.physics.ground.GroundEngine
-import com.atsuishio.superbwarfare.physics.ground.canJump
 import com.atsuishio.superbwarfare.physics.ground.GroundRunningSound
+import com.atsuishio.superbwarfare.physics.ground.canJump
 import com.atsuishio.superbwarfare.physics.towing.TowRegistry
 import com.atsuishio.superbwarfare.resource.model.VehicleLODModelReloadListener
 import com.atsuishio.superbwarfare.resource.model.VehicleModelReloadListener
@@ -105,7 +94,6 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext
 import net.minecraft.ChatFormatting
 import net.minecraft.client.CameraType
 import net.minecraft.core.BlockPos
-import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.core.NonNullList
@@ -144,6 +132,7 @@ import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
+import net.minecraft.world.level.material.PushReaction
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec2
 import net.minecraft.world.phys.Vec3
