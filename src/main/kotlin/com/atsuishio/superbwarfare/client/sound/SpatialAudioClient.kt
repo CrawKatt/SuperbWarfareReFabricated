@@ -1,12 +1,17 @@
 package com.atsuishio.superbwarfare.client.sound
 
+import com.atsuishio.superbwarfare.event.custom.ClientLevelLifecycleCallback
+import com.atsuishio.superbwarfare.event.custom.SoundSourceCallback
 import com.atsuishio.superbwarfare.mixins.AudioChannelAccessor
 import com.atsuishio.superbwarfare.network.message.receive.SpatialAudioMessage
 import com.atsuishio.superbwarfare.sound.AudioFrame
 import com.atsuishio.superbwarfare.sound.AudioSettings
 import com.atsuishio.superbwarfare.sound.PropagationQueue
 import com.atsuishio.superbwarfare.sound.SpatialAcoustics
+import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.tools.mc
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.CameraType
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
@@ -22,6 +27,21 @@ import com.mojang.blaze3d.audio.Channel as AudioChannel
 /** Logical subscriptions outlive individual sound channels, but never their client level. */
 internal object SpatialAudioClient {
     private const val SOUND_SPEED = SpatialAcoustics.SPEED
+
+    fun install() {
+        SpatialAudio.installClient({ mc.player }, ::receive) { event ->
+            val sound = mc.soundManager.getSoundEvent(event.location)?.getSound(RandomSource.create())
+            sound?.attenuationDistance?.takeIf { it > 0 }?.toFloat() ?: event.getRange(1f)
+        }
+        ClientTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
+        ClientTickEvents.END_CLIENT_TICK.register { onTick() }
+        ClientLevelLifecycleCallback.UNLOAD.register { _, level ->
+            SpatialAudio.unload(level)
+            onUnload(level)
+        }
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> onLogout() }
+        SoundSourceCallback.EVENT.register { _, sound, channel -> onSource(sound, channel) }
+    }
 
     // Both static and streaming sources start on the audio thread.
     fun onSource(sound: SoundInstance, channel: AudioChannel) {

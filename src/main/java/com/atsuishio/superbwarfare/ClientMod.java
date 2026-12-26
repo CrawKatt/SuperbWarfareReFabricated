@@ -24,6 +24,7 @@ import com.atsuishio.superbwarfare.client.renderer.curio.ParachuteRenderer;
 import com.atsuishio.superbwarfare.client.renderer.special.TowingChainRenderer;
 import com.atsuishio.superbwarfare.client.screens.FuMO25ScreenHelper;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
+import com.atsuishio.superbwarfare.client.sound.SpatialAudioClient;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.config.ClientConfig;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
@@ -44,7 +45,6 @@ import com.atsuishio.superbwarfare.init.ModKeyMappings;
 import com.atsuishio.superbwarfare.init.ModParticles;
 import com.atsuishio.superbwarfare.init.ModProperties;
 import com.atsuishio.superbwarfare.init.ModScreens;
-import com.atsuishio.superbwarfare.init.ModSoundInstances;
 import com.atsuishio.superbwarfare.item.projectile.PotionMortarShellItem;
 import com.atsuishio.superbwarfare.tools.ResourceOnceLogger;
 import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
@@ -103,7 +103,7 @@ public class ClientMod implements ClientModInitializer {
         // 加速渲染是可选客户端模组；这里只探一次"它在不在"，不在的话整条兼容路径都不会被走到
         AcceleratedRenderingCompat.INSTANCE.init();
         ControllableCompatHolder.registerClientBindings();
-        ModSoundInstances.init();
+        SpatialAudioClient.INSTANCE.install();
         ClientEventHandler.register();
         WorldRenderEvents.AFTER_ENTITIES.addPhaseOrdering(Event.DEFAULT_PHASE, RenderLevelStageCallback.LOWEST_PHASE);
         WorldRenderEvents.AFTER_ENTITIES.register(RenderLevelStageCallback.LOWEST_PHASE, context -> {
