@@ -2,6 +2,7 @@ package com.atsuishio.superbwarfare.entity.misc
 
 import com.atsuishio.superbwarfare.capability.persistentData
 import com.atsuishio.superbwarfare.Mod.Companion.loc
+import com.atsuishio.superbwarfare.compat.movingplatform.MovingPlatformCompat
 import com.atsuishio.superbwarfare.config.server.VehicleConfig
 import com.atsuishio.superbwarfare.entity.getValue
 import com.atsuishio.superbwarfare.entity.setValue
@@ -93,7 +94,7 @@ open class CatapultShuttleEntity(type: EntityType<out CatapultShuttleEntity>, wo
             clearTowingInfo()
             return
         }
-        val shuttleWorldPos = this.position()
+        val shuttleWorldPos = MovingPlatformCompat.toWorldSpace(this)
         val towedPos = towed.position()
 
         val dist = shuttleWorldPos.distanceTo(towedPos)
@@ -101,7 +102,7 @@ open class CatapultShuttleEntity(type: EntityType<out CatapultShuttleEntity>, wo
 
         val maxDist = VehicleConfig.TOW_BAR_EXTRA_LENGTH.get().toDouble() + 1.5 + longestSide
 
-        val worldLookAngle = this.lookAngle
+        val worldLookAngle = MovingPlatformCompat.toWorldDirection(this, lookAngle)
         if (shuttleWorldPos.vectorTo(towedPos).dot(worldLookAngle) > 0) {
             clearTowingInfo()
             return
