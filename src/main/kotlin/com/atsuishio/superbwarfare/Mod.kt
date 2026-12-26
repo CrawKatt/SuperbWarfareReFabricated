@@ -22,6 +22,9 @@ import com.atsuishio.superbwarfare.data.container.ContainerDataManager
 import com.atsuishio.superbwarfare.data.gun.melee.MeleeHarvest
 import com.atsuishio.superbwarfare.data.loot.WreckageLootDataManager
 import com.atsuishio.superbwarfare.event.CustomEventHandler
+import com.atsuishio.superbwarfare.event.EntityUseGunEventHandler
+import com.atsuishio.superbwarfare.event.custom.EntityJoinLevelCallback
+import com.atsuishio.superbwarfare.physics.towing.TowEvents
 import com.atsuishio.superbwarfare.event.HitboxHelperEventHandler
 import com.atsuishio.superbwarfare.event.ModVersionEventHandler
 import com.atsuishio.superbwarfare.event.PlayerEventHandler
@@ -100,6 +103,9 @@ class Mod : ModInitializer {
         MovingPlatformCompat.initialize()
         ContainerBlockItem.registerContainers()
         SuperbWarfareEvents.post(RegisterVehiclePhysicsEvent())
+        EntityJoinLevelCallback.EVENT.register(EntityUseGunEventHandler::entityJoin)
+        EntityJoinLevelCallback.EVENT.register(TowEvents::join)
+        TowEvents.register()
         TowlineItem.init()
         TowBarItem.init()
         ProjectileChunkSavedData.init()

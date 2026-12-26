@@ -1,6 +1,6 @@
 package com.atsuishio.superbwarfare.mixins;
 
-import com.atsuishio.superbwarfare.event.EntityUseGunEventHandler;
+import com.atsuishio.superbwarfare.event.custom.EntityJoinLevelCallback;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
@@ -16,7 +16,7 @@ public class PersistentEntitySectionManagerMixin {
     private void superbWarfare$onEntityJoin(EntityAccess entity, boolean loadedFromDisk,
                                              CallbackInfoReturnable<Boolean> cir) {
         if (entity instanceof Entity minecraftEntity) {
-            EntityUseGunEventHandler.entityJoin(minecraftEntity, loadedFromDisk);
+            EntityJoinLevelCallback.EVENT.invoker().onJoin(minecraftEntity, loadedFromDisk);
         }
     }
 }

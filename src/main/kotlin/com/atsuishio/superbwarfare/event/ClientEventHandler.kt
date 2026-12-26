@@ -79,6 +79,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents
 import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents
 import com.atsuishio.superbwarfare.client.map.TacticalMapChunkListener
+import com.atsuishio.superbwarfare.client.renderer.special.TowingChainRenderer
 import net.fabricmc.fabric.api.event.Event
 import net.minecraft.client.Camera
 import org.joml.Matrix4f
@@ -119,14 +120,18 @@ object ClientEventHandler {
         RenderLevelStageCallback.EVENT.register(GravityBeam::capture)
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
         var currentLevel: net.minecraft.client.multiplayer.ClientLevel? = null
+        fun unloadLevel() {
+            val level = currentLevel ?: return
+            VehiclePhysicsLifecycleEvents.onLevelUnload(level)
+            TacticalMapChunkListener.onLevelUnload(level)
+            TowingChainRenderer.unload()
+        }
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register { _, level ->
-            currentLevel?.let(VehiclePhysicsLifecycleEvents::onLevelUnload)
-            currentLevel?.let(TacticalMapChunkListener::onLevelUnload)
+            unloadLevel()
             currentLevel = level
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
-            currentLevel?.let(VehiclePhysicsLifecycleEvents::onLevelUnload)
-            currentLevel?.let(TacticalMapChunkListener::onLevelUnload)
+            unloadLevel()
             currentLevel = null
             GravityBeam.logout()
             clearClientEffects()
