@@ -12,6 +12,9 @@ import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.LevelRenderer
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
 
@@ -42,13 +45,13 @@ object ContainerBlockPreview {
 
         // 获取集装箱
         val blockEntity = level.getBlockEntity(result.blockPos)
-        if (blockEntity !is ContainerBlockEntity) return
+        if (blockEntity !is ContainerBlockEntity || blockEntity.blockState.getValue(ContainerBlock.OPENED)) return
 
         // 获取实体信息
         val entityType = blockEntity.entityType ?: return
         val entityTag = blockEntity.entityTag
 
-        // 安全空间 = 载具真正部署后的动态包围盒向外取整，方向取集装箱实际朝向。
+        // 安全空间 = 载具真正部署后的动态包围盒向外取整，方向取集装箱实际朝向
         val space = ContainerSpace.compute(level, blockEntity.blockPos, entityType, entityTag, blockEntity.blockState.getValue(ContainerBlock.FACING))
             ?: return
 
