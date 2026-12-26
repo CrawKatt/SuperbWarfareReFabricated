@@ -134,6 +134,14 @@ tasks.named<Test>("test") {
     }
 }
 
+// Preserve the original local play setup without adding VS to normal builds or tests.
+val playRun = gradle.startParameter.taskNames.any {
+    it.substringAfterLast(':') in setOf("runClient", "runServer", "prepareClientRun", "prepareServerRun")
+}
+val devVS = providers.gradleProperty("devVS").orNull?.toBoolean() ?: playRun
+val devEureka = providers.gradleProperty("devEureka").orNull?.toBoolean()
+    ?: (playRun && !providers.gradleProperty("devVS").isPresent)
+
 repositories {
     mavenCentral()
     maven("https://maven.sighs.cc/repository/maven-public/") {
@@ -208,14 +216,6 @@ repositories {
         url = uri("https://api.modrinth.com/maven")
         content {
             includeGroup("maven.modrinth")
-        }
-    }
-
-    maven("https://maven.valkyrienskies.org/") {
-        name = "ValkyrienSkies"
-        content {
-            includeGroup("org.valkyrienskies")
-            includeGroup("org.valkyrienskies.core")
         }
     }
 
@@ -318,16 +318,10 @@ dependencies {
     // 加速渲染
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.3")
 
-    // Valkyrien Skies (optional at runtime, compile-only API)
-    compileOnly("org.valkyrienskies.core:api:1.1.0+cf208d8b56") {
-        exclude("org.joml", "joml")
-    }
-    // The VS2 mod artifact (contains org.valkyrienskies.mod.* API + shaded vs-core).
-    // Latest release for MC 1.20.x on maven.valkyrienskies.org (artifact suffix "-120" = 1.20.x line).
-    // Non-transitive: its runtime deps (create-fabric etc.) are irrelevant for compilation,
-    // and vs-core/joml are already shaded inside the jar.
-    modCompileOnly("org.valkyrienskies:valkyrienskies-120-fabric:2.4.13+a22354cf66") {
-        isTransitive = false
+    // Optional development runs only. Eureka also requires VS.
+    if (devVS || devEureka) {
+        modLocalRuntime("maven.modrinth:valkyrien-skies:1.20.1-fabric-2.4.11")
+        if (devEureka) modLocalRuntime("maven.modrinth:eureka:1.20.1-fabric-1.6.3")
     }
 
     // Same relocated Rhino fork used by the NeoForge build.

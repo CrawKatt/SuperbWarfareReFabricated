@@ -11,6 +11,7 @@ import com.atsuishio.superbwarfare.data.gun.melee.MeleeHarvest
 import com.atsuishio.superbwarfare.capability.player.PlayerVariable
 import com.atsuishio.superbwarfare.command.CommandRegister
 import com.atsuishio.superbwarfare.capability.sync.ModSyncedCapabilities
+import com.atsuishio.superbwarfare.compat.movingplatform.MovingPlatformCompat
 import com.atsuishio.superbwarfare.compat.tacz.TACZGunEventHandler
 import com.atsuishio.superbwarfare.compat.tacz.TaczCompat
 import com.atsuishio.superbwarfare.config.CommonConfig
@@ -183,6 +184,7 @@ class Mod : ModInitializer {
         registerDataTickets()
         registerServerLifecycle()
         registerTicks()
+        MovingPlatformCompat.initialize()
         val physicsEvent = RegisterVehiclePhysicsEvent()
         FabricLoader.getInstance().invokeEntrypoints(
             "superbwarfare:vehicle_physics", RegisterVehiclePhysicsEvent.Listener::class.java
