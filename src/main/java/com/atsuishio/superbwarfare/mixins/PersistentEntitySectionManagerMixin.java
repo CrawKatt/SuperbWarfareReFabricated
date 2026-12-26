@@ -1,10 +1,9 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.ArtilleryEntity;
-import com.atsuishio.superbwarfare.event.EntityUseGunEventHandler;
+import com.atsuishio.superbwarfare.event.custom.ServerEntityJoinCallback;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,9 +18,8 @@ public class PersistentEntitySectionManagerMixin {
     private void superbwarfare$onEntityJoin(
             EntityAccess entityAccess, boolean loadedFromDisk,
             CallbackInfoReturnable<Boolean> cir) {
-        if (entityAccess instanceof Mob mob
-                && mob.level() instanceof ServerLevel) {
-            EntityUseGunEventHandler.entityJoin(mob, loadedFromDisk);
+        if (entityAccess instanceof Entity entity && entity.level() instanceof ServerLevel) {
+            ServerEntityJoinCallback.EVENT.invoker().onJoin(entity, loadedFromDisk);
         }
     }
 

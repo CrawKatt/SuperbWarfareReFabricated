@@ -32,6 +32,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.TurretTargetConditionRegistry
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.CustomEventHandler
+import com.atsuishio.superbwarfare.event.EntityUseGunEventHandler
 import com.atsuishio.superbwarfare.event.GunEventHandler
 import com.atsuishio.superbwarfare.event.HitboxHelperEventHandler
 import com.atsuishio.superbwarfare.event.LivingEventHandler
@@ -55,6 +56,7 @@ import com.atsuishio.superbwarfare.event.custom.MobEffectAddedCallback
 import com.atsuishio.superbwarfare.event.custom.MobEffectRemovedCallback
 import com.atsuishio.superbwarfare.event.custom.PlayerMenuOpenedCallback
 import com.atsuishio.superbwarfare.event.custom.PlayerXpChangeCallback
+import com.atsuishio.superbwarfare.event.custom.ServerEntityJoinCallback
 import com.atsuishio.superbwarfare.init.ModAttributes
 import com.atsuishio.superbwarfare.init.ModBlockEntities
 import com.atsuishio.superbwarfare.init.ModBlocks
@@ -89,6 +91,7 @@ import com.atsuishio.superbwarfare.mobeffect.TraumaMobEffect
 import com.atsuishio.superbwarfare.network.NetworkRegistry
 import com.atsuishio.superbwarfare.network.turret.TurretTargetingService
 import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents
+import com.atsuishio.superbwarfare.physics.towing.TowEvents
 import com.atsuishio.superbwarfare.sound.SoundLimit
 import com.atsuishio.superbwarfare.sound.SpatialAudio
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
@@ -305,6 +308,8 @@ class Mod : ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register { ContinuousFire.shutdown() }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
         VehiclePhysicsLifecycleEvents.register()
+        ServerEntityJoinCallback.EVENT.register(EntityUseGunEventHandler::entityJoin)
+        TowEvents.register()
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
             VehiclePhysicsLifecycleEvents.onEntityUnload(entity)
             if (entity is SmokeDecoyEntity) entity.onRemovedFromWorld()
