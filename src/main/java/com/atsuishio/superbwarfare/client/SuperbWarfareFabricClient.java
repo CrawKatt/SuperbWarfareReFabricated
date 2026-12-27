@@ -81,7 +81,6 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         ControllableCompatHolder.registerClientBindings();
         ModSoundInstances.init();
         SoundLimit.INSTANCE.init();
-        RenderFrameCallback.EVENT.register(VehiclePresentationTick.INSTANCE::onRenderTick);
         RenderFrameCallback.EVENT.register(ClientGunLay.INSTANCE::frame);
         ClientTickEvents.START_CLIENT_TICK.register(client -> VehiclePresentationTick.INSTANCE.advance());
         ClientEventHandler.register();
