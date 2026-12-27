@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import org.spongepowered.asm.mixin.injection.Slice;
+import com.atsuishio.superbwarfare.data.gun.GravityImpact;
 import com.atsuishio.superbwarfare.event.custom.LivingDamagePostCallback;
 import com.atsuishio.superbwarfare.entity.mixin.DamageAccess;
 import com.atsuishio.superbwarfare.entity.mixin.DamageContainer;
@@ -267,16 +268,15 @@ public abstract class LivingEntityMixin implements ICustomKnockback, DamageAcces
         return customStrength >= 0 ? customStrength : strength;
     }
 
-    @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-    private void superbwarfare$vehicleFallProtection(
-            float fallDistance,
-            float damageMultiplier,
-            DamageSource source,
-            CallbackInfoReturnable<Boolean> cir
-    ) {
-        if (LivingEventHandler.onEntityFall((LivingEntity) (Object) this, fallDistance, damageMultiplier)) {
-            cir.setReturnValue(false);
+    @WrapMethod(method = "causeFallDamage")
+    private boolean superbwarfare$vehicleFallProtection(float fallDistance, float damageMultiplier,
+                                                      DamageSource source, Operation<Boolean> original) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        boolean canceled = LivingEventHandler.onEntityFall(entity, fallDistance, damageMultiplier);
+        if (!entity.level().isClientSide) {
+            damageMultiplier = GravityImpact.fall(entity, damageMultiplier, canceled);
         }
+        return !canceled && original.call(fallDistance, damageMultiplier, source);
     }
 
     @Override

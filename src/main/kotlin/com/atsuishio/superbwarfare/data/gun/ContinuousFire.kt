@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer
 interface ContinuousFireAction {
     fun update(modifier: Boolean, scroll: Int)
     fun tick(): Boolean
-    fun stop()
+    fun stop(released: Boolean = false)
 }
 
 object ContinuousFire {
@@ -75,11 +75,14 @@ object ContinuousFire {
                 session.action.update(message.modifier && data.get(GunProp.RIGHT_CLICK_ACTION) == RightClickAction.MODIFIER,
                     message.scroll.coerceIn(-1, 1))
             }
-            Action.STOP -> sessions.remove(player)?.action?.stop()
+            Action.STOP, Action.CANCEL -> sessions.remove(player)?.let {
+                it.action.stop(message.action == Action.STOP && it.valid(activeGun(player)))
+            }
         }
     }
 
     fun tick() {
+        GravityImpact.tick()
         if (sessions.isEmpty()) return
         sessions.entries.removeIf { (player, session) ->
             val stop = !session.valid(activeGun(player)) || !session.action.tick()
@@ -95,5 +98,6 @@ object ContinuousFire {
     fun shutdown() {
         sessions.values.forEach { it.action.stop() }
         sessions.clear()
+        GravityImpact.clear()
     }
 }

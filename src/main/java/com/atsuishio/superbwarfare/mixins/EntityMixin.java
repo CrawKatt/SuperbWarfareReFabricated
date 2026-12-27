@@ -1,12 +1,13 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.capability.PersistentDataAccessor;
+import com.atsuishio.superbwarfare.data.gun.GravityImpact;
 import com.atsuishio.superbwarfare.entity.mixin.OBBHitter;
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrushUtils;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleMotionUtils;
-import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrushUtils;
 import com.atsuishio.superbwarfare.event.DeployedWeaponHandler;
 import com.atsuishio.superbwarfare.event.custom.EntityMountCallback;
 import com.atsuishio.superbwarfare.event.custom.EntityTravelCallback;
@@ -150,6 +151,23 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
         if (sbw$isPinned()) {
             ((Entity) (Object) this).setDeltaMovement(Vec3.ZERO);
             ci.cancel();
+        }
+    }
+
+    @WrapOperation(method = "move", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 sbw$trackImpact(Entity entity, Vec3 requested, Operation<Vec3> original, MoverType type, Vec3 movement) {
+        Vec3 allowed = original.call(entity, requested);
+        if (type == MoverType.SELF && entity instanceof LivingEntity living && !entity.level().isClientSide) {
+            GravityImpact.record(living, requested, allowed);
+        }
+        return allowed;
+    }
+
+    @Inject(method = "move", at = @At("TAIL"))
+    private void sbw$finishImpact(MoverType type, Vec3 movement, CallbackInfo ci) {
+        if (type == MoverType.SELF && (Object) this instanceof LivingEntity living && !living.level().isClientSide) {
+            GravityImpact.finish(living);
         }
     }
 

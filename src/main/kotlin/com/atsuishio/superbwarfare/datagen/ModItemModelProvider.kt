@@ -90,6 +90,7 @@ class ModItemModelProvider(private val output: PackOutput) : DataProvider {
         gunItem(ModItems.REFORGING)
         gunItem(ModItems.M_1897)
         gunItem(ModItems.RAUBTIER)
+        gunItem(ModItems.SUPERB_GRAVITY_GUN)
         gunItem(ModItems.LUNGE_MINE)
         gunItem(ModItems.KNIFE)
         gunItem(ModItems.KNIFE_6KH2)
