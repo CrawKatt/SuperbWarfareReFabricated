@@ -133,7 +133,7 @@ dependencies {
     include(modImplementation(":spark_core-fabric:1.21.1-2.1.3-fabric.1")!!)
     modCompileOnly("curse.maven:controllable-317269:7411283")
     modCompileOnly("curse.maven:framework-549225:7263626")
-    testImplementation(files(sourceSets.main.get().compileClasspath))
+    testImplementation("net.fabricmc:fabric-loader-junit:${project.property("loader_version")}")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
 
@@ -294,4 +294,9 @@ idea {
     }
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    maxHeapSize = "3g"
+    systemProperty("sbw.projectDir", projectDir.absolutePath)
+    inputs.dir("docs/vehicle-physics/templates")
+}
