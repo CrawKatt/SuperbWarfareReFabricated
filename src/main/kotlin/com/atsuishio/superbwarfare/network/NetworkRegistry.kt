@@ -137,7 +137,6 @@ fun registerClientReceivers() {
     clientReceiver<VehicleLaserMessage>()
     clientReceiver<VehicleSpawnMessage>()
     clientReceiver<DeckContactsMessage>()
-    clientReceiver<TrackedCollisionDebugMessage>()
     val physicsType = payloadTypeMap[VehiclePhysicsStateMessage::class.java] as CustomPacketPayload.Type<VehiclePhysicsStateMessage>
     ClientPlayNetworking.registerGlobalReceiver(physicsType) { _, _ -> VehiclePhysics.drainInboundSnapshots() }
     clientReceiver<TDMSyncMessage>()

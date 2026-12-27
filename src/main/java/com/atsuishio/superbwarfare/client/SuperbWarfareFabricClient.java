@@ -36,9 +36,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents;
-import com.atsuishio.superbwarfare.client.debug.TrackedTerrainDebugRenderer;
 import com.atsuishio.superbwarfare.event.custom.RenderFrameCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 
@@ -98,7 +96,6 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         });
 
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> VehiclePhysicsLifecycleEvents.INSTANCE.onEntityUnload(entity));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.INSTANCE.onLogout());
         registerClientTicks();
     }
 
