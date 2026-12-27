@@ -15,6 +15,7 @@ import com.atsuishio.superbwarfare.client.overlay.OverlayTraceHandler;
 import com.atsuishio.superbwarfare.client.renderer.entity.VehicleLaserEffect;
 import com.atsuishio.superbwarfare.client.renderer.special.ContainerBlockPreview;
 import com.atsuishio.superbwarfare.client.renderer.special.LightningArcRenderer;
+import com.atsuishio.superbwarfare.client.renderer.special.OBBRenderer;
 import com.atsuishio.superbwarfare.client.renderer.SyncedEntityWorldRenderer;
 import com.atsuishio.superbwarfare.client.renderer.gun.StaticGunRenderer;
 import com.atsuishio.superbwarfare.client.renderer.ModParticleRenderTypes;
@@ -95,6 +96,7 @@ public class ClientMod implements ClientModInitializer {
         ParachuteRenderer.onRenderLevelStage();
         ParachuteVisibilityHandler.INSTANCE.register();
         ContainerBlockPreview.init();
+        RenderLevelStageCallback.EVENT.register(OBBRenderer::drawMassMarkers);
         SnapshotWarningScreen.register();
 
         MouseMovementHandler.init();
