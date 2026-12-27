@@ -41,6 +41,7 @@ import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.projectile.ProjectileEntity
+import com.atsuishio.superbwarfare.entity.vehicle.Type63Entity
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCameraUtils
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.LungeMine
@@ -170,6 +171,7 @@ object ClientEventHandler {
         FlashbangOverlay.register()
     }
 
+    internal var activeHandwheel: Int? = null
     @JvmField
     var zoomTime: Double = 0.0
 
@@ -1069,6 +1071,7 @@ object ClientEventHandler {
         FlashbangOverlay.tick()
         NuclearExplosionRenderer.tick()
         val player = localPlayer ?: run {
+            activeHandwheel = null
             ManualAircraftControls.releaseControls()
             syncMeleePlayer(null)
             calculateBombHitPos(null)
@@ -1076,6 +1079,13 @@ object ClientEventHandler {
             return
         }
         updateCameraPerspective(player.vehicle is VehicleEntity)
+        activeHandwheel?.let { id ->
+            val launcher = player.level().getEntity(id) as? Type63Entity
+            val held = mc.screen == null && mc.options.keyUse.isDown && player.mainHandItem.isEmpty &&
+                launcher != null && launcher.lookingAtHandwheel(player)
+            sendPacketToServer(HandwheelInputMessage(id, held))
+            if (!held) activeHandwheel = null
+        }
         syncMeleePlayer(player)
 
         RadiationShaderHandler.setDosage(

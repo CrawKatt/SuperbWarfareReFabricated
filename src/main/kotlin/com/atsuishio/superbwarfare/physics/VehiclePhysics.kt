@@ -8,6 +8,7 @@ import com.atsuishio.superbwarfare.data.gun.GunData
 import com.atsuishio.superbwarfare.data.gun.GunProp
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData
 import com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity
+import com.atsuishio.superbwarfare.entity.vehicle.Type63Entity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.network.message.receive.VehiclePhysicsStateMessage
 import com.atsuishio.superbwarfare.physics.tracked.TrackedDriveCommand
@@ -267,7 +268,6 @@ object VehiclePhysics {
         val syncedBones = data.syncedBones.map { it.trim() }.filter { it.isNotEmpty() }
         val hullBoxes = ArrayList<NativeHullBox>()
         for (info in data.obb) {
-            if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE) continue
             val bone = info.bone?.takeIf { it.isNotBlank() } ?: continue
             if (syncedBones.isNotEmpty() && entity.boneRuntime.isBoneUnder(bone, syncedBones)) continue
             val cubes = bindBoxes(entity, bone) ?: continue
@@ -329,7 +329,6 @@ object VehiclePhysics {
         val syncedBones = data.syncedBones.map { it.trim() }.filter { it.isNotEmpty() }
         val matchOrder = turretPreps.asReversed()
         for (info in data.obb) {
-            if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE) continue
             val bone = info.bone?.takeIf { it.isNotBlank() } ?: continue
             if (syncedBones.isNotEmpty() && entity.boneRuntime.isBoneUnder(bone, syncedBones)) continue
             val cubes = bindBoxes(entity, bone) ?: continue
@@ -499,8 +498,7 @@ object VehiclePhysics {
         val matchOrder = turretPreps.asReversed()
         for (info in data.obb) {
             if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_LEFT ||
-                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_RIGHT ||
-                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE
+                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_RIGHT
             ) continue
             val bone = info.bone
             if (bone != null) {
@@ -836,8 +834,7 @@ object VehiclePhysics {
 
         for (info in data.obb) {
             if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_LEFT ||
-                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_RIGHT ||
-                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE
+                info.part == com.atsuishio.superbwarfare.tools.OBB.Part.WHEEL_RIGHT
             ) continue
             val bone = info.bone
             if (bone != null) {
@@ -1163,8 +1160,8 @@ object VehiclePhysics {
             pitchPivot = pitchPivot,
             yawRangeDeg = yawRange,
             pitchRangeDeg = pitchRange,
-            initialYawDeg = turretRuntime.initialYaw,
-            initialPitchDeg = turretRuntime.initialPitch,
+            initialYawDeg = (entity as? Type63Entity)?.handwheelYaw ?: turretRuntime.initialYaw,
+            initialPitchDeg = (entity as? Type63Entity)?.handwheelPitch ?: turretRuntime.initialPitch,
             yawTurnDegPerTick = turretRuntime.yawSpeed,
             pitchTurnDegPerTick = turretRuntime.pitchSpeed,
             yawMaxTorqueNm = yawTorqueNm,
@@ -1216,7 +1213,6 @@ object VehiclePhysics {
             ) continue
             val bone = info.bone
             if (bone != null) {
-                if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE) continue
                 val cubes = bindBoxes(entity, bone) ?: continue
                 if (turretRuntime != null) {
                     val isBarrel = (pitchAncestors.isNotEmpty() && entity.boneRuntime.isBoneUnder(bone, pitchAncestors)) ||
@@ -1236,14 +1232,8 @@ object VehiclePhysics {
                 continue
             }
 
-            // 显式数值 OBB（如 63 式牵引炮）：跳过炮塔/炮管交互盒，仅保留根坐标系驻锄用于接地支撑。
+            // 显式数值 OBB 按变换归入车体、炮塔或炮管刚体。
             val tr = info.transform?.trim()
-            if (info.part == com.atsuishio.superbwarfare.tools.OBB.Part.INTERACTIVE) {
-                if (excludeWheels) continue
-                val hasSubTransform = !tr.isNullOrEmpty() && !tr.equals("Default", ignoreCase = true)
-                val hasSubRotation = !info.rotation.isNullOrBlank() && !info.rotation.equals("Default", ignoreCase = true)
-                if (hasSubTransform || hasSubRotation) continue
-            }
             val half = info.size
             val pos = info.position
             if (!half.x.isFinite() || !half.y.isFinite() || !half.z.isFinite() ||
