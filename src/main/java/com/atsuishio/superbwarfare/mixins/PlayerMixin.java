@@ -13,6 +13,7 @@ import com.atsuishio.superbwarfare.event.custom.LivingDeathCallback;
 import net.minecraft.world.damagesource.DamageSource;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,6 +49,13 @@ public abstract class PlayerMixin extends Entity {
         PlayerXpChangeCallback.Event event = new PlayerXpChangeCallback.Event((Player) (Object) this, amount);
         PlayerXpChangeCallback.EVENT.invoker().onXpChange(event);
         if (!event.isCanceled()) original.call(event.getAmount());
+    }
+
+    // Keep vanilla's separate X, Z and diagonal sneak-edge reductions, including block/deck seams.
+    @WrapOperation(method = "canFallAtLeast(DDF)Z", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;noCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z"))
+    private boolean sbw$deckEdge(Level level, Entity entity, AABB probe, Operation<Boolean> original) {
+        return original.call(level, entity, probe) && !VehicleEntityCollisionUtils.supportsEdge((Player) (Object) this, probe);
     }
 
     /**
@@ -121,13 +130,10 @@ public abstract class PlayerMixin extends Entity {
                 newDamage, damageBeforeAbsorption - newDamage);
     }
 
-    /**
-     * 让原版「站不下就蹲下/匍匐」的姿势回退也能看到 OBB 模式载具：
-     * OBB 载具不是原版可碰撞实体，Player#canPlayerFitWithinBlocksAndEntitiesWhen 原本只检查方块和 AABB 实体。
-     */
+    /** A player who deliberately ducked under a vehicle must have clearance to stand up. */
     @Inject(method = "canPlayerFitWithinBlocksAndEntitiesWhen", at = @At("HEAD"), cancellable = true)
     private void sbw$considerVehicleObbForPose(Pose pose, CallbackInfoReturnable<Boolean> cir) {
-        Player player = (Player) (Object) this;
+        var player = (Player) (Object) this;
         if (player.isPassenger() || player.isSpectator()) return;
         var poseBox = player.getDimensions(pose).makeBoundingBox(player.position()).deflate(1.0E-7D);
         if (VehicleEntityCollisionUtils.blocksPlayerPose(player, poseBox)) {

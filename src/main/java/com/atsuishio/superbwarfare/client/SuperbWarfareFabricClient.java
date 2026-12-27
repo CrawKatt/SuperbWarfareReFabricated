@@ -35,6 +35,10 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents;
+import com.atsuishio.superbwarfare.client.debug.TrackedTerrainDebugRenderer;
+import com.atsuishio.superbwarfare.event.custom.RenderFrameCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
 
 public class SuperbWarfareFabricClient implements ClientModInitializer {
@@ -77,16 +81,22 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         AcceleratedRenderingCompat.INSTANCE.init();
         ModSoundInstances.init();
         SoundLimit.INSTANCE.init();
+        RenderFrameCallback.EVENT.register(VehiclePresentationTick.INSTANCE::onRenderTick);
+        RenderFrameCallback.EVENT.register(ClientGunLay.INSTANCE::frame);
+        ClientTickEvents.START_CLIENT_TICK.register(client -> VehiclePresentationTick.INSTANCE.advance());
         ClientEventHandler.register();
         InteractionKeyMappingTriggeredCallback.EVENT.register(ClickEventHandler::stopSwing);
         FlashbangOverlay.INSTANCE.register();
         NetworkRegistryKt.registerClientReceivers();
         ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            VehiclePhysicsLifecycleEvents.INSTANCE.onEntityLoad(entity);
             if (entity instanceof ArtilleryEntity artillery) {
                 artillery.initializeShootVec();
             }
         });
 
+        ClientEntityEvents.ENTITY_UNLOAD.register((entity, world) -> VehiclePhysicsLifecycleEvents.INSTANCE.onEntityUnload(entity));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TrackedTerrainDebugRenderer.INSTANCE.onLogout());
         registerClientTicks();
     }
 
@@ -95,7 +105,6 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Mod.tickClient();
             ClientEventHandler.handleClientTick();
-            ClientMouseHandler.handleClientTick(client);
             ClickEventHandler.onClientTick();
             VehicleBoneSyncClient.onClientTick();
             KillMessageHandler.onClientTick();

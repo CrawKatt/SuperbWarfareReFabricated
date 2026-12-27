@@ -128,7 +128,13 @@ sourceSets {
 }
 
 dependencies {
-    add("ksp", project(":ksp"))
+    include(modImplementation(":voxel_carve-fabric:1.21.1-1.1.2-fabric.1")!!)
+    include(modImplementation(":spark_core-fabric:1.21.1-2.1.3-fabric.1")!!)
+    testImplementation(files(sourceSets.main.get().compileClasspath))
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
+
+    ksp(project(":ksp"))
     compileOnly(project(":ksp"))
 
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
@@ -284,3 +290,5 @@ idea {
         isDownloadJavadoc = true
     }
 }
+
+tasks.test { useJUnitPlatform() }

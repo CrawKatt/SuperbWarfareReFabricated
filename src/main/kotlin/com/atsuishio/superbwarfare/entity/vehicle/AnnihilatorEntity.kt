@@ -23,29 +23,37 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
 import org.joml.Math
 
-open class AnnihilatorEntity(type: EntityType<AnnihilatorEntity>, world: Level) : ArtilleryEntity(type, world) {
+open class AnnihilatorEntity(type: EntityType<out AnnihilatorEntity>, world: Level) : ArtilleryEntity(type, world) {
     init {
         this.noCulling = true
     }
 
-    override fun interact(player: Player, hand: InteractionHand): InteractionResult {
-        val mainStack = player.mainHandItem
-        val offStack = player.offhandItem
+    override fun usePlayerEyeForArtilleryRangefinder(): Boolean = true
 
-        if (mainStack.item === ModItems.FIRING_PARAMETERS && player.isCrouching) {
-            setTarget(mainStack)
-            return InteractionResult.SUCCESS
-        }
-        if (offStack.item === ModItems.FIRING_PARAMETERS && player.isCrouching) {
-            setTarget(offStack)
-            return InteractionResult.SUCCESS
-        }
-
-        if (mainStack.`is`(ModTags.Items.TOOLS_CROWBAR) && !player.isCrouching) {
-            if (chargeProgress >= 1) {
+    override fun onCrowbarInteract(
+        stack: ItemStack,
+        player: Player,
+        hand: InteractionHand
+    ): InteractionResult? {
+        if (!player.isShiftKeyDown) {
+            if (!this.level().isClientSide && chargeProgress >= 1) {
                 vehicleShoot(player, "Main", null)
             }
-            return InteractionResult.SUCCESS
+            return InteractionResult.sidedSuccess(this.level().isClientSide)
+        } else {
+            if (this.passengers.isNotEmpty()) return null
+            if (this.isWreck) {
+                return InteractionResult.PASS
+            } else {
+                if (!this.level().isClientSide) {
+                    for (item in this.getRetrieveItems()) {
+                        player.inventory.placeItemBackInInventory(item)
+                    }
+                    this.remove(RemovalReason.DISCARDED)
+                    this.discard()
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide)
+            }
         }
         return super.interact(player, hand)
     }

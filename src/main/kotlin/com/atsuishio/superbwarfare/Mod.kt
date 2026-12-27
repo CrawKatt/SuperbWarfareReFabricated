@@ -4,6 +4,8 @@ import com.atsuishio.superbwarfare.init.ModCapabilities
 
 import com.atsuishio.superbwarfare.capability.player.PlayerVariable
 import com.atsuishio.superbwarfare.command.CommandRegister
+import com.atsuishio.superbwarfare.api.event.RegisterVehiclePhysicsEvent
+import com.atsuishio.superbwarfare.api.event.SuperbWarfareEvents
 import com.atsuishio.superbwarfare.compat.tacz.TACZGunEventHandler
 import com.atsuishio.superbwarfare.compat.thermoo.ThermooCompatHandler
 import com.atsuishio.superbwarfare.config.CLIENT_CONFIG
@@ -90,7 +92,9 @@ class Mod : ModInitializer {
         IffItem.init()
         PlayerVariable.registerEvents()
 
+        com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents.register()
         ContainerBlockItem.registerContainers()
+        SuperbWarfareEvents.post(RegisterVehiclePhysicsEvent())
         TowlineItem.init()
         TowBarItem.init()
         ProjectileChunkSavedData.init()

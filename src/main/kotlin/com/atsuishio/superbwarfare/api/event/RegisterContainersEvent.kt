@@ -16,7 +16,7 @@ class RegisterContainersEvent {
         val CONTAINERS = arrayListOf<ItemStack>()
     }
 
-    fun <T : Entity> add(type: EntityType<T>) {
+    fun add(type: EntityType<*>) {
         val stack = ContainerBlockItem.createInstance(type)
         CONTAINERS.add(stack)
     }

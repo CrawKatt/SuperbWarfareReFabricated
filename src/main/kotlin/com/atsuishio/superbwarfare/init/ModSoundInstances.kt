@@ -17,8 +17,6 @@ object ModSoundInstances {
     fun init() {
         SpatialAudio.installClient({ mc.player }, SpatialAudioClient::receive)
         SpatialAudioClient.register()
-        VehicleEntity.playTrackSound =
-            Consumer { mc.soundManager.play(VehicleSoundInstance.TrackSound(it)) }
         VehicleEntity.playEngineSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.EngineSound(it)) }
         VehicleEntity.playSwimSound =
@@ -27,10 +25,6 @@ object ModSoundInstances {
             Consumer { mc.soundManager.play(HornSoundInstance.VehicleHornSound(it)) }
         VehicleEntity.playStukaSound =
             Consumer { mc.soundManager.play(VehicleSoundInstance.StukaSound(it)) }
-        VehicleEntity.playHeliCrashSound =
-            Consumer { mc.soundManager.play(VehicleSoundInstance.HeliCrashSound(it)) }
-        VehicleEntity.playVehicleSkipSound =
-            Consumer { mc.soundManager.play(VehicleSoundInstance.SkipSound(it)) }
 //        VehicleEntity.playInCarMusic = vehicle -> {
 //            if (NetMusicCompatHolder.canPlayMusic(vehicle)) {
 //                NetMusicCompatHolder.playMusic(vehicle);

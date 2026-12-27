@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.mixin.OBBHitter;
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleMotionUtils;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCrushUtils;
 import com.atsuishio.superbwarfare.event.DeployedWeaponHandler;
 import com.atsuishio.superbwarfare.event.custom.EntityMountCallback;
@@ -27,6 +28,8 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -132,25 +135,38 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
         return (Object) this instanceof LivingEntity living && VehicleCrushUtils.response(living).getPinned();
     }
 
-    /**
-     * Only severe weighted compression fully freezes movement; no stale pin timer after release.
-     */
+    // Lock self-propelled travel, including AI jumps, but not pistons or hull carry.
     @Inject(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V",
             at = @At("HEAD"), cancellable = true)
     private void sbw$blockMoveWhilePinned(MoverType type, Vec3 movement, CallbackInfo ci) {
+        if (type == MoverType.SELF && (Object) this instanceof LivingEntity living
+                && VehicleMotionUtils.locksDeckMovement(living)) {
+            living.setDeltaMovement(Vec3.ZERO);
+            living.setOnGround(true);
+            living.fallDistance = 0;
+            ci.cancel();
+            return;
+        }
         if (sbw$isPinned()) {
             ((Entity) (Object) this).setDeltaMovement(Vec3.ZERO);
             ci.cancel();
         }
     }
 
-    /** Include crawl clearance in vanilla's requested-vs-allowed movement comparison. */
+    @Inject(method = "baseTick", at = @At("RETURN"))
+    private void sbw$followPresentedDeck(CallbackInfo ci) {
+        if ((Object) this instanceof Player player && player.isLocalPlayer()) {
+            VehicleMotionUtils.followPresentedDeck(player);
+        }
+    }
+
+    /** Submit the full body's allowed move before vanilla derives collision, sprint and fall flags. */
     @Inject(method = "collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
             at = @At("RETURN"), cancellable = true)
-    private void sbw$clipUnsafeCrawlEntry(Vec3 requested, CallbackInfoReturnable<Vec3> cir) {
-        if ((Object) this instanceof Player player) {
-            cir.setReturnValue(VehicleEntityCollisionUtils.clipPlayerCrawlMovement(player, cir.getReturnValue()));
-        }
+    private void sbw$clipVehicleParts(Vec3 requested, CallbackInfoReturnable<Vec3> cir) {
+        Vec3 terrain = cir.getReturnValue();
+        Vec3 allowed = VehicleEntityCollisionUtils.clipMovement((Entity) (Object) this, terrain);
+        if (allowed != terrain) cir.setReturnValue(allowed);
     }
 
     @Inject(method = "turn(DD)V", at = @At("HEAD"), cancellable = true)
@@ -227,6 +243,19 @@ public abstract class EntityMixin implements OBBHitter, PersistentDataAccessor {
             var z = bb.getZsize() - bb.getZsize() * s;
             cir.setReturnValue(bb.deflate(x, y, z));
         }
+    }
+
+    // The fluid scan includes gaps between the vehicle's collision boxes.
+    @WrapOperation(method = "updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
+    private FluidState sbw$vehicleFluidContact(Level level, BlockPos pos, Operation<FluidState> original) {
+        var fluid = original.call(level, pos);
+        if ((Object) this instanceof VehicleEntity vehicle && vehicle.getPhysicsBoundsOnly() && !fluid.isEmpty()) {
+            var cell = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1,
+                    pos.getY() + fluid.getHeight(level, pos), pos.getZ() + 1);
+            if (!vehicle.intersectsVehicleParts(cell)) return Fluids.EMPTY.defaultFluidState();
+        }
+        return fluid;
     }
 
     @Inject(method = "checkInsideBlocks()V", at = @At("HEAD"), cancellable = true)

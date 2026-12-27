@@ -7,7 +7,6 @@ import com.atsuishio.superbwarfare.entity.projectile.IAdvancedHitDetection.Compa
 import com.atsuishio.superbwarfare.entity.setValue
 import com.atsuishio.superbwarfare.network.message.receive.SwordWaveSpawnMessage
 import com.atsuishio.superbwarfare.tools.HitboxHelper
-import com.atsuishio.superbwarfare.tools.OBB
 import com.atsuishio.superbwarfare.tools.forceApplyEffect
 import com.atsuishio.superbwarfare.tools.sendPacket
 import com.atsuishio.superbwarfare.world.phys.EntityResult
@@ -110,9 +109,9 @@ open class SwordWaveEntity(type: EntityType<out SwordWaveEntity>, level: Level) 
         return rayTraceBlocks(level(), ray) { false }.type == HitResult.Type.MISS
     }
 
-    override fun shoot(x: Double, y: Double, z: Double, velocity: Float, inaccuracy: Float) {
-        super.shoot(x, y, z, velocity, inaccuracy)
-        velocityValue = velocity
+    override fun shoot(pX: Double, pY: Double, pZ: Double, pVelocity: Float, pInaccuracy: Float) {
+        super.shoot(pX, pY, pZ, pVelocity, pInaccuracy)
+        velocityValue = pVelocity
         deltaMovement = deltaMovement.scale(speedFraction(0))
     }
 

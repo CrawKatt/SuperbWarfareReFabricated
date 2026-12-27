@@ -3,6 +3,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.event.ClickEventHandler;
+import com.atsuishio.superbwarfare.event.ManualAircraftControls;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
 import com.atsuishio.superbwarfare.event.custom.InteractionKeyMappingTriggeredCallback;
 import com.atsuishio.superbwarfare.init.ModKeyMappings;
@@ -136,7 +137,7 @@ public class MinecraftMixin {
 
         // shift+数字键 座位更改
         if (vehicle.getMaxPassengers() > 1
-                && ModKeyMappings.CHANGE_SEAT.isDown()
+                && ManualAircraftControls.seatModifier(player).isDown()
                 && index < vehicle.getMaxPassengers()
                 && vehicle.getNthEntity(index) == null
         ) {
@@ -157,7 +158,7 @@ public class MinecraftMixin {
             options.keyHotbarSlots[index].consumeClick();
 
             // 数字键 武器切换
-            if (!ModKeyMappings.CHANGE_SEAT.isDown()
+            if (!ManualAircraftControls.seatModifier(player).isDown()
                     && vehicle.hasWeapon(seatIndex)
                     && vehicle.getWeaponIndex(seatIndex) != index) {
                 if (ClientEventHandler.switchVehicleWeaponCooldown <= 0) {

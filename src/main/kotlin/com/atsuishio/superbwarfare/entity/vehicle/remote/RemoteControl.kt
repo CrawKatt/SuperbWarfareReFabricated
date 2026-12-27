@@ -15,7 +15,6 @@ import com.atsuishio.superbwarfare.network.message.receive.FpvFeedLostMessage
 import com.atsuishio.superbwarfare.tools.sendPacket
 import com.atsuishio.superbwarfare.world.saveddata.RemoteBindingData
 import net.fabricmc.fabric.api.entity.FakePlayer
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.player.*
@@ -524,12 +523,6 @@ object RemoteControl {
     }
 
     fun register() {
-        ServerEntityEvents.ENTITY_LOAD.register { entity, _ ->
-            if (entity is RCEntity) entity.onAddedToLevel()
-        }
-        ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
-            if (entity is RCEntity) entity.onRemovedFromLevel()
-        }
         ServerTickEvents.END_SERVER_TICK.register(::onServerTick)
         ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> onLogout(handler.player) }
         ServerLifecycleEvents.SERVER_STOPPING.register(::onServerStopping)

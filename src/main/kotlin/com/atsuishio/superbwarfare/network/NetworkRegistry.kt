@@ -2,6 +2,8 @@ package com.atsuishio.superbwarfare.network
 
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.network.message.receive.*
+import com.atsuishio.superbwarfare.network.message.send.VehicleMovementMessage
+import com.atsuishio.superbwarfare.physics.VehiclePhysics
 import com.atsuishio.superbwarfare.serialization.ByteBufDecoder
 import com.atsuishio.superbwarfare.serialization.ByteBufEncoder
 import com.atsuishio.superbwarfare.tools.createStreamCodec
@@ -46,6 +48,19 @@ private inline fun <reified T : PacketPayload> buildType(): Pair<CustomPacketPay
 
     val type = CustomPacketPayload.Type<T>(loc(name))
     payloadTypeMap[T::class.java] = type
+    if (T::class == VehicleMovementMessage::class || T::class == VehiclePhysicsStateMessage::class) {
+        return type to codec.map({ msg ->
+            when (msg) {
+                is VehicleMovementMessage -> msg.receivedNanos = System.nanoTime()
+                is VehiclePhysicsStateMessage -> {
+                    msg.receivedNanos = System.nanoTime()
+                    VehiclePhysics.enqueueInboundSnapshot(msg)
+                }
+                else -> Unit
+            }
+            msg
+        }, { it })
+    }
     return type to codec
 }
 
@@ -121,6 +136,10 @@ fun registerClientReceivers() {
     clientReceiver<VehicleShootClientMessage>()
     clientReceiver<VehicleLaserMessage>()
     clientReceiver<VehicleSpawnMessage>()
+    clientReceiver<DeckContactsMessage>()
+    clientReceiver<TrackedCollisionDebugMessage>()
+    val physicsType = payloadTypeMap[VehiclePhysicsStateMessage::class.java] as CustomPacketPayload.Type<VehiclePhysicsStateMessage>
+    ClientPlayNetworking.registerGlobalReceiver(physicsType) { _, _ -> VehiclePhysics.drainInboundSnapshots() }
     clientReceiver<TDMSyncMessage>()
     clientReceiver<EntityRelationSyncMessage>()
     clientReceiver<PlayerInfoSyncMessage>()

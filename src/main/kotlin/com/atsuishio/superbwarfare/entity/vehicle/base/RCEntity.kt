@@ -64,7 +64,8 @@ open class RCEntity(type: EntityType<*>, level: Level) : VehicleEntity(type, lev
         isAvailableForRemoteControl() && maxPassengers > 0 && passengers.isEmpty() &&
                 RemoteBindingData.get(player.server).getOperator(uuid) == player.uuid
 
-    open fun onAddedToLevel() {
+    override fun onAddedToLevel() {
+        super.onAddedToLevel()
         val level = level() as? ServerLevel ?: return
         RemoteBindingData.get(level.server).recordVehicleLocation(this)
     }
@@ -160,8 +161,9 @@ open class RCEntity(type: EntityType<*>, level: Level) : VehicleEntity(type, lev
         }
     }
 
-    open fun onRemovedFromLevel() {
+    override fun onRemovedFromLevel() {
         if (removalReason?.shouldDestroy() == true) clearRemoteBinding()
+        super.onRemovedFromLevel()
     }
 
     protected open fun clearRemoteBinding() {
