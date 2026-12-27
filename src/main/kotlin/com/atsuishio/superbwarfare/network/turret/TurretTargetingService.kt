@@ -281,7 +281,6 @@ object TurretTargetingService {
         )
     }
 
-    @JvmStatic
     fun onServerTick(server: MinecraftServer) {
         if (this.sessions.isEmpty()) return
         val now = server.tickCount.toLong()

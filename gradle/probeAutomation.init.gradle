@@ -1,4 +1,4 @@
-// Opt-in regression probe: ./gradlew -I gradle/probeAutomation.init.gradle probeAutomation
+// Opt-in regression probe: ./gradlew --no-configuration-cache -I gradle/probeAutomation.init.gradle probeAutomation
 // Uses compiled production serializers and automationBindings(), without starting a world/server.
 gradle.projectsEvaluated {
     def p = gradle.rootProject
@@ -30,7 +30,10 @@ gradle.projectsEvaluated {
                 cl.loadClass('net.minecraft.SharedConstants').tryDetectVersion()
                 cl.loadClass('net.minecraft.server.Bootstrap').bootStrap()
                 def vehicleCodec = sbw('data.vehicle.DefaultVehicleData').Companion.serializer()
-                def decodeVehicle = { raw -> json.decodeFromString(vehicleCodec, groovy.json.JsonOutput.toJson(raw)) }
+                // Supply repair defaults outside the game so the probe does not require server configs or mod item registration.
+                def decodeVehicle = { raw ->
+                    json.decodeFromString(vehicleCodec, groovy.json.JsonOutput.toJson([RepairCooldown:200, RepairAmount:0.05] + raw))
+                }
                 def base = { automation -> [Weapons:[Cannon:[SeekInfo:[MaxSeekRange:48, SeekIterative:5]],
                                                      Missile:[SeekInfo:[MaxSeekRange:192, SeekIterative:30]]],
                                             Turrets:[[Id:'main'], [Id:'side']], Automation:automation] }
