@@ -2,8 +2,8 @@ package com.atsuishio.superbwarfare.client.renderer.special
 
 import com.atsuishio.superbwarfare.client.debug.VehicleRenderTransform
 import com.atsuishio.superbwarfare.client.renderer.ModRenderTypes
+import com.atsuishio.superbwarfare.compat.shader.ShaderCompat
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
-import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback.Context as RenderLevelStageEvent
 import com.atsuishio.superbwarfare.physics.VehiclePhysics
 import com.atsuishio.superbwarfare.tools.OBB
 import com.mojang.blaze3d.systems.RenderSystem
@@ -16,6 +16,7 @@ import net.fabricmc.api.Environment
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.util.Mth
+import org.joml.Matrix4f
 import org.joml.Quaterniond
 import org.joml.Quaternionf
 import org.joml.Vector3d
@@ -27,19 +28,33 @@ import org.lwjgl.opengl.GL11
 @Environment(EnvType.CLIENT)
 object OBBRenderer {
     private val markers = MultiBufferSource.immediate(BufferBuilder(4096))
+    private val markerProjection = Matrix4f()
+    private val markerModelView = Matrix4f()
     private var markersPending = false
 
-    // Draw after the vehicle meshes have flushed. Vanilla hitbox lines keep their normal depth test.
+    // GameRendererMixin calls this after world compositing, before the hand pass.
     @JvmStatic
-    fun drawMassMarkers(event: RenderLevelStageEvent) {
-        if (event.stage != RenderLevelStageEvent.Stage.AFTER_LEVEL || !markersPending) return
+    fun drawMassMarkers() {
+        if (!markersPending) return
         markersPending = false
+        val projection = Matrix4f(RenderSystem.getProjectionMatrix())
+        val sorting = RenderSystem.getVertexSorting()
+        val shader = RenderSystem.getShader()
         val depthEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST)
+        val stack = RenderSystem.getModelViewStack()
+        stack.pushPose()
         try {
+            stack.last().pose().set(markerModelView)
+            RenderSystem.applyModelViewMatrix()
+            RenderSystem.setProjectionMatrix(markerProjection, sorting)
             RenderSystem.disableDepthTest()
-            markers.endBatch()
+            markers.endBatch(ModRenderTypes.VEHICLE_MASS_MARKERS)
         } finally {
             if (depthEnabled) RenderSystem.enableDepthTest() else RenderSystem.disableDepthTest()
+            stack.popPose()
+            RenderSystem.applyModelViewMatrix()
+            RenderSystem.setProjectionMatrix(projection, sorting)
+            RenderSystem.setShader { shader }
         }
     }
 
@@ -60,7 +75,13 @@ object OBBRenderer {
             Mth.lerp(partial, entity.yOld, entity.y),
             Mth.lerp(partial, entity.zOld, entity.z),
         )
+        val shadowPass = ShaderCompat.isRenderingShadowPass()
         fun marker(x: Double, y: Double, z: Double, size: Double, r: Float, g: Float, b: Float) {
+            if (shadowPass) return
+            if (!markersPending) {
+                markerProjection.set(RenderSystem.getProjectionMatrix())
+                markerModelView.set(RenderSystem.getModelViewMatrix())
+            }
             val lines = markers.getBuffer(ModRenderTypes.VEHICLE_MASS_MARKERS)
             renderOBB(poseStack, lines, x, y, z, Quaterniond(), size, size, size, r, g, b, 1f)
             markersPending = true

@@ -96,7 +96,6 @@ public class ClientMod implements ClientModInitializer {
         ParachuteRenderer.onRenderLevelStage();
         ParachuteVisibilityHandler.INSTANCE.register();
         ContainerBlockPreview.init();
-        RenderLevelStageCallback.EVENT.register(OBBRenderer::drawMassMarkers);
         SnapshotWarningScreen.register();
 
         MouseMovementHandler.init();
