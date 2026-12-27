@@ -84,6 +84,7 @@ repositories {
         name = "Sighs Maven"
         content {
             includeGroup("com.kltyton.lumenfx")
+            includeGroup("com.sighs")
         }
     }
 }
@@ -149,7 +150,7 @@ dependencies {
     // loaderTest 夹具要 import @TestLoaderTarget 注解类：只给编译期可见，
     // 运行期由 superbwarfare 本体提供。
     add(loaderTest.compileOnlyConfigurationName, sourceSets.main.get().output)
-    add("localRuntime", loaderTest.output)
+    localRuntime(loaderTest.output)
 
     modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
@@ -213,7 +214,7 @@ dependencies {
     include("com.maydaymemory:mae:1.1.4")
 
     // AUI
-    include(modImplementation("curse.maven:apricityui-1470115:9403760")!!)
+    include(modImplementation("com.sighs:ApricityUI-fabric-1.21.1:1.3.3-fix.1:lite")!!)
 
     include(modImplementation("com.kltyton.lumenfx:lumenfx-fabric-1.21.1:0.4.7")!!)
     include(modRuntimeOnly(":lumenfx-natives-linux:0.4.7")!!)
