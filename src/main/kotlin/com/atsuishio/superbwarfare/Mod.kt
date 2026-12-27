@@ -54,6 +54,9 @@ import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
+import com.atsuishio.superbwarfare.data.gun.ContinuousFire
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper
@@ -175,6 +178,8 @@ class Mod : ModInitializer {
     }
 
     private fun registerTicks() {
+        ServerPlayConnectionEvents.DISCONNECT.register { handler, _ -> ContinuousFire.logout(handler.player) }
+        ServerLifecycleEvents.SERVER_STOPPING.register { ContinuousFire.shutdown() }
         ServerTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
         ServerTickEvents.START_SERVER_TICK.register { server ->
             for (player in server.playerList.players) {
@@ -183,6 +188,7 @@ class Mod : ModInitializer {
         }
 
         ServerTickEvents.END_SERVER_TICK.register { server ->
+            ContinuousFire.tick()
             tickServer()
             TurretTargetingService.onServerTick(server)
 

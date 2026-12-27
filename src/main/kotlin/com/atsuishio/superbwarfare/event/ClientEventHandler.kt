@@ -35,6 +35,7 @@ import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCameraUtils
+import com.atsuishio.superbwarfare.client.gun.GravityBeam
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback
 import com.atsuishio.superbwarfare.event.custom.ClientPlayerCloneCallback
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback.Context as RenderLevelStageEvent
@@ -114,6 +115,7 @@ object ClientEventHandler {
         HudRenderCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, feedLostPhase)
         HudRenderCallback.EVENT.register(feedLostPhase) { gui, _ -> FpvFeedLostEffect.onRenderGui(gui) }
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
+        RenderLevelStageCallback.EVENT.register(GravityBeam::render)
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
         var currentLevel: net.minecraft.client.multiplayer.ClientLevel? = null
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register { _, level ->
@@ -123,6 +125,7 @@ object ClientEventHandler {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
             currentLevel?.let(VehiclePhysicsLifecycleEvents::onLevelUnload)
             currentLevel = null
+            GravityBeam.logout()
             clearClientEffects()
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> FpvFeedLostEffect.onLogout() }
@@ -2261,6 +2264,12 @@ object ClientEventHandler {
         val mode = fireModeInfo.mode
         val chargeConfig = fireModeInfo.chargeConfig()
         val singleShotMode = mode == FireMode.SEMI
+        if (data.usesContinuousFire(mode)) {
+            clientTimer.stop()
+            holdingFireKey = false
+            burstFireAmount = 0
+            return
+        }
 
         // 动作互斥：近战/副武器/换弹占用期间不开火。
         // 这里刻意放在最前面：被拒绝的入口不该产生任何副作用（包括后面的计时器推进）。
