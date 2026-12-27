@@ -34,6 +34,7 @@ import com.atsuishio.superbwarfare.data.gun.*
 import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.entity.vehicle.Type63Entity
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCameraUtils
 import com.atsuishio.superbwarfare.client.gun.GravityBeam
 import com.atsuishio.superbwarfare.event.custom.RenderLevelStageCallback
@@ -145,6 +146,7 @@ object ClientEventHandler {
         SuperbWarfareEvents.register(ClientVehicleFireEvent::class.java) { onClientVehicleFire(it) }
     }
 
+    internal var activeHandwheel: Int? = null
     @JvmField
     var zoomTime: Double = 0.0
 
@@ -1053,6 +1055,7 @@ object ClientEventHandler {
         FlashbangOverlay.tick()
         NuclearExplosionRenderer.tick()
         val player = localPlayer ?: run {
+            activeHandwheel = null
             ManualAircraftControls.releaseControls()
             syncMeleePlayer(null)
             calculateBombHitPos(null)
