@@ -24,6 +24,8 @@ import com.atsuishio.superbwarfare.event.ModVersionEventHandler
 import com.atsuishio.superbwarfare.event.PlayerEventHandler
 import com.atsuishio.superbwarfare.entity.projectile.FastProjectileManualTicker
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
+import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
+import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.TurretTargetConditionRegistry
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.container.ContainerBlockItem
@@ -32,6 +34,7 @@ import com.atsuishio.superbwarfare.item.misc.TowlineItem
 import com.atsuishio.superbwarfare.item.trinket.IffItem
 import com.atsuishio.superbwarfare.mobeffect.PhosphorusFireMobEffect
 import com.atsuishio.superbwarfare.network.registerPayloads
+import com.atsuishio.superbwarfare.network.turret.TurretTargetingService
 import com.atsuishio.superbwarfare.perk.damage.BattleOfWits
 import com.atsuishio.superbwarfare.recipe.ModPotionRecipes
 import com.atsuishio.superbwarfare.resource.BedrockModelLoader
@@ -46,7 +49,9 @@ import com.atsuishio.superbwarfare.world.saveddata.TDMSavedData
 import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.ModInitializer
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType
 import net.fabricmc.loader.api.FabricLoader
@@ -151,6 +156,12 @@ class Mod : ModInitializer {
         ModTags.init()
         ModGameRules.bootstrap()
         TurretTargetConditionRegistry.bootstrap()
+        ServerEntityEvents.ENTITY_LOAD.register { entity, level -> SmokeDecoyTracker.track(level, entity) }
+        ServerEntityEvents.ENTITY_UNLOAD.register { entity, level -> SmokeDecoyTracker.untrack(level, entity) }
+        ServerWorldEvents.UNLOAD.register { _, level ->
+            SmokeDecoyTracker.clear(level)
+            EntitySnapshotCache.clear(level)
+        }
     }
 
     private fun registerTicks() {
@@ -162,6 +173,7 @@ class Mod : ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register { server ->
             tickServer()
+            TurretTargetingService.onServerTick(server)
 
             for (player in server.playerList.players) {
                 PlayerEventHandler.onPlayerTick(player)

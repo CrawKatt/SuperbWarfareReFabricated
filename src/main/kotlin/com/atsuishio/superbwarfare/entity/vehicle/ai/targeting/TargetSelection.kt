@@ -19,9 +19,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.projectile.Projectile
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
-import net.minecraftforge.event.level.LevelEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
-import net.minecraftforge.fml.common.Mod
 import java.util.*
 import kotlin.math.sqrt
 
@@ -215,7 +212,6 @@ object TargetSelector {
     private const val HEALTH_SWITCH_MARGIN = 1.0
 }
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
 object EntitySnapshotCache {
     private class Snapshot(val tick: Int, val entities: List<Entity>)
 
@@ -242,9 +238,4 @@ object EntitySnapshotCache {
     @JvmStatic
     fun isUsable(level: ServerLevel, entity: Entity): Boolean =
         entity.level() === level && !entity.isRemoved && entity.removalReason == null && entity.isAlive
-
-    @SubscribeEvent
-    fun onLevelUnload(event: LevelEvent.Unload) {
-        (event.level as? Level)?.let { clear(it) }
-    }
 }

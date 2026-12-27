@@ -4,14 +4,8 @@ import com.atsuishio.superbwarfare.entity.projectile.SmokeDecoyEntity
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.Level
-import net.minecraftforge.event.entity.EntityJoinLevelEvent
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent
-import net.minecraftforge.event.level.LevelEvent
-import net.minecraftforge.eventbus.api.SubscribeEvent
-import net.minecraftforge.fml.common.Mod
 import java.util.*
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
 object SmokeDecoyTracker {
     private val decoys = WeakHashMap<ServerLevel, MutableSet<SmokeDecoyEntity>>()
 
@@ -50,21 +44,6 @@ object SmokeDecoyTracker {
 
     @JvmStatic
     fun trackedCount(level: ServerLevel): Int = this.decoys[level]?.size ?: 0
-
-    @SubscribeEvent
-    fun onEntityJoin(event: EntityJoinLevelEvent) {
-        track(event.level, event.entity)
-    }
-
-    @SubscribeEvent
-    fun onEntityLeave(event: EntityLeaveLevelEvent) {
-        untrack(event.level, event.entity)
-    }
-
-    @SubscribeEvent
-    fun onLevelUnload(event: LevelEvent.Unload) {
-        (event.level as? Level)?.let { clear(it) }
-    }
 
     private const val SMOKE_RADIUS = 8.0
 }

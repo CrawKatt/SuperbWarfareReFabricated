@@ -19,19 +19,19 @@ import com.sighs.apricityui.screen.ApricityScreen
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
-import net.minecraftforge.api.distmarker.Dist
-import net.minecraftforge.api.distmarker.OnlyIn
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import org.lwjgl.glfw.GLFW
 import java.util.*
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 class TurretTargetingScreen(private val openData: TurretTargetingOpenData) : ApricityScreen(HTML_PATH) {
     val sessionId: UUID get() = this.openData.sessionId
 
     private val conditionTypes: Map<String, ConditionTypeDto> = this.openData.catalog.associateBy { it.id }
     private val limits: TurretSeekLimits = this.openData.limits
     private val bindings = mutableListOf<ParamBinding>()
-    private var draft: TargetingConfig = decodeConfig(this.openData.config)
+    private var draft: TargetingConfig = decodeConfig(this.openData.config as? CompoundTag ?: CompoundTag())
     private var baseline: TargetingConfig = this.draft.deepCopy()
     private var requestId = 0
     private var lastRequestId = 0
@@ -92,7 +92,7 @@ class TurretTargetingScreen(private val openData: TurretTargetingOpenData) : Apr
                     renderFooter()
                     return
                 }
-                val snapshot = result.snapshot
+                val snapshot = result.snapshot as? CompoundTag
                 if (snapshot != null) {
                     this.draft = decodeConfig(snapshot)
                     this.baseline = this.draft.deepCopy()

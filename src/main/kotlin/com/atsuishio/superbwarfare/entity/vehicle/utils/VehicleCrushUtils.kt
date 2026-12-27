@@ -83,7 +83,7 @@ object VehicleCrushUtils {
         val attribute = entity.getAttribute(Attributes.MOVEMENT_SPEED) ?: return
         val amount = response(entity).movementScale - 1.0
         val previous = attribute.getModifier(SPEED_MODIFIER)
-        if (previous != null && kotlin.math.abs(previous.amount - amount) < 1.0e-6) return
+        if (previous != null && kotlin.math.abs(previous.amount() - amount) < 1.0e-6) return
         if (previous != null) attribute.removeModifier(SPEED_MODIFIER)
         if (amount < -1.0e-6) attribute.addTransientModifier(AttributeModifier(
             SPEED_MODIFIER, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL))
