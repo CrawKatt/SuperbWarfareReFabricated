@@ -1,6 +1,8 @@
 package com.atsuishio.superbwarfare.client.renderer.gun
 
 import com.atsuishio.superbwarfare.init.ModCapabilities
+import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightRenderer
+
 import com.atsuishio.superbwarfare.capability.player.PlayerSpinState
 import com.atsuishio.superbwarfare.client.ClientRenderHandler
 import com.atsuishio.superbwarfare.client.animation.AnimationCurves
@@ -767,6 +769,8 @@ open class GeoGunRenderer : AbstractGeoItemRendererV2(), BuiltinItemRendererRegi
         val holder = if (firstPerson) localPlayer else GunRenderContext.entity()
         holder ?: return
         val camera = Minecraft.getInstance().gameRenderer.mainCamera
+        val viewToWorld = if (firstPerson) cameraRotationInverse()
+        else GunMuzzleLightRenderer.worldPoseInverse() ?: return
 
         val worldOrigin: Vec3
         val worldDirection: Vec3

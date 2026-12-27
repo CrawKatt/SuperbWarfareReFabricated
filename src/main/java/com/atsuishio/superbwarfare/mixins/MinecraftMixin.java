@@ -17,6 +17,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.kltyton.lumenfx.gpu.LumenGpuBootstrap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -106,6 +107,14 @@ public class MinecraftMixin {
     private boolean superbwarfare$shouldSwingOnInteraction(boolean original,
                                                           @Share("suppressUseSwing") LocalBooleanRef suppressSwing) {
         return original && !suppressSwing.get();
+    }
+
+    // Minecraft recreates the main attachments even on a same-size resize. GL can
+    // reuse their IDs, so LumenFX's ID + size cache can still point to old storage.
+    @Inject(method = "resizeDisplay", at = @At("HEAD"))
+    private void superbWarfare$invalidateLumenFramebuffers(CallbackInfo ci) {
+        var backend = LumenGpuBootstrap.directBackend();
+        if (backend != null) backend.directDevice().invalidateFramebuffers();
     }
 
     /**
