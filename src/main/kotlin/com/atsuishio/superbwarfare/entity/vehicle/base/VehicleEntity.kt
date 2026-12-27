@@ -90,6 +90,7 @@ import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext
 import net.minecraft.ChatFormatting
 import net.minecraft.client.CameraType
 import net.minecraft.core.BlockPos
+import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.core.NonNullList
@@ -3826,7 +3827,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
      *
      * <p>Throttle strategy:
      * <ul>
-     *   <li><b>Watercraft ([EngineInfo.Ship])</b>: Checked every 1 tick (full accuracy for buoyancy).</li>
+     *   <li><b>Watercraft ([EngineType.SHIP])</b>: Checked every 1 tick (full accuracy for buoyancy).</li>
      *   <li><b>Aircraft</b>: Sample every tick so brief water entries are visible to flight physics.</li>
      *   <li><b>Ground vehicles</b>: Checked every 4 ticks (0.2s lag is imperceptible).</li>
      * </ul>
@@ -3838,7 +3839,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         }
 
         val interval = when {
-            engineInfo is Ship -> 1
+            computed().engineType == EngineType.SHIP -> 1
             isAerialVehicle -> 1
 
             else -> 4
@@ -4812,14 +4813,16 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
     private fun updateDiveSound() {
         val sound = computed().diveSound
-        if (sound.location == SoundEvents.EMPTY.location || onGround() || deltaMovement.y >= -0.4) {
+        // 物理托管载具的 deltaMovement 不再更新，垂直速度改读物理同步值（方块/tick）。
+        val verticalMotion = VehiclePhysics.worldMotion(this).y
+        if (sound.location == SoundEvents.EMPTY.location || onGround() || verticalMotion >= -0.4) {
             SpatialSound.stopLoop(this, "dive")
             return
         }
 
         val pitch = getAttitudePitch(1f)
         val angle = (minOf(pitch, 180f - pitch) - 5f).coerceAtLeast(0f) / 85f
-        val volume = ((-deltaMovement.y - 0.4) * angle * 0.2).coerceIn(0.0, 5.0).toFloat()
+        val volume = ((-verticalMotion - 0.4) * angle * 0.2).coerceIn(0.0, 5.0).toFloat()
         SpatialSound.loopWhile(this, "dive", sound, volume > 0f, range = 1024, volume = volume * 3f)
     }
 
@@ -5632,7 +5635,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         val computed = computed()
 
         val engineType = computed.engineType
-        if (engineType == EngineType.EMPTY || usesPhysicsAudio()) return
+        if (engineType == EngineType.EMPTY || engineType == EngineType.SHIP || usesPhysicsAudio()) return
         if (engineType == EngineType.FIXED) {
             this.fixedEngine()
             return
@@ -5644,7 +5647,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
                 val serializer = when (engineType) {
                     EngineType.DRONE -> Drone.serializer()
                     EngineType.FPV_DRONE -> FpvDrone.serializer()
-                    EngineType.SHIP -> Ship.serializer()
                     EngineType.AIRCRAFT -> Aircraft.serializer()
                     EngineType.TOM6 -> Tom6.serializer()
                     EngineType.AIRSHIP -> AirShip.serializer()
