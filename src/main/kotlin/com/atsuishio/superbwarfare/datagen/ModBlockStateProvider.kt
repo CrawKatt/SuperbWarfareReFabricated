@@ -179,7 +179,7 @@ class ModBlockStateProvider(private val output: PackOutput) : DataProvider {
                 "particle" to ResourceLocation.withDefaultNamespace("block/white_concrete")
             )))
         )
-        simpleBlock(ModBlocks.FUMO_25, blockModel("fumo_25"))
+        horizontalBlock(ModBlocks.FUMO_25, blockModel("fumo_25"))
         simpleBlock(ModBlocks.TRIPOD, blockModel("tripod"))
 
         val variants = JsonObject()
