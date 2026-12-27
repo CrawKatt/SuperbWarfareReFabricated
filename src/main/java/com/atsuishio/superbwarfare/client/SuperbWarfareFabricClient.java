@@ -20,6 +20,7 @@ import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer;
 import com.atsuishio.superbwarfare.client.screens.SnapshotWarningScreen;
 import com.atsuishio.superbwarfare.client.vehicle.VehicleBoneSyncClient;
 import com.atsuishio.superbwarfare.compat.acceleratedrendering.AcceleratedRenderingCompat;
+import com.atsuishio.superbwarfare.compat.controllable.ControllableCompatHolder;
 import com.atsuishio.superbwarfare.data.DataLoader;
 import com.atsuishio.superbwarfare.event.ClickEventHandler;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
@@ -79,6 +80,7 @@ public class SuperbWarfareFabricClient implements ClientModInitializer {
         MouseMovementHandler.init();
         // 加速渲染是可选客户端模组；这里只探一次"它在不在"，不在的话整条兼容路径都不会被走到
         AcceleratedRenderingCompat.INSTANCE.init();
+        ControllableCompatHolder.registerClientBindings();
         ModSoundInstances.init();
         SoundLimit.INSTANCE.init();
         RenderFrameCallback.EVENT.register(VehiclePresentationTick.INSTANCE::onRenderTick);

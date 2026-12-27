@@ -130,6 +130,8 @@ sourceSets {
 dependencies {
     include(modImplementation(":voxel_carve-fabric:1.21.1-1.1.2-fabric.1")!!)
     include(modImplementation(":spark_core-fabric:1.21.1-2.1.3-fabric.1")!!)
+    modCompileOnly("curse.maven:controllable-317269:7411283")
+    modCompileOnly("curse.maven:framework-549225:7263626")
     testImplementation(files(sourceSets.main.get().compileClasspath))
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
