@@ -2,9 +2,10 @@ package com.atsuishio.superbwarfare.recipe
 
 import com.atsuishio.superbwarfare.Mod
 import com.atsuishio.superbwarfare.init.ModRecipes
-import com.atsuishio.superbwarfare.serialization.kserializer.SerializedIngredient
 import com.atsuishio.superbwarfare.tools.TagDataParser
-import com.atsuishio.superbwarfare.tools.serializerToJsonMapCodec
+import com.mojang.serialization.Codec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.network.codec.ByteBufCodecs
 import com.mojang.serialization.MapCodec
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -39,6 +40,8 @@ class ResearchingRecipe(
     val result: Result
 ) : Recipe<RecipeInput> {
     companion object {
+        const val MAX_COLOR = 5
+
         fun create(
             input: Ingredient,
             base: Ingredient,
@@ -86,13 +89,18 @@ class ResearchingRecipe(
         }
     }
 
-    override fun matches(container: RecipeInput, level: Level): Boolean {
-        if (container.size() < 4) return false
-        return input.test(container.getItem(0))
-                && base.test(container.getItem(1))
-                && addition.test(container.getItem(2))
-                && special.test(container.getItem(3))
-                && !result.getResult().isEmpty
+    override fun matches(
+        container: RecipeInput,
+        level: Level
+    ): Boolean {
+        if (container.size() < 4) {
+            return false
+        }
+        if (!input.test(container.getItem(0)) || !special.test(container.getItem(3))) return false
+
+        val left = container.getItem(1)
+        val right = container.getItem(2)
+        return (base.test(left) && addition.test(right)) || (base.test(right) && addition.test(left))
     }
 
     override fun assemble(input: RecipeInput, registries: HolderLookup.Provider): ItemStack =
@@ -116,6 +124,26 @@ class ResearchingRecipe(
         @SerialName("count") var count: Int = 1,
         @SerialName("nbt") var nbt: JsonObject? = null,
     ) {
+        companion object {
+            val CODEC: Codec<Result> = RecordCodecBuilder.mapCodec<Result> { builder ->
+                builder.group(
+                    Codec.STRING.optionalFieldOf("item", "")
+                        .forGetter { it.item },
+                    Codec.STRING.optionalFieldOf("tag", "")
+                        .forGetter { it.tag },
+                    Codec.INT.optionalFieldOf("count", 1)
+                        .forGetter { it.count }
+                ).apply(builder, ::Result)
+            }.codec()
+
+            val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, Result> = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, { r: Result -> r.item },
+                ByteBufCodecs.STRING_UTF8, { r: Result -> r.tag },
+                ByteBufCodecs.VAR_INT, { r: Result -> r.count },
+                ::Result
+            )
+        }
+
         @kotlinx.serialization.Transient
         @Transient
         var resultStack: ItemStack? = null
@@ -182,46 +210,18 @@ class ResearchingRecipe(
     }
 
     object Serializer : RecipeSerializer<ResearchingRecipe> {
-        @Serializable
-        private data class RecipeData(
-            @SerialName("input") val input: SerializedIngredient = Ingredient.EMPTY,
-            @SerialName("base") val base: SerializedIngredient = Ingredient.EMPTY,
-            @SerialName("addition") val addition: SerializedIngredient = Ingredient.EMPTY,
-            @SerialName("special") val special: SerializedIngredient = Ingredient.EMPTY,
-            @SerialName("selectable") val selectable: Boolean = false,
-            @SerialName("color") val color: Int = 0,
-            @SerialName("time") val time: Int = 1200,
-            @SerialName("result") val result: Result = Result(),
-        )
-
-        private val DATA_CODEC = serializerToJsonMapCodec(RecipeData.serializer())
-
-        val CODEC: MapCodec<ResearchingRecipe> = DATA_CODEC.xmap(
-            { data ->
-                ResearchingRecipe(
-                    data.input,
-                    data.base,
-                    data.addition,
-                    data.special,
-                    data.selectable,
-                    data.color.coerceIn(0, 4),
-                    data.time,
-                    data.result
-                )
-            },
-            { recipe ->
-                RecipeData(
-                    recipe.input,
-                    recipe.base,
-                    recipe.addition,
-                    recipe.special,
-                    recipe.selectable,
-                    recipe.color,
-                    recipe.time,
-                    recipe.result
-                )
-            }
-        )
+        val CODEC: MapCodec<ResearchingRecipe> = RecordCodecBuilder.mapCodec { builder ->
+            builder.group(
+                Ingredient.CODEC.fieldOf("input").forGetter { it.input },
+                Ingredient.CODEC.optionalFieldOf("base", Ingredient.EMPTY).forGetter { it.base },
+                Ingredient.CODEC.optionalFieldOf("addition", Ingredient.EMPTY).forGetter { it.addition },
+                Ingredient.CODEC.optionalFieldOf("special", Ingredient.EMPTY).forGetter { it.special },
+                Codec.BOOL.optionalFieldOf("selectable", false).forGetter { it.selectable },
+                Codec.intRange(0, MAX_COLOR).optionalFieldOf("color", 0).forGetter { it.color },
+                Codec.INT.optionalFieldOf("time", 1200).forGetter { it.time },
+                Result.CODEC.fieldOf("result").forGetter { it.result }
+            ).apply(builder, ::ResearchingRecipe)
+        }
 
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ResearchingRecipe> =
             StreamCodec.of(this::toNetwork, this::fromNetwork)
