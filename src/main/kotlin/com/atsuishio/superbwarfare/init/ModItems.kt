@@ -382,7 +382,7 @@ object ModItems {
     @JvmField val TOW_BAR = registerItem("tow_bar") { TowBarItem() }
     @JvmField val CATAPULT_SHUTTLE = registerItem("catapult_shuttle") { CatapultShuttleItem() }
     @JvmField val TURRET_CONFIGURATOR = registerItem("turret_configurator") { TurretConfiguratorItem() }
-    @JvmField val GEIGER_COUNTER = registerItem("geiger_counter")
+    @JvmField val GEIGER_COUNTER = registerItem("geiger_counter") { GeigerCounterItem() }
 
     @JvmField val TUNGSTEN_ROD = registerItem("tungsten_rod")
 
