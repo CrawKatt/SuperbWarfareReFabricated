@@ -79,6 +79,13 @@ repositories {
             includeGroup("curse.maven")
         }
     }
+
+    maven("https://maven.sighs.cc/repository/maven-public/") {
+        name = "Sighs Maven"
+        content {
+            includeGroup("com.kltyton.lumenfx")
+        }
+    }
 }
 
 base {
@@ -199,6 +206,9 @@ dependencies {
 
     // AUI
     include(modImplementation("curse.maven:apricityui-1470115:9403760")!!)
+
+    include(modImplementation("com.kltyton.lumenfx:lumenfx-fabric-1.21.1:0.4.7")!!)
+    include(modRuntimeOnly(":lumenfx-natives-linux:0.4.7")!!)
 
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.11-1.21.1-alpha-fabric.1")
 }
