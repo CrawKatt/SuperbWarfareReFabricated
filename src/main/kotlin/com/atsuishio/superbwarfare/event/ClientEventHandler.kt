@@ -115,7 +115,7 @@ object ClientEventHandler {
         HudRenderCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, feedLostPhase)
         HudRenderCallback.EVENT.register(feedLostPhase) { gui, _ -> FpvFeedLostEffect.onRenderGui(gui) }
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
-        RenderLevelStageCallback.EVENT.register(GravityBeam::render)
+        RenderLevelStageCallback.EVENT.register(GravityBeam::capture)
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
         var currentLevel: net.minecraft.client.multiplayer.ClientLevel? = null
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register { _, level ->
