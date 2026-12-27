@@ -74,8 +74,11 @@ open class ChargingStationBlock : BaseEntityBlock(Properties.of().sound(SoundTyp
         return RenderShape.MODEL
     }
 
+    protected open val stationType: BlockEntityType<ChargingStationBlockEntity>
+        get() = ModBlockEntities.CHARGING_STATION
+
     override fun newBlockEntity(pPos: BlockPos, pState: BlockState): BlockEntity? {
-        return ChargingStationBlockEntity(pPos, pState)
+        return stationType.create(pPos, pState)
     }
 
     override fun <T : BlockEntity> getTicker(
@@ -86,7 +89,7 @@ open class ChargingStationBlock : BaseEntityBlock(Properties.of().sound(SoundTyp
         if (!pLevel.isClientSide) {
             return createTickerHelper(
                 pBlockEntityType,
-                ModBlockEntities.CHARGING_STATION,
+                stationType,
                 ChargingStationBlockEntity::serverTick
             )
         }
@@ -154,7 +157,7 @@ open class ChargingStationBlock : BaseEntityBlock(Properties.of().sound(SoundTyp
     ): ItemStack {
         val itemstack = ItemStack(this)
 
-        level.getBlockEntity(pos, ModBlockEntities.CHARGING_STATION)
+        level.getBlockEntity(pos, stationType)
             .ifPresent { blockEntity ->
                 blockEntity.saveToItem(itemstack, level.registryAccess())
             }

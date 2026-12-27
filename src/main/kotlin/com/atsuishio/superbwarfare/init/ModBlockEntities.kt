@@ -40,6 +40,12 @@ object ModBlockEntities {
         ).build(null)
     }
 
+    val NUCLEAR_CHARGING_STATION = registerBlockEntity("nuclear_charging_station") {
+        BlockEntityType.Builder.of<ChargingStationBlockEntity>(
+            ::NuclearChargingStationBlockEntity, ModBlocks.NUCLEAR_CHARGING_STATION
+        ).build(null)
+    }
+
     @JvmField
     val CREATIVE_CHARGING_STATION = registerBlockEntity("creative_charging_station") {
         BlockEntityType.Builder.of(

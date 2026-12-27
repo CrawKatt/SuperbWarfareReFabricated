@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.data.gun.value.AttachmentType
 import com.atsuishio.superbwarfare.datagen.builder.ResearchingRecipeBuilder
 import com.atsuishio.superbwarfare.datagen.builder.UpgradeRecipeBuilder
 import com.atsuishio.superbwarfare.datagen.builder.VehicleAssemblingRecipeBuilder
+import com.atsuishio.superbwarfare.datagen.builder.NuclearChargingRecipeBuilder
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.init.ModItems.Materials
 import com.atsuishio.superbwarfare.init.ModTags.commonItemTag
@@ -66,6 +67,7 @@ class ModRecipeProvider(output: PackOutput, registries: CompletableFuture<Holder
         buildMiscRecipes(writer)
         buildSpecialRecipes(writer)
         buildResearchRecipes(writer)
+        buildNuclearChargingRecipes(writer)
     }
 
     enum class GunRarity {
@@ -2122,13 +2124,22 @@ class ModRecipeProvider(output: PackOutput, registries: CompletableFuture<Holder
                 .define('b', INGOTS_STEEL)
                 .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
                 .save(writer, loc(getItemName(ModItems.VEHICLE_RESET_KIT)))
-            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.YELLOW_CAKE)
-                .requires(Ingredient.of(INGOTS_URANIUM), 4)
-                .requires(Items.WATER_BUCKET)
-                .requires(Items.PAPER)
-                .requires(ItemTags.COALS)
-                .unlockedBy(getHasName(ModItems.URANIUM_INGOT), has(INGOTS_URANIUM))
-                .save(writer, loc(getItemName(ModItems.YELLOW_CAKE)))
+        }
+
+        private fun buildNuclearChargingRecipes(writer: RecipeOutput) {
+            val cake = ModItems.YELLOW_CAKE
+            NuclearChargingRecipeBuilder(Ingredient.of(commonItemTag("raw_materials/uranium")), 4, 512, 800, cake)
+                .save(writer, loc("raw_uranium"))
+            NuclearChargingRecipeBuilder(Ingredient.of(commonItemTag("ores/uranium")), 4, 512, 800, cake)
+                .save(writer, loc("uranium_ore"))
+            NuclearChargingRecipeBuilder(Ingredient.of(INGOTS_URANIUM), 1, 16384, 2000)
+                .save(writer, loc("uranium_ingot"))
+            NuclearChargingRecipeBuilder(Ingredient.of(STORAGE_BLOCK_URANIUM), 1, 16384, 20000)
+                .save(writer, loc("uranium_block"))
+            NuclearChargingRecipeBuilder(Ingredient.of(cake), 1, 65536, 6000)
+                .save(writer, loc("yellow_cake"))
+            NuclearChargingRecipeBuilder(Ingredient.of(ModItems.SUSPICIOUS_YELLOW_CAKE), 1, 65536, 6500)
+                .save(writer, loc("suspicious_yellow_cake"))
         }
 
         private fun buildBlockRecipes(writer: RecipeOutput) {
@@ -2197,6 +2208,16 @@ class ModRecipeProvider(output: PackOutput, registries: CompletableFuture<Holder
                 .define('d', ModItems.CELL)
                 .unlockedBy(getHasName(ModItems.CELL), has(ModItems.CELL))
                 .save(writer, loc(getItemName(ModItems.CHARGING_STATION)))
+            ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.NUCLEAR_CHARGING_STATION)
+                .pattern("ada")
+                .pattern("bcb")
+                .pattern("aaa")
+                .define('a', STORAGE_BLOCK_LEAD)
+                .define('b', ModItems.LARGE_BATTERY_PACK)
+                .define('c', ModItems.CHARGING_STATION)
+                .define('d', Items.WATER_BUCKET)
+                .unlockedBy(getHasName(ModItems.CHARGING_STATION), has(ModItems.CHARGING_STATION))
+                .save(writer, loc(getItemName(ModItems.NUCLEAR_CHARGING_STATION)))
             ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModItems.WEAPON_REPAIR_STATION)
                 .pattern("sss")
                 .pattern("rkr")

@@ -74,6 +74,7 @@ class ModBlockStateProvider(private val output: PackOutput) : DataProvider {
         horizontalBlock(ModBlocks.SMALL_CONTAINER, blockModel("small_container"))
         horizontalBlock(ModBlocks.LUCKY_CONTAINER, blockModel("container"))
         horizontalBlock(ModBlocks.CHARGING_STATION, blockModel("charging_station"))
+        horizontalBlock(ModBlocks.NUCLEAR_CHARGING_STATION, blockModel("nuclear_charging_station"))
         horizontalBlock(ModBlocks.CREATIVE_CHARGING_STATION, blockModel("creative_charging_station"))
         horizontalBlock(
             ModBlocks.VEHICLE_DEPLOYER,

@@ -21,6 +21,10 @@ object ModRecipes {
         registerSerializer("smoke_dye", SimpleCraftingRecipeSerializer(::SmokeDyeRecipe))
 
     @JvmField
+    val NUCLEAR_CHARGING_SERIALIZER: RecipeSerializer<NuclearChargingRecipe> =
+        registerSerializer("nuclear_charging_station", NuclearChargingRecipe.Serializer)
+
+    @JvmField
     val VEHICLE_ASSEMBLING_SERIALIZER: RecipeSerializer<VehicleAssemblingRecipe> =
         registerSerializer("vehicle_assembling", VehicleAssemblingRecipeSerializer)
 
@@ -39,6 +43,12 @@ object ModRecipes {
     @JvmField
     val SEA_MINE_UPGRADE_SERIALIZER: RecipeSerializer<SeaMineUpgradeRecipe> =
         registerSerializer("sea_mine_upgrade", SimpleCraftingRecipeSerializer(::SeaMineUpgradeRecipe))
+
+    @JvmField
+    val NUCLEAR_CHARGING_TYPE: RecipeType<NuclearChargingRecipe> =
+        registerType("nuclear_charging_station", object : RecipeType<NuclearChargingRecipe> {
+            override fun toString() = Mod.MODID + ":nuclear_charging_station"
+        })
 
     @JvmField
     val VEHICLE_ASSEMBLING_TYPE: RecipeType<VehicleAssemblingRecipe> =

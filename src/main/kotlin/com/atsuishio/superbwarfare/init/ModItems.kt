@@ -532,8 +532,9 @@ object ModItems {
     @JvmField val DRAGON_TEETH = registerBlock(ModBlocks.DRAGON_TEETH)
     @JvmField val REFORGING_TABLE = registerBlock(ModBlocks.REFORGING_TABLE)
     @JvmField val RESONANCE_BASE = registerBlock("resonance_base") { ResonanceBaseBlockItem() }
-    @JvmField val CHARGING_STATION = registerBlock("charging_station") { ChargingStationBlockItem() }
+    @JvmField val CHARGING_STATION = registerBlock("charging_station") { ChargingStationBlockItem(ModBlocks.CHARGING_STATION) }
     @JvmField val CREATIVE_CHARGING_STATION = registerBlock("creative_charging_station") { CreativeChargingStationBlockItem() }
+    @JvmField val NUCLEAR_CHARGING_STATION = registerBlock("nuclear_charging_station") { NuclearChargingStationBlockItem() }
     @JvmField val BIOGAS_GENERATOR = registerBlock(ModBlocks.BIOGAS_GENERATOR)
     @JvmField val LEAD_BLOCK = registerBlock(ModBlocks.LEAD_BLOCK)
     @JvmField val STEEL_BLOCK = registerBlock(ModBlocks.STEEL_BLOCK)

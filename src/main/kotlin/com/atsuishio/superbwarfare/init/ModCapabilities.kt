@@ -43,10 +43,12 @@ object ModCapabilities {
 
     @JvmStatic
     fun init() {
-        EnergyStorage.SIDED.registerForBlockEntity(
-            ChargingStationBlockEntity::getEnergyStorage,
-            ModBlockEntities.CHARGING_STATION
-        )
+        for (station in listOf(ModBlockEntities.CHARGING_STATION, ModBlockEntities.NUCLEAR_CHARGING_STATION)) {
+            EnergyStorage.SIDED.registerForBlockEntity(
+                ChargingStationBlockEntity::getEnergyStorage,
+                station
+            )
+        }
 
         EnergyStorage.SIDED.registerForBlockEntity(
             CreativeChargingStationBlockEntity::getEnergyStorage,
@@ -68,24 +70,26 @@ object ModCapabilities {
             ModItems.CREATIVE_CHARGING_STATION
         )
 
-        ITEM_HANDLER_BLOCK.registerForBlockEntity(
-            { be: ChargingStationBlockEntity, ctx: Direction? ->
-                if (ctx == null || be.isRemoved) return@registerForBlockEntity null
+        for (station in listOf(ModBlockEntities.CHARGING_STATION, ModBlockEntities.NUCLEAR_CHARGING_STATION)) {
+            ITEM_HANDLER_BLOCK.registerForBlockEntity(
+                { be: ChargingStationBlockEntity, ctx: Direction? ->
+                    if (ctx == null || be.isRemoved) return@registerForBlockEntity null
 
-                val itemHandlers = arrayOf<IItemHandler>(
-                    SidedInvWrapper(be, Direction.UP),
-                    SidedInvWrapper(be, Direction.DOWN),
-                    SidedInvWrapper(be, Direction.NORTH)
-                )
+                    val itemHandlers = arrayOf<IItemHandler>(
+                        SidedInvWrapper(be, Direction.UP),
+                        SidedInvWrapper(be, Direction.DOWN),
+                        SidedInvWrapper(be, Direction.NORTH)
+                    )
 
-                when (ctx) {
-                    Direction.UP -> itemHandlers[0]
-                    Direction.DOWN -> itemHandlers[1]
-                    else -> itemHandlers[2]
-                }
-            },
-            ModBlockEntities.CHARGING_STATION
-        )
+                    when (ctx) {
+                        Direction.UP -> itemHandlers[0]
+                        Direction.DOWN -> itemHandlers[1]
+                        else -> itemHandlers[2]
+                    }
+                },
+                station
+            )
+        }
 
         ITEM_HANDLER_BLOCK.registerForBlockEntity(
             { obj: SuperbItemInterfaceBlockEntity, _ ->
