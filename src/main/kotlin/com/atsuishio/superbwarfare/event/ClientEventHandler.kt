@@ -39,9 +39,9 @@ import com.atsuishio.superbwarfare.data.attachment.SubWeaponInfo
 import com.atsuishio.superbwarfare.data.gun.*
 import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineType
 import com.atsuishio.superbwarfare.data.vehicle.subdata.VehicleType
-import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.projectile.ProjectileEntity
 import com.atsuishio.superbwarfare.entity.vehicle.Type63Entity
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleCameraUtils
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.LungeMine
@@ -59,6 +59,7 @@ import com.mojang.math.Axis
 import net.minecraft.ChatFormatting
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.ReceivingLevelScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
@@ -80,6 +81,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import com.atsuishio.superbwarfare.event.custom.InteractionKeyMappingTriggeredCallback
 import com.atsuishio.superbwarfare.event.custom.ClientPlayerCloneCallback
 import com.atsuishio.superbwarfare.event.custom.RenderGuiOverlayCallback
@@ -134,6 +136,15 @@ object ClientEventHandler {
 
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             onPlayerLoggedIn()
+            VehicleHudOverlay.preload()
+        }
+
+        ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+            if (screen is ReceivingLevelScreen) {
+                ScreenEvents.beforeRender(screen).register { _, graphics, _, _, _ ->
+                    VehicleHudOverlay.warmUp(graphics)
+                }
+            }
         }
 
         ClientEntityEvents.ENTITY_UNLOAD.register { entity, _ ->
