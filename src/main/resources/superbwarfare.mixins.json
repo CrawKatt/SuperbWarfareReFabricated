@@ -63,7 +63,6 @@
     "ItemInHandLayerMixin",
     "ItemInHandRendererMixin",
     "KeyboardHandlerMixin",
-    "JadeRayTracingMixin",
     "KeyboardInputMixin",
     "KeymappingMixin",
     "LevelRendererMixin",
@@ -86,7 +85,8 @@
     "PostPassMixin",
     "RenderTargetMixin",
     "ScreenAccessor",
-    "SoundEngineMixin"
+    "SoundEngineMixin",
+    "jade.RayTracingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
