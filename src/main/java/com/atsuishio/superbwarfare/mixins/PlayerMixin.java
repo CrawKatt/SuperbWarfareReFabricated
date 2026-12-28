@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.atsuishio.superbwarfare.event.custom.LivingDamagePostCallback;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.fastrope.FastRopeEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleEntityCollisionUtils;
 import com.atsuishio.superbwarfare.item.trinket.ParachuteItem;
 import com.atsuishio.superbwarfare.item.weapon.BeastItem;
@@ -63,7 +64,7 @@ public abstract class PlayerMixin extends Entity {
      */
     @Inject(method = "wantsToStopRiding", at = @At("HEAD"), cancellable = true)
     public void shouldDismountInjection(CallbackInfoReturnable<Boolean> cir) {
-        if (this.getRootVehicle() instanceof VehicleEntity) {
+        if (this.getRootVehicle() instanceof VehicleEntity || this.getVehicle() instanceof FastRopeEntity) {
             cir.setReturnValue(false);
         }
     }

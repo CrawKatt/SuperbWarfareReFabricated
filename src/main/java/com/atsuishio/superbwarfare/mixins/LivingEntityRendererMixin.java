@@ -3,8 +3,10 @@ package com.atsuishio.superbwarfare.mixins;
 import com.atsuishio.superbwarfare.client.renderer.special.PhosphorusFireRenderer;
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.fastrope.FastRopeEntity;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleVecUtils;
 import com.atsuishio.superbwarfare.event.ClientEventHandler;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -32,6 +34,14 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
 
     protected LivingEntityRendererMixin(EntityRendererProvider.Context pContext) {
         super(pContext);
+    }
+
+    @ModifyExpressionValue(
+            method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isPassenger()Z")
+    )
+    private boolean superbwarfare$shouldRiderSit(boolean riding, T entity) {
+        return riding && (!(entity.getVehicle() instanceof FastRopeEntity rope) || rope.shouldRiderSit());
     }
 
     @Inject(method = "setupRotations", at = @At("HEAD"), cancellable = true)

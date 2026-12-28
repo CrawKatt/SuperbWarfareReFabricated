@@ -31,6 +31,7 @@ object ModEntityRenderers {
         EntityRendererRegistry.register(ModEntities.MINI_BOMB, ::BasicProjectileRenderer)
         EntityRendererRegistry.register(ModEntities.SMOKE_GUN_GRENADE, ::BasicProjectileRenderer)
         EntityRendererRegistry.register(ModEntities.TARGET, ::TargetRenderer)
+        EntityRendererRegistry.register(ModEntities.FAST_ROPE, ::FastRopeRenderer)
         EntityRendererRegistry.register(ModEntities.RC_OPERATOR_BODY, ::RCOperatorBodyRenderer)
         EntityRendererRegistry.register(ModEntities.DRONE, ::BasicVehicleRenderer)
         EntityRendererRegistry.register(ModEntities.FPV_DRONE, ::BasicVehicleRenderer)

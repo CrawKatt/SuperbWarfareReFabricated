@@ -13,6 +13,7 @@ import com.atsuishio.superbwarfare.entity.living.TargetEntity
 import com.atsuishio.superbwarfare.entity.mixin.ICustomKnockback
 import com.atsuishio.superbwarfare.entity.projectile.PerkAwareProjectile
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.entity.vehicle.fastrope.FastRopeEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.custom.LivingIncomingDamageCallback
 import com.atsuishio.superbwarfare.init.*
@@ -733,7 +734,9 @@ object LivingEventHandler {
 
     @JvmStatic
     fun onEntityFall(entity: LivingEntity, fallDistance: Float, damageMultiplier: Float): Boolean {
-        return entity.vehicle is VehicleEntity
+        val mount = entity.vehicle
+        return mount is VehicleEntity || (mount is FastRopeEntity && mount.ownerId == entity.id &&
+                mount.getPhase() == FastRopeEntity.Phase.SLIDING)
     }
 
     @JvmStatic
