@@ -25,6 +25,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.equals("com.atsuishio.superbwarfare.mixins.ClipContextMixin") && FabricLoader.getInstance().isModLoaded("porting_lib_base")) return false;
         if (mixinClassName.contains(".tacz.")) return TaczCompat.isCompatible();
+        if (mixinClassName.contains(".mixins.jade.")) {
+            return getClass().getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+        }
         return true;
     }
 
