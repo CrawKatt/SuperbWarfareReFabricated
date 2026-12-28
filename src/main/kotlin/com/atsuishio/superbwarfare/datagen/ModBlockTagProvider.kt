@@ -157,6 +157,7 @@ class ModBlockTagProvider(
             .add(ModBlocks.CHARGING_STATION, ModBlocks.CREATIVE_CHARGING_STATION, ModBlocks.NUCLEAR_CHARGING_STATION)
         this.tag(ModTags.Blocks.VEHICLE_PASS_THROUGH)
             .addTag(BlockTags.SWORD_EFFICIENT)
+            .addTag(BlockTags.LEAVES)
 
         this.tag(ModTags.Blocks.ORES)
             .addTag(commonBlockTag("ores/lead"))
