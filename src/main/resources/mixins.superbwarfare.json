@@ -13,6 +13,8 @@
     "BlockLightPropertiesMixin",
     "BlockStateMixin",
     "ChunkLightSourcesMixin",
+    "BlockShapeManagerMixin",
+    "TerrainSamplesMixin",
     "ClientboundSetPassengersPacketMixin",
     "ClipContextMixin",
     "CreativeModeTabsMixin",
