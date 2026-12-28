@@ -8,6 +8,7 @@ import cn.solarmoon.spark_core.util.PPhase
 import com.atsuishio.superbwarfare.Mod.Companion.loc
 import com.atsuishio.superbwarfare.compat.valkyrienskies.VSBindings
 import com.atsuishio.superbwarfare.compat.valkyrienskies.VSPlatformSource
+import com.atsuishio.superbwarfare.compat.valkyrienskies.VSReactions
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.event.custom.ServerEntityJoinCallback
 import com.atsuishio.superbwarfare.physics.VehicleBody
@@ -30,6 +31,15 @@ internal class PlatformRuntime(private val api: VSBindings) {
     val supports = ConcurrentHashMap<PhysicsRigidBody, BodySupport>()
     val managers = ConcurrentHashMap<PhysicsRigidBody, PlatformWorld>()
     private var warned = false
+    private val reactions by lazy {
+        try {
+            VSReactions(worlds.values).register()
+        } catch (error: LinkageError) {
+            LogUtils.getLogger().warn("VS vehicle forces unavailable", error)
+        } catch (error: Exception) {
+            LogUtils.getLogger().warn("VS vehicle forces unavailable", error)
+        }
+    }
 
     fun register() {
         val joinPhase = loc("moving_platform_join")
@@ -109,7 +119,9 @@ internal class PlatformRuntime(private val api: VSBindings) {
     }
 
     fun tick(level: ServerLevel) {
-        worlds[level]?.collect(level.gameTime)
+        val manager = worlds[level] ?: return
+        reactions
+        manager.collect(level.gameTime)
     }
 
     fun block(level: ServerLevel, pos: BlockPos) {
