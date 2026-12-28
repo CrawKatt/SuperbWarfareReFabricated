@@ -36,6 +36,7 @@ object VehicleVecUtils {
     @JvmStatic
     fun getSubmergedHeight(entity: Entity): Double {
         val fluidState = entity.level().getFluidState(entity.blockPosition())
+        if (entity is VehicleEntity) entity.getSubmergedHeight(fluidState.type)?.let { return it }
 
         return when {
             fluidState.`is`(FluidTags.WATER) -> entity.getFluidHeight(FluidTags.WATER)

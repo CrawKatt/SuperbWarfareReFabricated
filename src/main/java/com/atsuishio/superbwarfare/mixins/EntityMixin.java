@@ -15,6 +15,7 @@ import com.atsuishio.superbwarfare.item.gun.special.SuperStarShooterItem;
 import com.atsuishio.superbwarfare.tools.OBB;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -240,12 +241,17 @@ public abstract class EntityMixin implements OBBHitter {
     // Vanilla scans every cell of the broad-phase box, including the gaps between parts.
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
-    private FluidState sbw$vehicleFluidContact(Level level, BlockPos pos, Operation<FluidState> original) {
+    private FluidState sbw$vehicleFluidContact(Level level, BlockPos pos, Operation<FluidState> original, @Local AABB bounds) {
         var fluid = original.call(level, pos);
-        if ((Object) this instanceof VehicleEntity vehicle && vehicle.getPhysicsBoundsOnly() && !fluid.isEmpty()) {
-            var cell = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1,
-                    pos.getY() + fluid.getHeight(level, pos), pos.getZ() + 1);
-            if (!vehicle.intersectsVehicleParts(cell)) return Fluids.EMPTY.defaultFluidState();
+        if ((Object) this instanceof VehicleEntity vehicle && !fluid.isEmpty()) {
+            double surface = pos.getY() + fluid.getHeight(level, pos);
+            if (vehicle.getPhysicsBoundsOnly()) {
+                var cell = new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, surface, pos.getZ() + 1);
+                if (!vehicle.intersectsVehicleParts(cell)) return Fluids.EMPTY.defaultFluidState();
+            }
+            if (surface >= bounds.minY) {
+                vehicle.recordFluidContact(fluid.getType(), surface - bounds.minY);
+            }
         }
         return fluid;
     }

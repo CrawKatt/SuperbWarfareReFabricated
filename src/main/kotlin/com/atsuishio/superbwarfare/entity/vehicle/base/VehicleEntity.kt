@@ -19,7 +19,6 @@ import com.atsuishio.superbwarfare.client.lighting.VehicleLightingHandler
 import com.atsuishio.superbwarfare.client.model.entity.VehicleModelInstance
 import com.atsuishio.superbwarfare.config.server.SyncConfig
 import com.atsuishio.superbwarfare.config.server.VehicleConfig
-import com.atsuishio.superbwarfare.data.DataLoader
 import com.atsuishio.superbwarfare.data.gun.AmmoConsumer
 import com.atsuishio.superbwarfare.data.gun.GunData
 import com.atsuishio.superbwarfare.data.gun.GunProp
@@ -28,7 +27,6 @@ import com.atsuishio.superbwarfare.data.vehicle.DefaultVehicleData
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData
 import com.atsuishio.superbwarfare.data.vehicle.VehiclePropertyModifier
 import com.atsuishio.superbwarfare.data.vehicle.subdata.*
-import com.atsuishio.superbwarfare.data.vehicle.subdata.EngineInfo.*
 import com.atsuishio.superbwarfare.entity.IBvrSyncableEntity
 import com.atsuishio.superbwarfare.entity.OBBEntity
 import com.atsuishio.superbwarfare.entity.getValue
@@ -88,6 +86,7 @@ import com.atsuishio.superbwarfare.world.saveddata.TDMSavedData
 import com.google.common.collect.ImmutableList
 import com.jme3.bullet.collision.PhysicsCollisionObject
 import com.mojang.math.Axis
+import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext
 import net.minecraft.ChatFormatting
 import net.minecraft.client.CameraType
@@ -100,7 +99,6 @@ import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.nbt.*
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.protocol.Packet
@@ -136,6 +134,8 @@ import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.gameevent.GameEvent
+import net.minecraft.world.level.material.FlowingFluid
+import net.minecraft.world.level.material.Fluid
 import net.minecraft.world.level.material.PushReaction
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec2
@@ -448,8 +448,6 @@ open class VehicleEntity(pEntityType: EntityType<*>, pLevel: Level) : Entity(pEn
 
     open var obb = listOf<OBBInfo>()
         protected set
-
-    open var engineInfo: EngineInfo? = null
 
     protected var interpolationSteps = 0
     protected var xO = 0.0
@@ -1431,8 +1429,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     internal var groundRunningSound: GroundRunningSound? = null
     private val firingSounds = mutableSetOf<String>()
 
-    open var targetSpeed = 0.0
-
     open var rudderRot = 0f
     open var rudderRotO = 0f
     open var leftWheelRot = 0f
@@ -1460,11 +1456,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
     open var engineStart = false
     open var engineStartOver = false
-    open var holdTick = 0
-    open var holdPowerTick = 0
-
-    open var holdPitchTick = 0
-    open var deltaPitch = 0f
 
     open var liftSpeed = 0f
     open var destroyRot = 0f
@@ -3830,6 +3821,19 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         }
     }
 
+    // Vanilla only caches water and lava. Flight also needs contact with untagged fluids.
+    private var sampledFluidHeights: Object2DoubleArrayMap<Fluid>? = null
+    val hasFluidContact: Boolean get() = !sampledFluidHeights.isNullOrEmpty()
+
+    fun recordFluidContact(fluid: Fluid, depth: Double) {
+        val heights = sampledFluidHeights ?: return
+        val type = if (fluid is FlowingFluid) fluid.source else fluid
+        if (!heights.containsKey(type) || depth > heights.getDouble(type)) heights.put(type, depth)
+    }
+
+    fun getSubmergedHeight(fluid: Fluid): Double? =
+        sampledFluidHeights?.getDouble(if (fluid is FlowingFluid) fluid.source else fluid)
+
     /**
      * Throttles vanilla fluid-state scanning for vehicle entities to conserve CPU.
      *
@@ -3850,9 +3854,10 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
             return super.updateInWaterStateAndDoFluidPushing()
         }
 
+        val aircraft = isAerialVehicle
         val interval = when {
             computed().engineType == EngineType.SHIP -> 1
-            isAerialVehicle -> 1
+            aircraft -> 1
 
             else -> 4
         }
@@ -3861,6 +3866,12 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
             return isInWater
         }
 
+        if (aircraft) {
+            if (sampledFluidHeights == null) sampledFluidHeights = Object2DoubleArrayMap()
+            sampledFluidHeights?.clear()
+        } else {
+            sampledFluidHeights = null
+        }
         return super.updateInWaterStateAndDoFluidPushing()
     }
 
@@ -4110,6 +4121,9 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
         if (this.level().isClientSide) {
             updateLoopSounds()
+            if (computed.engineType == EngineType.AIRSHIP && hasFluidContact) {
+                VehicleEffectUtils.airshipWake(this)
+            }
         } else {
             updateDiveSound()
 
@@ -4261,9 +4275,12 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
         this.handleClientSync()
 
-        if (this.level() is ServerLevel && this.health <= 0 && !isWreck) {
-            isWreck = true
-            destroy()
+        if (this.level() is ServerLevel) {
+            if (this.health <= 0 && !isWreck) {
+                isWreck = true
+                destroy()
+            }
+            if (computed.engineType != EngineType.AIRSHIP) updateVehicleLoopSound()
         }
 
         if (isWreck) {
@@ -4820,6 +4837,19 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         }
     }
 
+    private fun updateVehicleLoopSound() {
+        val data = computed()
+        val sound = data.loopSound
+        if (isWreck || isRemoved || sound.location == SoundEvents.EMPTY.location ||
+            data.loopSoundRange <= 0f || data.loopSoundVolume <= 0f) {
+            SpatialSound.stopLoop(this, "vehicle_loop")
+            return
+        }
+
+        SpatialSound.loopWhile(this, "vehicle_loop", sound, true, range = data.loopSoundRange,
+            volume = data.loopSoundVolume, pitch = 1f)
+    }
+
     private fun updateDiveSound() {
         val sound = computed().diveSound
         // 物理托管载具的 deltaMovement 不再更新，垂直速度改读物理同步值（方块/tick）。
@@ -4853,7 +4883,8 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
             if (sound == SoundEvents.EMPTY) continue
             firingSounds.add(name)
             SpatialSound.loopWhile(this, "fire:$name", sound, true,
-                volume = weaponShootingVolume(name) * gain, pitch = weaponShootingPitch(name).coerceAtLeast(0.01f))
+                volume = weaponShootingVolume(name) * gain, pitch = weaponShootingPitch(name).coerceAtLeast(0.01f),
+                position = getShootPos(name, 1f))
         }
     }
 
@@ -4870,7 +4901,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
 
     open fun weaponShootingVolume(weaponName: String): Float {
         val gunData = getGunData(weaponName) ?: return 0f
-        return gunData.shootTimer.get() * 0.25f
+        return gunData.shootTimer.get() * 0.15f
     }
 
     open fun weaponShootingPitch(weaponName: String): Float {
@@ -5641,38 +5672,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     }
 
     open fun travel() {
-        val computed = computed()
-
-        val engineType = computed.engineType
-        if (engineType == EngineType.EMPTY || engineType == EngineType.SHIP || usesPhysicsAudio()) return
-        if (engineType == EngineType.FIXED) {
-            this.fixedEngine()
-            return
-        }
-
-        if (this.engineInfo == null) {
-            val engineInfo = computed.engineInfo
-            try {
-                val serializer = when (engineType) {
-                    EngineType.DRONE -> Drone.serializer()
-                    EngineType.FPV_DRONE -> FpvDrone.serializer()
-                    EngineType.TOM6 -> Tom6.serializer()
-                    EngineType.AIRSHIP -> AirShip.serializer()
-
-                    else -> null
-                }
-
-                this.engineInfo = if (serializer == null) {
-                    null
-                } else {
-                    DataLoader.JSON.decodeFromJsonElement(serializer, engineInfo)
-                }
-            } catch (e: Exception) {
-                Mod.LOGGER.error("Failed to parse engine info for vehicle {}, {}", this, e)
-            }
-        } else {
-            this.engineInfo!!.work(this)
-        }
+        if (computed().engineType == EngineType.FIXED) fixedEngine()
     }
 
     open fun getVehicleTransform(ticks: Float): Matrix4d {
@@ -6433,11 +6433,6 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     open fun hasSmokeDecoy() = computed().smokeDecoy
 
     private fun usesGroundAudio() = computed().engineType.usesGroundMotor
-
-    private fun usesPhysicsAudio() = usesGroundAudio() || when (computed().engineType) {
-        EngineType.HELICOPTER, EngineType.AIRCRAFT -> true
-        else -> false
-    }
 
     /**
      * 撬棍shift+右键收回载具时返还的物品
