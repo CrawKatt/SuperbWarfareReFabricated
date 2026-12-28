@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare.mixins;
 
 import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightRenderer;
+import com.atsuishio.superbwarfare.client.map.TacticalMapCache;
 import com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer;
 import com.atsuishio.superbwarfare.compat.shader.ShaderCompat;
 import com.atsuishio.superbwarfare.entity.vehicle.utils.DeckPresentation;
@@ -19,7 +20,10 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,6 +33,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public class LevelRendererMixin {
+
+    @Inject(method = "blockChanged", at = @At("HEAD"), require = 0)
+    private void superbWarfare$mapChanged(BlockGetter level, BlockPos pos, BlockState before,
+                                         BlockState after, int flags, CallbackInfo ci) {
+        TacticalMapCache.blockChanged(level, pos);
+    }
 
     @Shadow
     private int ticks;

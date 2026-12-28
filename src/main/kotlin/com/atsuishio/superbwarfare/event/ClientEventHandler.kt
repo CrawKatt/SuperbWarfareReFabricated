@@ -78,6 +78,7 @@ import net.minecraft.world.phys.Vec3
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents
 import com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents
+import com.atsuishio.superbwarfare.client.map.TacticalMapChunkListener
 import net.fabricmc.fabric.api.event.Event
 import net.minecraft.client.Camera
 import org.joml.Matrix4f
@@ -120,10 +121,12 @@ object ClientEventHandler {
         var currentLevel: net.minecraft.client.multiplayer.ClientLevel? = null
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register { _, level ->
             currentLevel?.let(VehiclePhysicsLifecycleEvents::onLevelUnload)
+            currentLevel?.let(TacticalMapChunkListener::onLevelUnload)
             currentLevel = level
         }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
             currentLevel?.let(VehiclePhysicsLifecycleEvents::onLevelUnload)
+            currentLevel?.let(TacticalMapChunkListener::onLevelUnload)
             currentLevel = null
             GravityBeam.logout()
             clearClientEffects()
