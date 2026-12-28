@@ -124,10 +124,10 @@ object PlayerEventHandler {
     }
 
     private fun handleRespawnAutoArmor(player: Player) {
-        if (!GameplayConfig.RESPAWN_AUTO_ARMOR.get()) return
+        if (player !is ServerPlayer || !GameplayConfig.RESPAWN_AUTO_ARMOR.get()) return
 
         val armor = player.getItemBySlot(EquipmentSlot.CHEST)
-        if (armor == ItemStack.EMPTY) return
+        if (armor.isEmpty) return
 
         val tag = NBTTool.getTag(armor)
         val armorPlate = tag.getDouble("ArmorPlate")
@@ -139,34 +139,30 @@ object PlayerEventHandler {
             armorLevel = MiscConfig.HEAVY_MILITARY_ARMOR_LEVEL.get()
         }
 
-        if (armorPlate >= armorLevel * MiscConfig.ARMOR_POINT_PER_LEVEL.get()) return
+        val points = MiscConfig.ARMOR_POINT_PER_LEVEL.get()
+        val capacity = armorLevel * points.toDouble()
+        if (points <= 0 || armorPlate >= capacity) return
+        var remaining = ceil((capacity - armorPlate) / points).toInt()
 
         for (stack in player.getInventory().items) {
             if (stack.`is`(ModItems.ARMOR_PLATE)) {
                 val stackTag = NBTTool.getTag(stack)
                 if (stackTag.getBoolean("Infinite")) {
-                    tag.putDouble("ArmorPlate", (armorLevel * MiscConfig.ARMOR_POINT_PER_LEVEL.get()).toDouble())
-                    if (player is ServerPlayer) {
-                        player.level().playSound(
-                            null,
-                            player.onPos,
-                            SoundEvents.ARMOR_EQUIP_IRON.value(),
-                            SoundSource.PLAYERS,
-                            0.5f,
-                            1f
-                        )
-                    }
-                } else {
-                    var index0 = 0
-                    while (index0 < ceil(((armorLevel * MiscConfig.ARMOR_POINT_PER_LEVEL.get()) - armorPlate) / MiscConfig.ARMOR_POINT_PER_LEVEL.get())) {
-                        stack.finishUsingItem(player.level(), player)
-                        index0++
-                    }
+                    tag.putDouble("ArmorPlate", capacity)
+                    NBTTool.saveTag(armor, tag)
+                    player.level().playSound(
+                        null, player.onPos, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5f, 1f
+                    )
+                    return
                 }
+                // finishUsingItem saves each plate directly to the chest stack.
+                while (remaining > 0 && !stack.isEmpty) {
+                    stack.finishUsingItem(player.level(), player)
+                    remaining--
+                }
+                if (remaining == 0) return
             }
         }
-
-        NBTTool.saveTag(armor, tag)
     }
 
     @JvmStatic

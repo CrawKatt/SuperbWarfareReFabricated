@@ -1,8 +1,6 @@
 package com.atsuishio.superbwarfare.client.renderer.gun
 
 import com.atsuishio.superbwarfare.init.ModCapabilities
-import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightRenderer
-
 import com.atsuishio.superbwarfare.capability.player.PlayerSpinState
 import com.atsuishio.superbwarfare.client.ClientRenderHandler
 import com.atsuishio.superbwarfare.client.animation.AnimationCurves
@@ -11,6 +9,7 @@ import com.atsuishio.superbwarfare.client.charm.CharmRuntime
 import com.atsuishio.superbwarfare.client.charm.CharmSnapshot
 import com.atsuishio.superbwarfare.client.lighting.FlashlightHandler
 import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightHandler
+import com.atsuishio.superbwarfare.client.lighting.GunMuzzleLightRenderer
 import com.atsuishio.superbwarfare.client.model.attachment.BedrockAttachmentModel
 import com.atsuishio.superbwarfare.client.model.gun.GeoGunModel
 import com.atsuishio.superbwarfare.client.overlay.OverlayTraceHandler
@@ -482,7 +481,7 @@ open class GeoGunRenderer : AbstractGeoItemRendererV2(), BuiltinItemRendererRegi
             val finishModelLight =
                 if (firstPersonHand == InteractionHand.MAIN_HAND && localFirstPersonHand == InteractionHand.MAIN_HAND) {
                     GunMuzzleLightHandler.beginFirstPersonModelLight(
-                        poseStack.last().pose(),
+                        BedrockBoneCoordinateTool.modelToView(poseStack.last().pose()),
                         firstPersonAnchor,
                         bufferSource
                     )
