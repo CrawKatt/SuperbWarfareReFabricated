@@ -118,23 +118,16 @@ fabricApi {
 
 loom.runs.named("gameTest") {
     sourceSet.set("test")
-    providers.gradleProperty("gameTestRunDirectory").orNull?.let { runDir = it }
-    articulationLevel?.let { property("spark.physics.articulation.level", it) }
     vmArg("-Xmx1G")
     vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("reports/gametest.xml").get().asFile}")
 }
 
 tasks.named<Test>("test") {
-    useJUnitPlatform()
     exclude("**/ChargingStationBatteryTest*.class")
     dependsOn("runGameTest")
-    testLogging {
-        events("passed", "failed", "skipped")
-        showStandardStreams = true
-    }
 }
 
-// Preserve the original local play setup without adding VS to normal builds or tests.
+// Preserve the original local play setup without adding VS to normal builds.
 val playRun = gradle.startParameter.taskNames.any {
     it.substringAfterLast(':') in setOf("runClient", "runServer", "prepareClientRun", "prepareServerRun")
 }
@@ -239,9 +232,6 @@ repositories {
 dependencies {
     ksp(project(path = ":ksp", configuration = "unpackedRuntime"))
     compileOnly(project(path = ":ksp", configuration = "unpackedClasses"))
-
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
 
