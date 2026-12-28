@@ -11,6 +11,8 @@
     "BlockLightEmissionMixin",
     "BlockStateMixin",
     "ChunkLightSourcesMixin",
+    "BlockShapeManagerMixin",
+    "TerrainSamplesMixin",
     "ClientboundSetPassengersPacketMixin",
     "EnchantedCountIncreaseFunctionMixin",
     "EntityAccessor",
