@@ -56,11 +56,13 @@ import com.mojang.math.Axis
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.minecraft.ChatFormatting
 import net.minecraft.client.CameraType
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.screens.ReceivingLevelScreen
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
@@ -142,6 +144,14 @@ object ClientEventHandler {
         ClientPlayerCloneCallback.EVENT.register { _, oldPlayer, newPlayer, _ -> resetClientStateOnRespawn(oldPlayer, newPlayer) }
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             onPlayerLoggedIn()
+            VehicleHudOverlay.preload()
+        }
+        ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
+            if (screen is ReceivingLevelScreen) {
+                ScreenEvents.beforeRender(screen).register { _, graphics, _, _, _ ->
+                    VehicleHudOverlay.warmUp(graphics)
+                }
+            }
         }
         SuperbWarfareEvents.register(ClientGunFireEvent::class.java) { onClientGunFire(it) }
         SuperbWarfareEvents.register(ClientVehicleFireEvent::class.java) { onClientVehicleFire(it) }
