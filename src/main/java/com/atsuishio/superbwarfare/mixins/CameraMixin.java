@@ -95,8 +95,7 @@ public abstract class CameraMixin {
                             VehicleBoneCamera.resolveThirdPerson(vehicle, vehicle.getSeatIndex(player), partialTicks);
                     if (view != null) {
                         setPosition(view.getPosition().x, view.getPosition().y, view.getPosition().z);
-                        applyRigidOrientation(view.getOrientation());
-                        superbWarfare$computeAngles(yRot, xRot);
+                        superbWarfare$applyRigidOrientation(view);
                         VehicleBoneCamera.markActive();
                         info.cancel();
                         return;
@@ -108,8 +107,7 @@ public abstract class CameraMixin {
                             VehicleBoneCamera.resolve(vehicle, vehicle.getSeatIndex(player), partialTicks, zoom);
                     if (view != null) {
                         setPosition(view.getPosition().x, view.getPosition().y, view.getPosition().z);
-                        applyRigidOrientation(view.getOrientation());
-                        superbWarfare$computeAngles(yRot, xRot);
+                        superbWarfare$applyRigidOrientation(view);
                         VehicleBoneCamera.markActive();
                         info.cancel();
                         return;
@@ -173,11 +171,11 @@ public abstract class CameraMixin {
     }
 
     @Unique
-    private void applyRigidOrientation(Quaternionf orientation) {
-        this.rotation.set(orientation);
-        this.forwards.set(0.0f, 0.0f, 1.0f).rotate(orientation);
-        this.up.set(0.0f, 1.0f, 0.0f).rotate(orientation);
-        this.left.set(1.0f, 0.0f, 0.0f).rotate(orientation);
+    private void superbWarfare$applyRigidOrientation(VehicleBoneCamera.RigidView view) {
+        view.writeCameraRotation(this.rotation);
+        this.forwards.set(0.0f, 0.0f, -1.0f).rotate(this.rotation);
+        this.up.set(0.0f, 1.0f, 0.0f).rotate(this.rotation);
+        this.left.set(-1.0f, 0.0f, 0.0f).rotate(this.rotation);
 
         // 兼容仍然读取 xRot/yRot 的旧代码：只由前向量反推 pitch/yaw（无滚转分量），不参与真实渲染朝向
         float fx = this.forwards.x();
@@ -237,7 +235,7 @@ public abstract class CameraMixin {
                 && zoomTime > 0
         ) {
             double zoom = ClientEventHandler.aimingProgress(zoomTime);
-            move(-getMaxZoom(-2.9 * zoom), 0, -ClientEventHandler.cameraLocation * zoom);
+            superbWarfare$move(-superbWarfare$getMaxZoom(-2.9 * zoom), 0, -ClientEventHandler.cameraLocation * zoom);
             return;
         }
 
@@ -250,20 +248,22 @@ public abstract class CameraMixin {
     @Unique
     private void superbWarfare$applySeatOffset(VehicleEntity vehicle, Entity entity) {
         var cameraPosition = vehicle.getThirdPersonCameraPosition(vehicle.getSeatIndex(entity));
-        move(-getMaxZoom(cameraPosition.x()), cameraPosition.y(), cameraPosition.z());
+        superbWarfare$move(-superbWarfare$getMaxZoom(cameraPosition.x()), cameraPosition.y(), cameraPosition.z());
     }
 
     @Shadow
     protected abstract void move(float x, float y, float z);
 
-    private void move(double x, double y, double z) {
+    @Unique
+    private void superbWarfare$move(double x, double y, double z) {
         move((float) x, (float) y, (float) z);
     }
 
     @Shadow
     protected abstract float getMaxZoom(float desiredCameraDistance);
 
-    private double getMaxZoom(double desiredCameraDistance) {
+    @Unique
+    private double superbWarfare$getMaxZoom(double desiredCameraDistance) {
         return getMaxZoom((float) desiredCameraDistance);
     }
 }
