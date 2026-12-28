@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.init
 
+import com.atsuishio.superbwarfare.init.ModKeyMappings.FREE_CAMERA
 import com.atsuishio.superbwarfare.tools.notInGame
 import com.mojang.blaze3d.platform.InputConstants
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
@@ -63,6 +64,9 @@ object ModKeyMappings {
 
     @JvmField
     val INTERACT = registerKey("interact", GLFW.GLFW_KEY_X)
+
+    @JvmField
+    val FAST_ROPE = registerKey("fast_rope", GLFW.GLFW_KEY_BACKSLASH)
 
     @JvmField
     val DISMOUNT = registerKey("dismount", GLFW.GLFW_KEY_LEFT_ALT)

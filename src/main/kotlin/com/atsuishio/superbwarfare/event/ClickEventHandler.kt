@@ -402,6 +402,7 @@ object ClickEventHandler {
     fun onClientTick(mc: Minecraft) {
         val inactive = notInGame || mc.screen != null
         val owner = localPlayer
+        FastRopeInput.tick(owner, !inactive && mc.isWindowActive)
         if (inactive || !mc.isWindowActive || owner == null || !owner.isAlive || owner.isSpectator ||
             owner.hasEffect(ModMobEffects.SHOCK)
         ) {
@@ -534,6 +535,10 @@ object ClickEventHandler {
                     }
                 }
                 return true
+            }
+
+            if (matchesKey(ModKeyMappings.FAST_ROPE) && vehicle is VehicleEntity) {
+                FastRopeInput.toggle(player, vehicle)
             }
 
             if (matchesKey(ModKeyMappings.DISMOUNT)) {
@@ -1233,6 +1238,8 @@ object ClickEventHandler {
 
     private fun handleDismountPress(player: Player) {
         val vehicle = player.vehicle as? VehicleEntity ?: return
+
+        if (FastRopeInput.dismount(player, vehicle)) return
 
         if (vehicle !is RCEntity && (!vehicle.onGround() || vehicle.deltaMovement.length() >= 0.1)
             && ClientEventHandler.dismountCountdown <= 0

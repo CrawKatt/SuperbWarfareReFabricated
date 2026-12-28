@@ -13,6 +13,7 @@ import com.atsuishio.superbwarfare.entity.projectile.*
 import com.atsuishio.superbwarfare.entity.vehicle.*
 import com.atsuishio.superbwarfare.entity.vehicle.base.RCEntity
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
+import com.atsuishio.superbwarfare.entity.vehicle.fastrope.FastRopeEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RCOperatorBodyEntity
 import net.fabricmc.fabric.api.`object`.builder.v1.entity.FabricDefaultAttributeRegistry
 import net.fabricmc.fabric.api.`object`.builder.v1.entity.FabricEntityTypeBuilder
@@ -466,6 +467,13 @@ object ModEntities {
     @JvmField
     val FPV_DRONE: EntityType<RCEntity> =
         register("fpv_drone", vehicle(::RCEntity).dimensions(EntityDimensions.scalable(0.63f, 0.25f)))
+
+    @JvmField
+    val FAST_ROPE: EntityType<FastRopeEntity> = register(
+        "fast_rope",
+        misc(::FastRopeEntity).dimensions(EntityDimensions.scalable(0.1f, 0.1f))
+            .trackRangeChunks(96).trackedUpdateRate(1).disableSaving().disableSummon().fireImmune()
+    )
 
     @JvmField
     val RC_OPERATOR_BODY: EntityType<RCOperatorBodyEntity> = register(
