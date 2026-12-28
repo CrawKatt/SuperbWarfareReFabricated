@@ -275,7 +275,6 @@ object IFFOverlay : CommonOverlay("iff") {
                 }
             }
 
-        poseStack.popPose()
     }
 
     private fun getResourceLocation(entity: Entity): ResourceLocation {

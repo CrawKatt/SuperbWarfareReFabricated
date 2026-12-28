@@ -27,6 +27,11 @@ import org.lwjgl.openal.AL10
 internal object SpatialAudioClient {
     private const val SOUND_SPEED = SpatialAcoustics.SPEED
 
+    fun install() = SpatialAudio.installClient({ mc.player }, ::receive) { event ->
+        val sound = mc.soundManager.getSoundEvent(event.location)?.getSound(RandomSource.create())
+        sound?.attenuationDistance?.takeIf { it > 0 }?.toFloat() ?: event.getRange(1f)
+    }
+
     fun register() {
         SoundSourceCallback.EVENT.register(::onSource)
         ClientTickEvents.END_WORLD_TICK.register(SpatialAudio::tick)
