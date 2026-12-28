@@ -247,9 +247,8 @@ dependencies {
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
 
     include(modImplementation(":spark_core-fabric:${project.property("spark_core_version")}")!!)
-    include(modImplementation(":voxel_carve-fabric:1.1.2-fabric.1")!!)
-    // Built from the local SimpleBedrockModel-Fabric@7ac7481 (the upstream JitPack build is broken).
-    include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.20.1")!!)
+    include(modImplementation(":voxel_carve-fabric:1.4.0-fabric.1")!!)
+    include(modImplementation(":simplebedrockmodel-fabric:2.6.3+mc1.20.1")!!)
 
     modCompileOnly("maven.modrinth:touhoulittlemaid-orihime:0.6.2-forge1.5.0")
     modRuntimeOnly("maven.modrinth:touhoulittlemaid-orihime:0.6.2-forge1.5.0")
