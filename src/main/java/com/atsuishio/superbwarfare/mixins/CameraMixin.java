@@ -73,7 +73,7 @@ public abstract class CameraMixin {
                             VehicleBoneCamera.resolveThirdPerson(vehicle, vehicle.getSeatIndex(player), partialTicks);
                     if (view != null) {
                         setPosition(view.getPosition().x, view.getPosition().y, view.getPosition().z);
-                        applyRigidOrientation(view.getOrientation());
+                        superbWarfare$applyRigidOrientation(view.getOrientation());
                         VehicleBoneCamera.markActive(view.getOrientation());
                         info.cancel();
                         return;
@@ -85,7 +85,7 @@ public abstract class CameraMixin {
                             VehicleBoneCamera.resolve(vehicle, vehicle.getSeatIndex(player), partialTicks, zoom);
                     if (view != null) {
                         setPosition(view.getPosition().x, view.getPosition().y, view.getPosition().z);
-                        applyRigidOrientation(view.getOrientation());
+                        superbWarfare$applyRigidOrientation(view.getOrientation());
                         VehicleBoneCamera.markActive(view.getOrientation());
                         info.cancel();
                         return;
@@ -148,7 +148,7 @@ public abstract class CameraMixin {
     }
 
     @Unique
-    private void applyRigidOrientation(Quaternionf orientation) {
+    private void superbWarfare$applyRigidOrientation(Quaternionf orientation) {
         this.rotation.set(orientation);
         this.forwards.set(0.0f, 0.0f, 1.0f).rotate(orientation);
         this.up.set(0.0f, 1.0f, 0.0f).rotate(orientation);
