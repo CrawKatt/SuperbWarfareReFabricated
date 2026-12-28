@@ -128,6 +128,12 @@ sourceSets {
     }
 }
 
+val platformMods = providers.gradleProperty("platformMods").orElse("none").get()
+require(platformMods in setOf("none", "create", "sable", "aeronautics"))
+val platformRuntime by configurations.creating {
+    isTransitive = false
+}
+
 dependencies {
     include(modImplementation(":voxel_carve-fabric:1.21.1-1.1.2-fabric.1")!!)
     include(modImplementation(":spark_core-fabric:1.21.1-2.1.3-fabric.1")!!)
@@ -152,7 +158,11 @@ dependencies {
     add(loaderTest.compileOnlyConfigurationName, sourceSets.main.get().output)
     localRuntime(loaderTest.output)
 
-    modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
+    if (platformMods == "sable" || platformMods == "aeronautics") {
+        modImplementation("net.fabricmc:fabric-loader:0.19.5")
+    } else {
+        modImplementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
+    }
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${project.property("fabric_kotlin_version")}")
     modImplementation("software.bernie.geckolib:geckolib-fabric-1.21.1:4.7.5")
@@ -162,10 +172,24 @@ dependencies {
     include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.21.1")!!)
     include(modImplementation("maven.modrinth:keybind-fix-plus:2.0.0")!!)
 
-    modCompileOnly("maven.modrinth:sable:e11C0I1A") {
+    modCompileOnly("dev.ryanhcode.sable:sable-fabric-1.21.1:2.0.5") {
         isTransitive = false
     }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${project.property("parchment_minecraft_version")}:${project.property("sable_companion_version")}")
+    testCompileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${project.property("parchment_minecraft_version")}:${project.property("sable_companion_version")}")
+    if (providers.gradleProperty("sableCalibration").isPresent) {
+        testRuntimeOnly("dev.ryanhcode.sable-companion:sable-companion-common-${project.property("parchment_minecraft_version")}:${project.property("sable_companion_version")}")
+    }
+    if (platformMods == "create" || platformMods == "aeronautics") {
+        platformRuntime("curse.maven:create-reforged-unofficial-1750664:10363096")
+        platformRuntime("maven.modrinth:architectury-api:13.0.12+fabric")
+    }
+    if (platformMods == "sable") platformRuntime("dev.ryanhcode.sable:sable-fabric-1.21.1:2.0.5")
+    if (platformMods == "aeronautics") {
+        platformRuntime("dev.ryanhcode.sable:sable-fabric-1.21.1:2.0.6")
+        platformRuntime("curse.maven:create-aeronautics-unofficial-1792803:10363098")
+    }
+
     implementation("org.ywzj:rhino:1.8.1-SNAPSHOT")
     include("org.ywzj:rhino:1.8.1-SNAPSHOT")
 
@@ -220,6 +244,12 @@ dependencies {
     include(modRuntimeOnly(":lumenfx-natives-linux:0.4.7")!!)
 
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.11-1.21.1-alpha-fabric.1")
+}
+
+if (platformMods != "none") {
+    loom.runs.configureEach {
+        property("fabric.addMods", platformRuntime.asPath)
+    }
 }
 
 fabricApi {
@@ -296,6 +326,7 @@ idea {
 
 tasks.test {
     useJUnitPlatform()
+    if (!providers.gradleProperty("sableCalibration").isPresent) exclude("**/SableFrameMappingTest.class")
     maxHeapSize = "3g"
     systemProperty("sbw.projectDir", projectDir.absolutePath)
     inputs.dir("docs/vehicle-physics/templates")
