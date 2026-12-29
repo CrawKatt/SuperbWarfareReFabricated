@@ -8,6 +8,7 @@ import com.atsuishio.superbwarfare.client.ParachuteVisibilityHandler;
 import com.atsuishio.superbwarfare.client.gun.GravityBeam;
 import com.atsuishio.superbwarfare.client.language.ClientLanguageGetter;
 import com.atsuishio.superbwarfare.client.lighting.ClientLightingHandler;
+import com.atsuishio.superbwarfare.client.lighting.VehicleLightHandler;
 import com.atsuishio.superbwarfare.client.map.TacticalMapChunkListener;
 import com.atsuishio.superbwarfare.client.model.DragonTeethObjModelLoader;
 import com.atsuishio.superbwarfare.client.PoseTool;
@@ -100,6 +101,7 @@ public class ClientMod implements ClientModInitializer {
 
         MouseMovementHandler.init();
         ClientLightingHandler.register();
+        VehicleLightHandler.register();
         PoseTool.INSTANCE.init();
         // 加速渲染是可选客户端模组；这里只探一次"它在不在"，不在的话整条兼容路径都不会被走到
         AcceleratedRenderingCompat.INSTANCE.init();
