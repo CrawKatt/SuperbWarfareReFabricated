@@ -121,6 +121,7 @@ object ClientEventHandler {
         HudRenderCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, feedLostPhase)
         HudRenderCallback.EVENT.register(feedLostPhase) { gui, _ -> FpvFeedLostEffect.onRenderGui(gui) }
         WorldRenderEvents.END.register(::renderRadiationShaderOnHiddenGui)
+        VehicleLightHandler.registerEvents()
         RenderLevelStageCallback.EVENT.register(GravityBeam::capture)
         RenderLevelStageCallback.EVENT.register(RenderLevelStageCallback.LOWEST_PHASE, ::renderWorldPostEffects)
         var currentLevel: net.minecraft.client.multiplayer.ClientLevel? = null
@@ -128,6 +129,7 @@ object ClientEventHandler {
             val level = currentLevel ?: return
             VehiclePhysicsLifecycleEvents.onLevelUnload(level)
             TacticalMapChunkListener.onLevelUnload(level)
+            VehicleLightHandler.unload(level)
             TowingChainRenderer.unload()
         }
         ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register { _, level ->
@@ -1016,6 +1018,7 @@ object ClientEventHandler {
         ScopeLensPostProcessor.close()
         GunMuzzleLightRenderer.close()
         FlashlightHandler.clear()
+        com.atsuishio.superbwarfare.client.lighting.VehicleLightHandler.clear()
         WorldLightHandler.clear()
         com.atsuishio.superbwarfare.client.renderer.scope.ScopeThermalRenderer.close()
     }
