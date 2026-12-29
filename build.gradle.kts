@@ -139,8 +139,8 @@ sourceSets {
 }
 
 dependencies {
-    include(modImplementation(":voxel_carve-fabric:1.21.1-1.1.2-fabric.1")!!)
-    include(modImplementation(":spark_core-fabric:1.21.1-2.1.3-fabric.1")!!)
+    include(modImplementation(":voxel_carve-fabric:1.21.1-1.4.0-fabric.1")!!)
+    include(modImplementation(":spark_core-fabric:1.21.1-2.1.6-fabric.1")!!)
     modCompileOnly("curse.maven:controllable-317269:7411283")
     modCompileOnly("curse.maven:framework-549225:7263626")
     testImplementation("net.fabricmc:fabric-loader-junit:${project.property("loader_version")}")
@@ -169,7 +169,7 @@ dependencies {
     modImplementation("dev.emi:trinkets:${project.property("trinkets_version")}")
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:15.0.140")
 
-    include(modImplementation(":simplebedrockmodel-fabric:2.6.0+mc1.21.1")!!)
+    include(modImplementation(":simplebedrockmodel-fabric:2.6.4+mc1.21.1")!!)
     include(modImplementation("maven.modrinth:keybind-fix-plus:2.0.0")!!)
 
     modCompileOnly("curse.maven:create-reforged-unofficial-1750664:10363096")
