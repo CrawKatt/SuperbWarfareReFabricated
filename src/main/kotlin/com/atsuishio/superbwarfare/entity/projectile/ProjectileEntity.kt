@@ -828,8 +828,6 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
         if (result !is ExtendedEntityRayTraceResult) return
 
         var entity = result.entity ?: return
-        val headshot = result.headshot
-        val legShot = result.legShot
 
         if (postEvent(HitEntity(this.owner, this, result)).isCanceled) return
 
@@ -863,8 +861,12 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
             return
         }
 
+        ShieldHandler.afterShieldCheck(entity, this) { applyRemainingHit(entity, result) }
+    }
+
+    open fun applyRemainingHit(entity: Entity, result: ExtendedEntityRayTraceResult) {
         val shooter = this.owner
-        if (headshot) {
+        if (result.headshot) {
             if (shooter is ServerPlayer) {
                 val holder = Holder.direct(ModSounds.HEADSHOT)
                 sendPacketTo(
@@ -900,7 +902,7 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
                 sendPacketTo(shooter, ClientIndicatorMessage(0, 5))
             }
 
-            if (legShot) {
+            if (result.legShot) {
                 if (entity is LivingEntity) {
                     if (entity is Player && entity.isCreative) {
                         return
