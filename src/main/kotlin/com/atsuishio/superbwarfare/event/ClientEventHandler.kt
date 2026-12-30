@@ -3869,22 +3869,16 @@ object ClientEventHandler {
         return false
     }
 
-
-    /**
-     * 载具banHand时，禁用快捷栏渲染
-     */
-    /**
-     * 载具banHand时，禁用快捷栏渲染
-     */
+    /** 载具 HUD 显示时隐藏原版状态条，只有禁用手持物品的座位才隐藏快捷栏 */
     @JvmStatic
     fun shouldCancelHotbar(): Boolean {
         val player = localPlayer ?: return false
-        val vehicle = player.vehicle
-        if (vehicle is VehicleEntity && vehicle.banHand(player)) {
-            return true
-        }
-        return false
+        val vehicle = player.vehicle as? VehicleEntity ?: return false
+        return vehicle.banHand(player)
     }
+
+    @JvmStatic
+    fun shouldCancelStatusBars() = localPlayer?.vehicle is VehicleEntity && VehicleHudOverlay.shouldRender()
 
     fun resetGunStatus() {
         drawTime = 1.0
