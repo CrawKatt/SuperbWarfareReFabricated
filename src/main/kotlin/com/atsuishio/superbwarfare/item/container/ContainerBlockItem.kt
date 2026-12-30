@@ -6,6 +6,7 @@ import com.atsuishio.superbwarfare.block.prepareContainerDeployment
 import com.atsuishio.superbwarfare.client.renderer.item.ContainerBlockItemRenderer
 import com.atsuishio.superbwarfare.config.server.VehicleConfig
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData
+import com.atsuishio.superbwarfare.entity.serializeNBT
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.event.custom.RegisterContainersCallback
 import com.atsuishio.superbwarfare.init.ModBlockEntities
@@ -228,7 +229,7 @@ class ContainerBlockItem : BlockItem(ModBlocks.CONTAINER, Properties().stacksTo(
         fun createInstance(entity: Entity): ItemStack {
             val stack = ItemStack(ModBlocks.CONTAINER)
             val tag = CompoundTag()
-            tag.put("Entity", entity.saveWithoutId(CompoundTag()))
+            tag.put("Entity", if (entity is VehicleEntity) entity.serializeForContainer() else entity.serializeNBT())
             tag.putString("EntityType", EntityType.getKey(entity.type).toString())
             setBlockEntityData(stack, ModBlockEntities.CONTAINER, tag)
             return stack

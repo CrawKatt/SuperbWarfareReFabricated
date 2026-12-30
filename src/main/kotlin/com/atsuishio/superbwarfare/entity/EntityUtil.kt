@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare.entity
 
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.Entity
@@ -16,6 +17,12 @@ operator fun <T : Any> EntityDataAccessor<T>.getValue(entity: Any?, prop: KPrope
 
 operator fun <T : Any> EntityDataAccessor<T>.setValue(entity: Any?, prop: KProperty<*>, value: T) {
     (entity as Entity).entityData.set(this, value)
+}
+
+internal fun Entity.serializeNBT(): CompoundTag {
+    val tag = CompoundTag()
+    encodeId?.let { tag.putString("id", it) }
+    return saveWithoutId(tag)
 }
 
 /** Owner of a multipart hitbox, used for eligibility, cooldown resets and damage deduplication. */
