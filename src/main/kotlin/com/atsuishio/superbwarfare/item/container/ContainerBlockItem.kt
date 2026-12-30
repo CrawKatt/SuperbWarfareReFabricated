@@ -1,6 +1,8 @@
 package com.atsuishio.superbwarfare.item.container
 
 import com.atsuishio.superbwarfare.api.event.RegisterContainersEvent
+import com.atsuishio.superbwarfare.block.prepareContainerDeployment
+import com.atsuishio.superbwarfare.client.renderer.item.ContainerBlockItemRenderer
 import com.atsuishio.superbwarfare.config.server.VehicleConfig
 import com.atsuishio.superbwarfare.data.vehicle.VehicleData
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
@@ -80,10 +82,7 @@ class ContainerBlockItem : BlockItem(ModBlocks.CONTAINER, Properties().stacksTo(
         )
 
         val direction = context.nearestLookingDirection
-        entity.yRot = direction.toYRot()
-        if (entity is VehicleEntity) {
-            entity.serverYaw = direction.toYRot()
-        }
+        entity.prepareContainerDeployment(direction.toYRot())
         return level.addFreshEntity(entity)
     }
 
