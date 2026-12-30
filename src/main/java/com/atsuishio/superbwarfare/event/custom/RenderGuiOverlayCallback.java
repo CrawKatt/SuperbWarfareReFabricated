@@ -15,9 +15,18 @@ public interface RenderGuiOverlayCallback {
 
     void onRenderOverlay(Event event);
 
+    static boolean isCanceled(Overlay overlay) {
+        Event event = new Event(overlay);
+        EVENT.invoker().onRenderOverlay(event);
+        return event.isCanceled();
+    }
+
     enum Overlay {
         CROSSHAIR,
-        HOTBAR
+        HOTBAR,
+        PLAYER_HEALTH,
+        FOOD_LEVEL,
+        EXPERIENCE_BAR
     }
 
     class Event {

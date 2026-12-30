@@ -169,12 +169,11 @@ object ClientEventHandler {
             }
         }
         RenderGuiOverlayCallback.EVENT.register { event ->
-            if (event.overlay == RenderGuiOverlayCallback.Overlay.CROSSHAIR && shouldCancelCrossHair()
-                || event.overlay == RenderGuiOverlayCallback.Overlay.HOTBAR && shouldCancelHotbar()
-            ) {
+            if (event.overlay == RenderGuiOverlayCallback.Overlay.CROSSHAIR && shouldCancelCrossHair()) {
                 event.isCanceled = true
             }
         }
+        RenderGuiOverlayCallback.EVENT.register(::handleVehicleHud)
         RenderNameTagCallback.EVENT.register { event ->
             if (!shouldRenderNameTag(event.entity)) {
                 event.isCanceled = true
@@ -3881,18 +3880,17 @@ object ClientEventHandler {
         return false
     }
 
-
-    /**
-     * 载具banHand时，禁用快捷栏渲染
-     */
-    @JvmStatic
-    fun shouldCancelHotbar(): Boolean {
-        val player = localPlayer ?: return false
-        val vehicle = player.vehicle
-        if (vehicle is VehicleEntity && vehicle.banHand(player)) {
-            return true
+    /** 载具 HUD 显示时隐藏原版状态条，只有禁用手持物品的座位才隐藏快捷栏 */
+    fun handleVehicleHud(event: RenderGuiOverlayCallback.Event) {
+        val player = localPlayer ?: return
+        val vehicle = player.vehicle as? VehicleEntity ?: return
+        when (event.overlay) {
+            RenderGuiOverlayCallback.Overlay.HOTBAR -> if (vehicle.banHand(player)) event.isCanceled = true
+            RenderGuiOverlayCallback.Overlay.PLAYER_HEALTH,
+            RenderGuiOverlayCallback.Overlay.FOOD_LEVEL,
+            RenderGuiOverlayCallback.Overlay.EXPERIENCE_BAR -> if (VehicleHudOverlay.shouldRender()) event.isCanceled = true
+            else -> Unit
         }
-        return false
     }
 
     fun resetGunStatus() {
