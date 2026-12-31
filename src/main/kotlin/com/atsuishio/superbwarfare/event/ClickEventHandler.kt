@@ -1043,6 +1043,7 @@ object ClickEventHandler {
     }
 
     fun handleWeaponFireRelease() {
+        ClientEventHandler.holdFireVehicle = false
         if (releaseContinuous(true)) return
         val player = localPlayer ?: return
         if (player.isSpectator) return
@@ -1080,7 +1081,6 @@ object ClickEventHandler {
             ClientEventHandler.holdingFireKeyTicks = 0
             ClientEventHandler.holdingFireKeyTicks0 = 0f
         }
-        ClientEventHandler.holdFireVehicle = false
         ClientEventHandler.isEditing = false
         ClientEventHandler.customRpm = 0
 
