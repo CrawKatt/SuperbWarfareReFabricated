@@ -328,6 +328,7 @@ object ClickEventHandler {
     fun handleScroll(scroll: Double, shiftDown: Boolean = Screen.hasShiftDown()): Boolean {
         val player = localPlayer ?: return false
         if (notInGame || player.hasEffect(ModMobEffects.SHOCK)) return false
+        if (ClientEventHandler.scrollNacelle(player, scroll)) return true
         if (continuousTrigger != null && scroll != 0.0) {
             updateContinuous(if (scroll > 0) 1 else -1)
             return true
@@ -1196,6 +1197,7 @@ object ClickEventHandler {
         sendPacketToServer(ZoomMessage(1))
         ClientEventHandler.zoom = false
         ClientEventHandler.zoomVehicle = false
+        ClientEventHandler.resetNacelleZoom()
         ClientEventHandler.lockedEntity = null
         ClientEventHandler.stopWeaponSeekSound(player)
         ClientEventHandler.breath = false
