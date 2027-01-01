@@ -443,8 +443,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
             if (result.type == HitResult.Type.MISS) {
                 return
             }
-            val resultPos = result.blockPos
-            val state = level.getBlockState(resultPos)
+            val state = result.impactState(level)
             val event = state.soundType.breakSound
 
             val hitVec = result.location
@@ -582,10 +581,10 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
         val level = this.level()
         val pos = result.blockPos
         val face = result.direction
-        val state = level.getBlockState(pos)
+        val state = result.impactState(level)
         val location = result.location
         if (ProjectileHitCallback.postHitBlock(HitBlock(pos, state, face, this.owner, this, location))) return
-        state.onProjectileHit(level, state, result, this)
+        result.storageHit(level)?.let { state.onProjectileHit(level, state, it, this) }
 
         this.afterHitBlock(result)
     }
@@ -636,8 +635,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
     }
 
     open fun destroyBlock(blockHitResult: BlockHitResult) {
-        val resultPos = blockHitResult.blockPos
-        val hardness = this.level().getBlockState(resultPos).block.defaultDestroyTime()
+        val hardness = blockHitResult.impactState(level()).block.defaultDestroyTime()
         if (hardness != -1f) {
             if (firstHit) {
                 causeExplode(blockHitResult.location, surfaceNormal(blockHitResult))
@@ -645,7 +643,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
                 queueServerWork(3) { this.discard() }
             }
             if (ExplosionConfig.EXPLOSION_DESTROY.get() && ExplosionConfig.EXTRA_EXPLOSION_EFFECT.get() && this.explosionDestroyValue) {
-                this.level().destroyBlock(resultPos, true)
+                blockHitResult.storageHit(level())?.let { level().destroyBlock(it.blockPos, true) }
             }
         } else {
             causeExplode(blockHitResult.location, surfaceNormal(blockHitResult))
@@ -653,7 +651,8 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
         }
     }
 
-    protected fun surfaceNormal(result: BlockHitResult): Vec3 = Vec3.atLowerCornerOf(result.direction.normal)
+    protected fun surfaceNormal(result: BlockHitResult): Vec3 =
+        (result as? PlatformBlockHit)?.platform?.normal ?: Vec3.atLowerCornerOf(result.direction.normal)
 
     open fun buildExplosion(vec3: Vec3): CustomExplosion.Builder {
         return CustomExplosion.Builder(this)

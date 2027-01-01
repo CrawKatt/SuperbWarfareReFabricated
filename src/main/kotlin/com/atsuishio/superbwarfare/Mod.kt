@@ -30,6 +30,7 @@ import com.atsuishio.superbwarfare.entity.living.TargetEntity
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.TurretTargetConditionRegistry
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.event.CustomEventHandler
 import com.atsuishio.superbwarfare.event.EntityUseGunEventHandler
@@ -121,6 +122,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
@@ -187,7 +189,6 @@ class Mod : ModInitializer {
         registerDataTickets()
         registerServerLifecycle()
         registerTicks()
-        MovingPlatformCompat.initialize()
         val physicsEvent = RegisterVehiclePhysicsEvent()
         FabricLoader.getInstance().invokeEntrypoints(
             "superbwarfare:vehicle_physics", RegisterVehiclePhysicsEvent.Listener::class.java
@@ -308,6 +309,13 @@ class Mod : ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register { ContinuousFire.shutdown() }
         ServerLifecycleEvents.SERVER_STOPPING.register { serverInstance = null }
         VehiclePhysicsLifecycleEvents.register()
+        val joinPhase = loc("moving_platform_join")
+        ServerEntityJoinCallback.EVENT.addPhaseOrdering(joinPhase, Event.DEFAULT_PHASE)
+        ServerEntityJoinCallback.EVENT.register(joinPhase) { entity, _ ->
+            val vehicle = entity as? VehicleEntity ?: return@register
+            val level = vehicle.level() as? ServerLevel ?: return@register
+            MovingPlatformCompat.placeVehicle(vehicle, level)
+        }
         ServerEntityJoinCallback.EVENT.register(EntityUseGunEventHandler::entityJoin)
         TowEvents.register()
         ServerEntityEvents.ENTITY_UNLOAD.register { entity, _ ->

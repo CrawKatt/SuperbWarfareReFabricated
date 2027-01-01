@@ -41,8 +41,23 @@ val articulationLevel = providers.gradleProperty("articulationLevel").orNull?.al
     require(it == "true") { "articulationLevel only accepts true" }
 }
 
+val platformRun = gradle.startParameter.taskNames.any {
+    it.substringAfterLast(':') in setOf("runGameTestServer", "prepareGameTestServerRun")
+}
+val platformTest: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+val platformTestDir = layout.buildDirectory.dir("platform-test-run")
+val preparePlatformTest by tasks.registering(Sync::class) {
+    from("src/platformTest/fixture")
+    into(platformTestDir)
+    outputs.upToDateWhen { false }
+}
+
 loom {
     accessWidenerPath.set(file("src/main/resources/superbwarfare.accesswidener"))
+    createRemapConfigurations(platformTest)
 
     mods {
         create(project.property("mod_id").toString()) {
@@ -53,6 +68,9 @@ loom {
         }
         create("superbwarfare_test") {
             sourceSet(sourceSets.test.get())
+        }
+        create("sbwplatformtest") {
+            sourceSet(platformTest)
         }
     }
 
@@ -83,6 +101,13 @@ loom {
             runDir = providers.gradleProperty("devRunDir").getOrElse("run")
 
             //property("geckolib.disable_examples", "true")
+        }
+
+        create("gameTestServer") {
+            inherit(named("server").get())
+            sourceSet.set("platformTest")
+            property("fabric-api.gametest")
+            runDir = platformTestDir.get().asFile.absolutePath
         }
 
         create("data") {
@@ -131,11 +156,27 @@ tasks.named<Test>("test") {
 val playRun = gradle.startParameter.taskNames.any {
     it.substringAfterLast(':') in setOf("runClient", "runServer", "prepareClientRun", "prepareServerRun")
 }
-val devVS = providers.gradleProperty("devVS").orNull?.toBoolean() ?: playRun
+val devVS = platformRun || (providers.gradleProperty("devVS").orNull?.toBoolean() ?: playRun)
 val devEureka = providers.gradleProperty("devEureka").orNull?.toBoolean()
     ?: (playRun && !providers.gradleProperty("devVS").isPresent)
 
 repositories {
+    maven("https://maven.valkyrienskies.org") {
+        content { includeGroup("org.valkyrienskies.core") }
+    }
+    maven("https://mvn.devos.one/snapshots/") {
+        content {
+            includeGroup("com.simibubi.create")
+            includeGroup("com.tterrag.registrate_fabric")
+            includeGroup("io.github.tropheusj")
+        }
+    }
+    maven("https://maven.createmod.net") {
+        content {
+            includeGroup("net.createmod.ponder")
+            includeGroup("dev.engine-room.flywheel")
+        }
+    }
     mavenCentral()
     maven("https://maven.sighs.cc/repository/maven-public/") {
         name = "Sighs Maven"
@@ -307,6 +348,10 @@ dependencies {
     // 加速渲染
     modCompileOnly("maven.modrinth:accrelatedrendering-refabricated:1.0.8-1.20.1-alpha-fabric.3")
 
+    "modPlatformTestImplementation"("com.simibubi.create:create-fabric:6.0.8.1+build.1744-mc1.20.1")
+    modCompileOnly("maven.modrinth:valkyrien-skies:1.20.1-fabric-2.4.11")
+    compileOnly("org.valkyrienskies.core:api:1.1.0+cf208d8b56") { isTransitive = false }
+
     // Optional development runs only. Eureka also requires VS.
     if (devVS || devEureka) {
         modLocalRuntime("maven.modrinth:valkyrien-skies:1.20.1-fabric-2.4.11")
@@ -431,8 +476,12 @@ idea {
     }
 }
 
+tasks.named("runGameTestServer") {
+    dependsOn(platformTest.classesTaskName, preparePlatformTest)
+}
+
 // Ensure the addon source set is built before a development run.
-tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest") }
+tasks.matching { it.name in listOf("runClient", "runServer", "runData", "runGameTest", "runGameTestServer") }
     .configureEach {
         dependsOn(loaderTest.classesTaskName, loaderTest.processResourcesTaskName)
     }

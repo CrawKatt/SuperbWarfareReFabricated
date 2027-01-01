@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "sbwplatformtest",
+  "version": "1.0.0",
+  "environment": "server",
+  "entrypoints": {
+    "server": [
+      "com.atsuishio.superbwarfare.PlatformDeckGameTest"
+    ],
+    "fabric-gametest": [
+      "com.atsuishio.superbwarfare.PlatformDeckGameTest"
+    ]
+  },
+  "depends": {
+    "superbwarfare": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

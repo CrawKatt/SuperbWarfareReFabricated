@@ -4,7 +4,7 @@ import com.atsuishio.superbwarfare.block.ContainerBlock
 import com.atsuishio.superbwarfare.block.ContainerSpace
 import com.atsuishio.superbwarfare.block.entity.ContainerBlockEntity
 import com.atsuishio.superbwarfare.client.renderer.ModRenderTypes
-import com.atsuishio.superbwarfare.compat.movingplatform.MovingPlatformCompat
+import com.atsuishio.superbwarfare.compat.CompatHolder
 import com.atsuishio.superbwarfare.init.ModTags
 import com.atsuishio.superbwarfare.tools.OBB
 import com.atsuishio.superbwarfare.tools.localPlayer
@@ -13,6 +13,7 @@ import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.renderer.LevelRenderer
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.decoration.ArmorStand
@@ -23,6 +24,8 @@ import org.joml.Quaternionf
 
 @Environment(EnvType.CLIENT)
 object ContainerBlockPreview {
+    private val hasPlatforms = FabricLoader.getInstance().isModLoaded(CompatHolder.VALKYRIEN_SKIES)
+
     @JvmStatic
     fun init() {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(ContainerBlockPreview::render)
@@ -57,7 +60,7 @@ object ContainerBlockPreview {
             ?: return
 
         val bounds = space.blockBounds
-        val box = MovingPlatformCompat.renderBlockBounds(level, blockEntity.blockPos, bounds)
+        val box = if (hasPlatforms) VSPreview.bounds(level, blockEntity.blockPos, bounds) else null
         val canOpen = ContainerSpace.hasEnoughSpace(level, blockEntity.blockPos, space)
         val search = if (box == null) bounds else OBB.getWorldAABB(box)
         val occupied = canOpen && level.getEntitiesOfClass(LivingEntity::class.java, search) {

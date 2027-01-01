@@ -622,8 +622,7 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
             if (result.type == HitResult.Type.MISS) {
                 return
             }
-            val resultPos = result.blockPos
-            val state = level.getBlockState(resultPos)
+            val state = result.impactState(level)
             val event = state.soundType.breakSound
 
             val hitVec = result.location
@@ -694,12 +693,12 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
         val level = this.level()
         val pos = result.blockPos
         val face = result.direction
-        val state = level.getBlockState(pos)
+        val state = result.impactState(level)
         val location = result.location
 
         if (ProjectileHitCallback.postHitBlock(HitBlock(pos, state, face, this.owner, this, location))) return
 
-        state.onProjectileHit(level, state, result, this)
+        result.storageHit(level)?.let { state.onProjectileHit(level, state, it, this) }
 
         if (level is ServerLevel) {
             if (this.explosionDamageValue > 0 && this.tickCount > this.getSafeTicks()) {

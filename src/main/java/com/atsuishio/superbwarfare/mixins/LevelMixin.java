@@ -1,6 +1,5 @@
 package com.atsuishio.superbwarfare.mixins;
 
-import com.atsuishio.superbwarfare.compat.movingplatform.MovingPlatformCompat;
 import com.atsuishio.superbwarfare.data.gun.melee.MeleeHarvest;
 import com.atsuishio.superbwarfare.entity.OBBEntity;
 import com.atsuishio.superbwarfare.tools.OBB;
@@ -35,7 +34,6 @@ public abstract class LevelMixin {
                                                   CallbackInfoReturnable<Boolean> cir) {
         if ((Object) this instanceof ServerLevel level) {
             MeleeHarvest.clearProgress(level, pos);
-            MovingPlatformCompat.onBlockStateChange(level, pos);
         }
     }
 
