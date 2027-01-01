@@ -70,7 +70,7 @@ abstract class AbstractVehicleContainerMenu(type: MenuType<*>?, id: Int, invento
     open fun getRows(): Int = 0
 
     override fun stillValid(pPlayer: Player): Boolean {
-        if (vehicle == null) return false
+        if (vehicle == null || vehicle.locked) return false
         val reach = PlayerReachTool.getEntityReach(pPlayer) + 3.0
         return vehicle.isAlive && (
             vehicle.boundingBox.inflate(vehicle.pickRadius.toDouble()).distanceToSqr(pPlayer.eyePosition) < reach * reach
