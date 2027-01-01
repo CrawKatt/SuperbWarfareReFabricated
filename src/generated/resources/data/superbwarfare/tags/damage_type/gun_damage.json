@@ -33,6 +33,10 @@
       "required": false
     },
     {
+      "id": "superbwarfare:gravity_control",
+      "required": false
+    },
+    {
       "id": "superbwarfare:burn",
       "required": false
     },
