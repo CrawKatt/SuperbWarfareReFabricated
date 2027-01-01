@@ -42,6 +42,10 @@
       "required": false
     },
     {
+      "id": "superbwarfare:gravity_control",
+      "required": false
+    },
+    {
       "id": "superbwarfare:vehicle_explosion",
       "required": false
     },
