@@ -34,6 +34,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.remote.RemoteControl
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.EntitySnapshotCache
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.SmokeDecoyTracker
 import com.atsuishio.superbwarfare.entity.vehicle.ai.targeting.TurretTargetConditionRegistry
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.init.*
 import com.atsuishio.superbwarfare.item.container.ContainerBlockItem
 import com.atsuishio.superbwarfare.item.misc.TowBarItem
@@ -68,6 +69,7 @@ import net.fabricmc.fabric.api.resource.ResourcePackActivationType
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.level.ServerLevel
 import net.neoforged.fml.config.ModConfig
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -100,7 +102,11 @@ class Mod : ModInitializer {
         PlayerVariable.registerEvents()
 
         com.atsuishio.superbwarfare.physics.VehiclePhysicsLifecycleEvents.register()
-        MovingPlatformCompat.initialize()
+        EntityJoinLevelCallback.EVENT.register { entity, _ ->
+            val vehicle = entity as? VehicleEntity ?: return@register
+            val level = vehicle.level() as? ServerLevel ?: return@register
+            MovingPlatformCompat.placeVehicle(vehicle, level)
+        }
         ContainerBlockItem.registerContainers()
         SuperbWarfareEvents.post(RegisterVehiclePhysicsEvent())
         EntityJoinLevelCallback.EVENT.register(EntityUseGunEventHandler::entityJoin)

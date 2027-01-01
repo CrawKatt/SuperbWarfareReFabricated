@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "sbwplatformtest",
+  "version": "1.0.0",
+  "entrypoints": {
+    "server": [
+      "com.atsuishio.superbwarfare.PlatformDeckGameTest"
+    ],
+    "fabric-gametest": [
+      "com.atsuishio.superbwarfare.PlatformDeckGameTest"
+    ]
+  }
+}

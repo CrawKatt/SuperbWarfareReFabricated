@@ -117,6 +117,17 @@ val loaderTest: SourceSet by sourceSets.creating {
     resources.srcDir("localmod/sbwloadertest/resources")
 }
 
+val platformTest: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
+val preparePlatformTest by tasks.registering(Sync::class) {
+    from("src/platformTest/fixture")
+    into(layout.buildDirectory.dir("platform-test-run"))
+    outputs.upToDateWhen { false }
+}
+
 loom {
     accessWidenerPath = file("src/main/resources/superbwarfare.accesswidener")
     mods {
@@ -127,7 +138,24 @@ loom {
         create("sbwloadertest").apply {
             sourceSet(loaderTest)
         }
+
+        create("sbwplatformtest") {
+            sourceSet(platformTest)
+        }
     }
+
+    runs {
+        create("gameTestServer") {
+            inherit(getByName("server"))
+            source(platformTest)
+            property("fabric-api.gametest")
+            runDir("build/platform-test-run")
+        }
+    }
+}
+
+tasks.named("runGameTestServer") {
+    dependsOn(platformTest.classesTaskName, preparePlatformTest)
 }
 
 sourceSets {
@@ -140,9 +168,11 @@ sourceSets {
 
 dependencies {
     include(modImplementation(":voxel_carve-fabric:1.21.1-1.4.0-fabric.1")!!)
-    include(modImplementation(":spark_core-fabric:1.21.1-2.1.6-fabric.1")!!)
+    include(modImplementation(":spark_core-fabric:1.21.1-2.2.0-fabric.1")!!)
     modCompileOnly("curse.maven:controllable-317269:7411283")
     modCompileOnly("curse.maven:framework-549225:7263626")
+    "platformTestCompileOnly"(":porting_lib_ufo:2.7.0")
+    "platformTestCompileOnly"("net.createmod.ponder:ponder-fabric:1.0.82+mc1.21.1") { isTransitive = false }
     testImplementation("net.fabricmc:fabric-loader-junit:${project.property("loader_version")}")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")

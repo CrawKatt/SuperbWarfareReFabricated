@@ -58,7 +58,7 @@ open class GrapeshotEntity : FastThrowableProjectile {
         val level = this.level() as? ServerLevel ?: return
 
         val resultPos = result.blockPos
-        val state = level.getBlockState(resultPos)
+        val state = result.impactState(level)
 
         val event = state.soundType.breakSound
         val volume = min(4f, deltaMovement.length().toFloat() / 4f + 0.5f)
