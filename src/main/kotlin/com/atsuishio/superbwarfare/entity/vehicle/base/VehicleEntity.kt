@@ -1885,7 +1885,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
     open fun hasMenu() = computed().vehicleContainerType.hasMenu()
 
     open fun openMenu(player: Player) {
-        if (player is ServerPlayer) {
+        if (!locked && player is ServerPlayer) {
             player.openMenu(
                 object : ExtendedScreenHandlerFactory<Int> {
                     override fun getScreenOpeningData(player: ServerPlayer) = this@VehicleEntity.id
@@ -1904,7 +1904,7 @@ private fun approachAngleVelocity(current: Float, target: Float, accel: Float, m
         pPlayerInventory: Inventory,
         pPlayer: Player
     ): AbstractContainerMenu? {
-        if (!pPlayer.isSpectator && this.hasMenu()) {
+        if (!locked && !pPlayer.isSpectator && this.hasMenu()) {
             val computed = computed()
             val type = computed.vehicleContainerType
             if (!type.hasMenu()) return null
