@@ -62,6 +62,7 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import java.util.*
 import java.util.function.Predicate
 import kotlin.math.abs
 import kotlin.math.cos
@@ -202,8 +203,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
         this.noCulling = true
     }
 
-    // 自动化时 owner 是车外玩家或 null，不能靠 owner.vehicle 判断来源。
-    internal var sourceVehicleId: java.util.UUID? = null
+    var sourceVehicleId: UUID? = null
 
     override fun readAdditionalSaveData(compound: CompoundTag) {
         super.readAdditionalSaveData(compound)
