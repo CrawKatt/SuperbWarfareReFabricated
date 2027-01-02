@@ -8,7 +8,7 @@ import com.atsuishio.superbwarfare.entity.OBBEntity
 import com.atsuishio.superbwarfare.entity.projectile.IBulletProperties
 import com.atsuishio.superbwarfare.entity.projectile.PerkAwareProjectile
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
-import com.atsuishio.superbwarfare.event.LivingEventHandler
+import com.atsuishio.superbwarfare.event.custom.ExplosionDetonateCallback
 import com.atsuishio.superbwarfare.init.ModDamageTypes
 import com.atsuishio.superbwarfare.init.ModSounds
 import com.atsuishio.superbwarfare.item.weapon.BeastItem.Companion.beastKill
@@ -378,7 +378,7 @@ open class CustomExplosion(
             if (this.excludeDirectSource) this.entity else null,
             AABB(x0.toDouble(), y0.toDouble(), z0.toDouble(), x1.toDouble(), y1.toDouble(), z1.toDouble())
         )
-        LivingEventHandler.onExplosionDetonate(this, list)
+        ExplosionDetonateCallback.EVENT.invoker().onExplosionDetonate(level, this, list)
         val position = Vec3(this.x, this.y, this.z)
         var hit = false
 

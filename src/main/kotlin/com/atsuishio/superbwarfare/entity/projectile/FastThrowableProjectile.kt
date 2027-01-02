@@ -492,6 +492,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
         var entity = result.entity ?: return
 
         if (ProjectileHitCallback.postHitEntity(HitEntity(this.owner, this, result))) return
+        applyVehicleImpact(result)
 
         if (entity is EnderDragonPart) {
             entity = entity.parentMob
@@ -734,6 +735,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
 
             child.owner = this.owner
             child.sourceVehicleId = sourceVehicleId
+            child.projectileMassKg = projectileMassKg / amount
             child.setPos(spawnPos.x, spawnPos.y + child.bbHeight / 2, spawnPos.z)
             child.setDamage(getDamage() * SPLIT_INHERIT_RATE)
             child.setExplosionDamage(getExplosionDamage() * SPLIT_INHERIT_RATE)

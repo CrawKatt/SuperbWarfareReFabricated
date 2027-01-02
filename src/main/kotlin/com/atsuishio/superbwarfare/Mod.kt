@@ -43,6 +43,7 @@ import com.atsuishio.superbwarfare.tools.ServerSyncedEntityHandler
 import com.atsuishio.superbwarfare.world.saveddata.ProjectileChunkSavedData
 import com.atsuishio.superbwarfare.event.PlayerEventHandler
 import com.atsuishio.superbwarfare.event.ShieldHandler
+import com.atsuishio.superbwarfare.event.custom.ExplosionDetonateCallback
 import com.atsuishio.superbwarfare.event.custom.LivingAttackCallback
 import com.atsuishio.superbwarfare.event.custom.LeftClickBlockCallback
 import com.atsuishio.superbwarfare.event.custom.LivingDamageCallback
@@ -337,6 +338,13 @@ class Mod : ModInitializer {
     }
 
     private fun registerLivingEvents() {
+        val largeVehiclePhase = loc("include_large_vehicles")
+        ExplosionDetonateCallback.EVENT.addPhaseOrdering(largeVehiclePhase, Event.DEFAULT_PHASE)
+        ExplosionDetonateCallback.EVENT.register(largeVehiclePhase, LivingEventHandler::includeLargeVehicles)
+        ExplosionDetonateCallback.EVENT.register { _, explosion, entities ->
+            LivingEventHandler.onExplosionDetonate(explosion, entities)
+        }
+
         LivingAttackCallback.EVENT.register { entity, source, amount ->
             val attacker = source.directEntity as? LivingEntity
             (attacker == null || !ShockMobEffect.shouldCancelDamage(attacker)) &&

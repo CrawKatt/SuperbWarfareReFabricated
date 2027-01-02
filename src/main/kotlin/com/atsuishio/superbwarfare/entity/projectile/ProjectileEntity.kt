@@ -840,6 +840,7 @@ open class ProjectileEntity(entityType: EntityType<out ProjectileEntity>, level:
         var entity = result.entity ?: return
 
         if (ProjectileHitCallback.postHitEntity(HitEntity(this.owner, this, result))) return
+        applyVehicleImpact(result)
 
         if (entity is EnderDragonPart) {
             entity = entity.parentMob
