@@ -1,5 +1,6 @@
 package com.atsuishio.superbwarfare;
 
+import cn.sh1rocu.simplebedrockmodel.api.event.RenderTickEvent;
 import com.atsuishio.superbwarfare.client.ClientRenderHandler;
 import com.atsuishio.superbwarfare.client.camera.VehicleBoneCamera;
 import com.atsuishio.superbwarfare.client.DataDumpChatHandler;
@@ -155,6 +156,7 @@ public class ClientMod implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.addPhaseOrdering(vehiclePresentation, Event.DEFAULT_PHASE);
         ClientTickEvents.START_CLIENT_TICK.register(vehiclePresentation, VehiclePresentationTick::advance);
         ClientTickEvents.START_CLIENT_TICK.register(ClientMouseHandler::handleClientTickStart);
+        RenderTickEvent.EVENT.register(ClientMouseHandler::handleDirectTurretFrame);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Mod.tickClient();
             ClientEventHandler.handleClientTick();

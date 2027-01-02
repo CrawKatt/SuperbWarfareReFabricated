@@ -271,6 +271,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation("org.joml:joml:1.10.5")
     ksp(project(path = ":ksp", configuration = "unpackedRuntime"))
     compileOnly(project(path = ":ksp", configuration = "unpackedClasses"))
 
