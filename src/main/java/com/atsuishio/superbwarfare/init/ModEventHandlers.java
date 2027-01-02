@@ -1,6 +1,7 @@
 package com.atsuishio.superbwarfare.init;
 
 import com.atsuishio.superbwarfare.api.event.SuperbWarfareEvents;
+import com.atsuishio.superbwarfare.event.custom.ExplosionDetonateCallback;
 import com.atsuishio.superbwarfare.event.custom.MobEffectAddedEvent;
 import com.atsuishio.superbwarfare.mobeffect.BurnMobEffect;
 import com.atsuishio.superbwarfare.mobeffect.PhosphorusFireMobEffect;
@@ -45,6 +46,8 @@ public class ModEventHandlers {
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 LivingEventHandler.onRightClickBlock(player, level, hit));
         PlayerXpChangeCallback.EVENT.register(PlayerEventHandler::onXpChange);
+        ExplosionDetonateCallback.EVENT.register(ExplosionDetonateCallback.HIGHEST_PHASE, LivingEventHandler::includeLargeVehicles);
+        ExplosionDetonateCallback.EVENT.register(LivingEventHandler::onExplosionDetonate);
         ResourceLocation meleeRespawnPhase = ResourceLocation.fromNamespaceAndPath("superbwarfare", "melee_respawn");
         LivingIncomingDamageCallback.EVENT.addPhaseOrdering(meleeRespawnPhase, Event.DEFAULT_PHASE);
         LivingIncomingDamageCallback.EVENT.register(meleeRespawnPhase, PlayerEventHandler::blockRespawnMeleeDamage);
