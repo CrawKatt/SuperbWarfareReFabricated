@@ -25,7 +25,8 @@ import net.fabricmc.api.Environment
 import org.joml.Math
 import kotlin.math.roundToInt
 
-object VehicleCrosshairOverlay : CommonOverlay("vehicle_crosshair") {
+@Environment(EnvType.CLIENT)
+object VehicleCrosshairOverlay : VehicleSightOverlay("vehicle_crosshair") {
 
     private val LOGGER = ResourceOnceLogger()
 
@@ -157,7 +158,7 @@ object VehicleCrosshairOverlay : CommonOverlay("vehicle_crosshair") {
         }
 
         val pos = shootPos.add(entity.getShootDirectionForHud(player, partialTick).scale(dis))
-        val p = pos.worldToScreen()
+        val p = pos.worldToScreen(screenWidth, screenHeight)
 
         // 渲染第一人称
         if (Minecraft.getInstance().options.cameraType == CameraType.FIRST_PERSON || ClientEventHandler.zoomVehicle) {

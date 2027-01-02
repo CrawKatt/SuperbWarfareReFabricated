@@ -29,7 +29,7 @@ import kotlin.math.max
  * 警告触发条件针对MC短视距特点进行了合理调整。
  */
 @Environment(EnvType.CLIENT)
-object GPWSOverlay : CommonOverlay("gpws") {
+object GPWSOverlay : VehicleSightOverlay("gpws") {
 
     /** 起飞后警告抑制时间 (tick) */
     private const val TAKEOFF_GRACE_TICKS = 100  // 5 秒

@@ -490,6 +490,7 @@ abstract class FastThrowableProjectile : ThrowableItemProjectile, IFastMotionSyn
                 GameEvent.Context.of(this, null)
             )
 
+            recordHitBox(result.hitBox)
             this.onHitEntity(result)
         }
     }

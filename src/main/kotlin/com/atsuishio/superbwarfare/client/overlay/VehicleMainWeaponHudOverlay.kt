@@ -19,6 +19,8 @@ import com.atsuishio.superbwarfare.tools.RangeTool.calculateFiringSolution
 import com.atsuishio.superbwarfare.tools.VectorTool.lerpGetEntityBoundingBoxCenter
 import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.renderer.GameRenderer
@@ -33,7 +35,8 @@ import kotlin.math.sin
 /**
  * 控制载具主武器的玩家显示的HUD
  */
-object VehicleMainWeaponHudOverlay : CommonOverlay("vehicle_main_weapon_hud") {
+@Environment(EnvType.CLIENT)
+object VehicleMainWeaponHudOverlay : VehicleSightOverlay("vehicle_main_weapon_hud") {
     const val EMPTY = "@Empty"
 
     private var lerpLock = 1f
@@ -134,8 +137,8 @@ object VehicleMainWeaponHudOverlay : CommonOverlay("vehicle_main_weapon_hud") {
                     if (gun.reloading()) "tips.superbwarfare.vehicle.mounted_gun_reloading" else "tips.superbwarfare.vehicle.mounted_gun_ammo",
                     gun.stack.hoverName, gun.currentAvailableAmmo(player), ammo,
                 )
-                val x = guiGraphics.guiWidth() - mc.font.width(status) - 12
-                guiGraphics.drawString(mc.font, status, x, guiGraphics.guiHeight() - 36, 0xFFFFFF)
+                val x = screenWidth - mc.font.width(status) - 12
+                guiGraphics.drawString(mc.font, status, x, screenHeight - 36, 0xFFFFFF)
             }
         }
 
@@ -261,7 +264,7 @@ object VehicleMainWeaponHudOverlay : CommonOverlay("vehicle_main_weapon_hud") {
                 val decoyBlocked = e.id in decoyOccludedEntityIds
 
                 if (!decoyBlocked && pos3.canBeSeen() && !seekInfo.onlyLockBlock) {
-                    val point = pos3.worldToScreen()
+                    val point = pos3.worldToScreen(screenWidth, screenHeight)
                     val lockOn = ClientEventHandler.lockOnVehicle && targetEntity != null && e.id == targetEntity.id
                     val nearest =
                         e.id == (if (ClientEventHandler.seekingEntityVehicle == null) nearestEntity?.id else ClientEventHandler.seekingEntityVehicle?.id)
@@ -303,7 +306,7 @@ object VehicleMainWeaponHudOverlay : CommonOverlay("vehicle_main_weapon_hud") {
                                     )
                                 )
                             )
-                            val point0 = shootPos.worldToScreen()
+                            val point0 = shootPos.worldToScreen(screenWidth, screenHeight)
 
                             if (shootPos.canBeSeen()) {
                                 poseStack.pushPose()
@@ -425,7 +428,7 @@ object VehicleMainWeaponHudOverlay : CommonOverlay("vehicle_main_weapon_hud") {
             val pos = ClientEventHandler.lockingPosVehicle
             if (pos != null) {
                 val lockOn = ClientEventHandler.lockOnVehicle
-                val point = pos.worldToScreen()
+                val point = pos.worldToScreen(screenWidth, screenHeight)
                 if (pos.canBeSeen()) {
                     poseStack.pushPose()
                     val x = point.x.toFloat()

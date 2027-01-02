@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment
 import kotlin.math.min
 
 @Environment(EnvType.CLIENT)
-object TowOverlay : CommonOverlay("tow") {
+object TowOverlay : VehicleSightOverlay("tow") {
     private val SPYGLASS = loc("textures/overlay/spyglass/spyglass.png")
 
     private var scopeScale = 1f
