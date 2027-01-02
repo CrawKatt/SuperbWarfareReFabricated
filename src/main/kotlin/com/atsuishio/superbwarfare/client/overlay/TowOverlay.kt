@@ -6,12 +6,15 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.event.ClientEventHandler
 import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.minecraft.client.CameraType
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.util.Mth
 import kotlin.math.min
 
-object TowOverlay : CommonOverlay("tow") {
+@Environment(EnvType.CLIENT)
+object TowOverlay : VehicleSightOverlay("tow") {
     private val SPYGLASS = loc("textures/overlay/spyglass/spyglass.png")
 
     private var scopeScale = 1f

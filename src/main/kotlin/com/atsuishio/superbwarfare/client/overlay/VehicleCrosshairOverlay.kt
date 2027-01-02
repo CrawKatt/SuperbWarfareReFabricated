@@ -14,6 +14,8 @@ import com.atsuishio.superbwarfare.tools.*
 import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.math.Axis
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.minecraft.client.CameraType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.GameRenderer
@@ -23,7 +25,8 @@ import net.minecraft.util.Mth
 import org.joml.Math
 import kotlin.math.roundToInt
 
-object VehicleCrosshairOverlay : CommonOverlay("vehicle_crosshair") {
+@Environment(EnvType.CLIENT)
+object VehicleCrosshairOverlay : VehicleSightOverlay("vehicle_crosshair") {
 
     private val LOGGER = ResourceOnceLogger()
 
@@ -155,7 +158,7 @@ object VehicleCrosshairOverlay : CommonOverlay("vehicle_crosshair") {
         }
 
         val pos = shootPos.add(entity.getShootDirectionForHud(player, partialTick).scale(dis))
-        val p = pos.worldToScreen()
+        val p = pos.worldToScreen(screenWidth, screenHeight)
 
         // 渲染第一人称
         if (Minecraft.getInstance().options.cameraType == CameraType.FIRST_PERSON || ClientEventHandler.zoomVehicle) {

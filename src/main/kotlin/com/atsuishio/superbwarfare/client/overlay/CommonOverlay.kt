@@ -9,10 +9,12 @@ import net.minecraft.client.Camera
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.world.phys.Vec3
 
-class RenderContext(var guiGraphics: GuiGraphics, var partialTick: Float) {
-    val screenWidth get() = guiGraphics.guiWidth()
-    val screenHeight get() = guiGraphics.guiHeight()
-
+class RenderContext(
+    var guiGraphics: GuiGraphics,
+    var partialTick: Float,
+    var screenWidth: Int,
+    var screenHeight: Int
+) {
     val w by ::screenWidth
     val h by ::screenHeight
 
@@ -52,14 +54,20 @@ abstract class CommonOverlay(id: String) {
 
     private lateinit var context: RenderContext
 
-    fun render(guiGraphics: GuiGraphics, partialTick: Float) {
+    open fun render(guiGraphics: GuiGraphics, partialTick: Float) {
+        render(guiGraphics, partialTick, guiGraphics.guiWidth(), guiGraphics.guiHeight())
+    }
+
+    protected fun render(guiGraphics: GuiGraphics, partialTick: Float, screenWidth: Int, screenHeight: Int) {
         if (!shouldRender()) return
 
         if (!this::context.isInitialized) {
-            context = RenderContext(guiGraphics, partialTick)
+            context = RenderContext(guiGraphics, partialTick, screenWidth, screenHeight)
         } else {
             context.guiGraphics = guiGraphics
             context.partialTick = partialTick
+            context.screenWidth = screenWidth
+            context.screenHeight = screenHeight
         }
 
         with(context) {

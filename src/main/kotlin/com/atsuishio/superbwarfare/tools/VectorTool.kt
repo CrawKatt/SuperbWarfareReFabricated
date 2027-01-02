@@ -3,6 +3,8 @@ package com.atsuishio.superbwarfare.tools
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity
 import com.atsuishio.superbwarfare.event.ClientEventHandler
 import com.mojang.math.Axis
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth
 import net.minecraft.util.RandomSource
@@ -37,8 +39,14 @@ fun Vec3.toBlockPos() = BlockPos(x.toInt(), y.toInt(), z.toInt())
  *
  * https://github.com/LukenSkyne/Minecraft-Ping-Wheel/blob/138295954dab9d2451ad19e16d8d413ef018a2d8/common/src/main/java/nx/pingwheel/common/helper/MathUtils.java#L15>
  */
+@Environment(EnvType.CLIENT)
 fun Vec3.worldToScreen(): Vec3 {
     val window = mc.window
+    return worldToScreen(window.guiScaledWidth, window.guiScaledHeight)
+}
+
+@Environment(EnvType.CLIENT)
+fun Vec3.worldToScreen(screenWidth: Int, screenHeight: Int): Vec3 {
     val camera = mc.gameRenderer.mainCamera
     val worldPosRel = Vector4d(camera.position.reverse().add(this).toVector3f(), 1.0)
     
@@ -57,8 +65,8 @@ fun Vec3.worldToScreen(): Vec3 {
     }
 
     return Vec3(
-        window.guiScaledWidth * (0.5f + worldPosRel.x * 0.5f),
-        window.guiScaledHeight * (0.5f - worldPosRel.y * 0.5f),
+        screenWidth * (0.5f + worldPosRel.x * 0.5f),
+        screenHeight * (0.5f - worldPosRel.y * 0.5f),
         depth
     )
 }
