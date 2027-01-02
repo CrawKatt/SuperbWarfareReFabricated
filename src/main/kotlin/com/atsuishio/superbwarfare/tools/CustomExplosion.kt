@@ -831,7 +831,7 @@ open class CustomExplosion @JvmOverloads constructor(
             return this
         }
 
-        internal fun withProjectilePerks(projectile: PerkAwareProjectile): Builder {
+        fun withProjectilePerks(projectile: PerkAwareProjectile): Builder {
             projectilePerkSource = projectile
             return this
         }
